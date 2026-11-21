@@ -1,0 +1,23 @@
+{
+  "name": "@observatory/monitor-runtime",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@observatory/shared": "*",
+    "@observatory/gcx-adapter": "*",
+    "@observatory/query-planner": "*",
+    "@observatory/register-runtime": "*",
+    "@observatory/workspace": "*"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

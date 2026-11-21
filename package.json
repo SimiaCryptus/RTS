@@ -1,0 +1,26 @@
+{
+  "name": "observatory-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Observatory — Local statistical observability runtime over Grafana, R (webR), Monaco, and gcx",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:node": "npm --workspace=@observatory/app-node run dev",
+    "dev:web": "npm --workspace=@observatory/app-web run dev",
+    "build": "npm run build:packages && npm --workspace=@observatory/app-web run build",
+    "build:packages": "npm --workspace=@observatory/shared run build && npm --workspace=@observatory/gcx-adapter run build && npm --workspace=@observatory/query-planner run build && npm --workspace=@observatory/register-runtime run build && npm --workspace=@observatory/workspace run build && npm --workspace=@observatory/monitor-runtime run build && npm --workspace=@observatory/app-node run build",
+    "test": "tsx --test packages/app-node/test/observatory.test.ts",
+    "typecheck": "tsc -b packages/shared packages/gcx-adapter packages/query-planner packages/register-runtime packages/workspace packages/monitor-runtime packages/app-node"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

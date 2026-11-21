@@ -1,0 +1,9 @@
+Package: observatory
+Type: Package
+Title: Statistical Observability Runtime for Grafana Telemetry
+Version: 0.1.0
+Description: Typed WorldFrames, lazy analytical ASTs, semantic statistics,
+    statistical registers, baselines, detectors, and monitors for Observatory.
+License: Apache License (>= 2)
+Encoding: UTF-8
+RoxygenNote: 7.3.2

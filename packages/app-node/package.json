@@ -1,0 +1,19 @@
+{
+  "name": "@observatory/app-node",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@observatory/shared": "*",
+    "@observatory/gcx-adapter": "*",
+    "@observatory/query-planner": "*",
+    "@observatory/register-runtime": "*",
+    "@observatory/workspace": "*",
+    "@observatory/monitor-runtime": "*"
+  }
+}

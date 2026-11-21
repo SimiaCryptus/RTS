@@ -1,0 +1,329 @@
+import { ChannelType, WebR } from 'webr';
+import type {
+  BaselineResult,
+  DetectionEvent,
+  Expr,
+  QueryPlan,
+  StatisticalRegister,
+  WorldFrame,
+  WorldFrameRow,
+} from '@observatory/shared';
+import { api } from './api';
+
+export type WebRStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+export interface REvalResult {
+  stdout: string;
+  stderr: string;
+  error?: string;
+  plots: string[]; // PNG data URLs captured from webr::canvas()
+  dataframe?: {
+    columns: string[];
+    rows: WorldFrameRow[];
+    tags: string[];
+    semanticType: string;
+  };
+  worldFrames: WorldFrame[];
+  plans: QueryPlan[];
+  registers: StatisticalRegister[];
+  baselines: BaselineResult[];
+  detections: DetectionEvent[];
+  durationMs: number;
+}
+
+function bitmapToDataUrl(bitmap: ImageBitmap): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.drawImage(bitmap, 0, 0);
+  }
+  return canvas.toDataURL('image/png');
+}
+
+function rQuote(s: string): string {
+  return JSON.stringify(s);
+}
+
+/**
+ * Generates pure-R injection code to materialize a WorldFrame into `.observatory_env$cache[[astKey]]`
+ * as a first-class S3 `c("world_frame", "data.frame")` object without requiring jsonlite.
+ */
+function buildFrameInjectionR(astKey: string, wf: WorldFrame): string {
+  const cols = wf.schema.map((c) => c.name);
+  const colDefs = cols.map((colName) => {
+    const schema = wf.schema.find((c) => c.name === colName);
+    const vals = wf.rows.map((r) => r[colName]);
+    if (schema?.type === 'number' || schema?.type === 'timestamp') {
+      const nums = vals.map((v) => (v === null || v === undefined || Number.isNaN(Number(v)) ? 'NA_real_' : String(Number(v))));
+      return `${colName} = c(${nums.join(',')})`;
+    }
+    if (schema?.type === 'boolean') {
+      const bools = vals.map((v) => (v ? 'TRUE' : 'FALSE'));
+      return `${colName} = c(${bools.join(',')})`;
+    }
+    const strs = vals.map((v) => (v === null || v === undefined ? 'NA_character_' : rQuote(String(v))));
+    return `${colName} = c(${strs.join(',')})`;
+  });
+
+  const tagsVec = wf.tags.length > 0 ? `c(${wf.tags.map(rQuote).join(',')})` : 'character()';
+  const dfExpr =
+    wf.rows.length > 0
+      ? `data.frame(${colDefs.join(', ')}, stringsAsFactors = FALSE)`
+      : `data.frame(timestamp = numeric(), time = character(), metric = character(), series_id = character(), service = character(), env = character(), region = character(), value = numeric(), stringsAsFactors = FALSE)`;
+
+  return `
+local({
+  .df <- ${dfExpr}
+  .wf <- new_world_frame(
+    .df,
+    tags = ${tagsVec},
+    provenance = list(id = ${rQuote(wf.source.id)}, evaluatedAt = ${rQuote(wf.source.evaluatedAt)}),
+    semantic_type = ${rQuote(wf.semanticType)}
+  )
+  .observatory_env$cache[[${rQuote(astKey)}]] <- .wf
+})
+`;
+}
+
+class ObservatoryWebRBridge {
+  private webR: WebR | null = null;
+  private status: WebRStatus = 'idle';
+  private initPromise: Promise<void> | null = null;
+  private listeners = new Set<(status: WebRStatus, msg?: string) => void>();
+  private lastError?: string;
+
+  getStatus(): { status: WebRStatus; error?: string } {
+    return { status: this.status, error: this.lastError };
+  }
+
+  subscribe(fn: (status: WebRStatus, msg?: string) => void): () => void {
+    this.listeners.add(fn);
+    fn(this.status, this.lastError);
+    return () => this.listeners.delete(fn);
+  }
+
+  private setStatus(s: WebRStatus, err?: string): void {
+    this.status = s;
+    this.lastError = err;
+    for (const fn of this.listeners) fn(s, err);
+  }
+
+  async init(): Promise<void> {
+    if (this.status === 'ready') return;
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = (async () => {
+      try {
+        this.setStatus('loading');
+        const webR = new WebR({ channelType: ChannelType.PostMessage });
+        await webR.init();
+        const rPkg = await api.getRPackage();
+        await webR.evalRVoid(rPkg.combined);
+        this.webR = webR;
+        this.setStatus('ready');
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        this.setStatus('error', msg);
+        this.initPromise = null;
+        throw err;
+      }
+    })();
+
+    return this.initPromise;
+  }
+
+  async setDefaultTimeRange(start: string, end = 'now'): Promise<void> {
+    if (!this.webR || this.status !== 'ready') return;
+    await this.webR.evalRVoid(
+      `.observatory_env$default_start <- ${rQuote(start)}; .observatory_env$default_end <- ${rQuote(end)}; .observatory_env$cache <- list()`,
+    );
+  }
+
+  async evaluate(code: string, opts: { start?: string; end?: string } = {}): Promise<REvalResult> {
+    const started = performance.now();
+    await this.init();
+    if (!this.webR) throw new Error('webR failed to initialize');
+
+    if (opts.start) {
+      await this.webR.evalRVoid(
+        `.observatory_env$default_start <- ${rQuote(opts.start)}; .observatory_env$default_end <- ${rQuote(opts.end ?? 'now')}`,
+      );
+    }
+
+    const worldFrames: WorldFrame[] = [];
+    const plans: QueryPlan[] = [];
+    const registers: StatisticalRegister[] = [];
+    const baselines: BaselineResult[] = [];
+    const detections: DetectionEvent[] = [];
+
+    const maxFetchLoops = 8;
+    const fetchedKeys = new Set<string>();
+
+    for (let attempt = 0; attempt <= maxFetchLoops; attempt++) {
+      const shelter = await new this.webR.Shelter();
+      try {
+        const result = await shelter.captureR(code, {
+          withAutoprint: true,
+          captureStreams: true,
+          captureConditions: false,
+          captureGraphics: {
+            width: 760,
+            height: 400,
+            bg: '#0f141c',
+          },
+        });
+
+        const stdout = result.output
+          .filter((o) => o.type === 'stdout')
+          .map((o) => String(o.data))
+          .join('\n');
+        const stderr = result.output
+          .filter((o) => o.type === 'stderr')
+          .map((o) => String(o.data))
+          .join('\n');
+
+        const plots = (result.images ?? []).map((img) => bitmapToDataUrl(img));
+
+        // Extract latest WorldFrame from R for the Dataframe Grid
+        let dataframe: REvalResult['dataframe'];
+        try {
+          const dfJson = await this.webR.evalRString(`
+            local({
+              lf <- .observatory_env$last_frame
+              if (is.null(lf) || !is.data.frame(lf)) return("")
+              n <- min(nrow(lf), 250)
+              sub <- lf[seq_len(n), , drop = FALSE]
+              rows <- lapply(seq_len(nrow(sub)), function(i) {
+                as.list(sub[i, , drop = FALSE])
+              })
+              .obs_to_json(list(
+                columns = as.list(names(sub)),
+                rows = rows,
+                tags = as.list(attr(lf, "tags") %||% character()),
+                semanticType = attr(lf, "semantic_type") %||% "table"
+              ))
+            })
+          `);
+          if (dfJson) {
+            dataframe = JSON.parse(dfJson) as REvalResult['dataframe'];
+          }
+        } catch {
+          // Non-fatal if no world_frame was produced
+        }
+
+        // If user created a lazy observatory_expr without calling collect(), auto-fetch plan preview!
+        if (worldFrames.length === 0) {
+          try {
+            const lastExprJson = await this.webR.evalRString(`
+              local({
+                le <- .observatory_env$last_expr
+                if (is.null(le)) "" else .obs_to_json(le$ast)
+              })
+            `);
+            if (lastExprJson && !fetchedKeys.has(lastExprJson)) {
+              const ast = JSON.parse(lastExprJson) as Expr;
+              const executed = await api.executePlan({
+                ast,
+                start: opts.start,
+                end: opts.end,
+                includeBaseline: true,
+                includeDetections: true,
+              });
+              worldFrames.push(executed.worldFrame);
+              plans.push(executed.plan);
+              registers.push(...executed.registers);
+              baselines.push(...executed.baselines);
+              detections.push(...executed.detections);
+            }
+          } catch {
+            // Ignore if no expr
+          }
+        }
+
+        return {
+          stdout,
+          stderr,
+          plots,
+          dataframe,
+          worldFrames,
+          plans,
+          registers,
+          baselines,
+          detections,
+          durationMs: Math.round(performance.now() - started),
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        const markerIdx = msg.indexOf('__OBSERVATORY_FETCH__:');
+        if (markerIdx !== -1 && attempt < maxFetchLoops) {
+          const astJson = msg.slice(markerIdx + '__OBSERVATORY_FETCH__:'.length).trim();
+          if (fetchedKeys.has(astJson)) {
+            return {
+              stdout: '',
+              stderr: '',
+              error: 'Materialization loop detected for expression AST',
+              plots: [],
+              worldFrames,
+              plans,
+              registers,
+              baselines,
+              detections,
+              durationMs: Math.round(performance.now() - started),
+            };
+          }
+          fetchedKeys.add(astJson);
+          const ast = JSON.parse(astJson) as Expr;
+          const executed = await api.executePlan({
+            ast,
+            start: opts.start,
+            end: opts.end,
+            includeBaseline: true,
+            includeDetections: true,
+          });
+          worldFrames.push(executed.worldFrame);
+          plans.push(executed.plan);
+          registers.push(...executed.registers);
+          baselines.push(...executed.baselines);
+          detections.push(...executed.detections);
+
+          // Inject WorldFrame into webR cache and retry seamlessly
+          const injectR = buildFrameInjectionR(astJson, executed.worldFrame);
+          await this.webR.evalRVoid(injectR);
+          continue;
+        }
+
+        return {
+          stdout: '',
+          stderr: '',
+          error: msg,
+          plots: [],
+          worldFrames,
+          plans,
+          registers,
+          baselines,
+          detections,
+          durationMs: Math.round(performance.now() - started),
+        };
+      } finally {
+        await shelter.purge();
+      }
+    }
+
+    return {
+      stdout: '',
+      stderr: '',
+      error: 'Exceeded maximum telemetry fetch passes',
+      plots: [],
+      worldFrames,
+      plans,
+      registers,
+      baselines,
+      detections,
+      durationMs: Math.round(performance.now() - started),
+    };
+  }
+}
+
+export const webrBridge = new ObservatoryWebRBridge();

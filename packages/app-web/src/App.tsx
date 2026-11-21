@@ -1,0 +1,212 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Activity,
+  Bell,
+  CalendarClock,
+  Code2,
+  Compass,
+  LayoutDashboard,
+  RefreshCw,
+  Settings,
+  ShieldAlert,
+} from 'lucide-react';
+import type { Event, MetricCatalogEntry, Tag } from '@observatory/shared';
+import { api } from './lib/api';
+import { webrBridge, type WebRStatus } from './lib/webr-bridge';
+import { ExploreView } from './views/ExploreView';
+import { WorkspaceView } from './views/WorkspaceView';
+import { DashboardsView } from './views/DashboardsView';
+import { MonitorsView } from './views/MonitorsView';
+import { EventsView } from './views/EventsView';
+import { SettingsView } from './views/SettingsView';
+
+type NavTab = 'explore' | 'workspace' | 'dashboards' | 'monitors' | 'events' | 'settings';
+
+export const App: React.FC = () => {
+  const [nav, setNav] = useState<NavTab>('explore');
+  const [timeRange, setTimeRange] = useState<string>('now-1h');
+  const [mode, setMode] = useState<'demo' | 'gcx'>('demo');
+  const [webrStatus, setWebrStatus] = useState<WebRStatus>('idle');
+  const [webrError, setWebrError] = useState<string | undefined>(undefined);
+
+  const [metrics, setMetrics] = useState<MetricCatalogEntry[]>([]);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [unackedAlerts, setUnackedAlerts] = useState<number>(0);
+
+  const [workspaceFileToOpen, setWorkspaceFileToOpen] = useState<string | undefined>(undefined);
+  const [workspaceSnippet, setWorkspaceSnippet] = useState<string | null>(null);
+  const [monitorPreset, setMonitorPreset] = useState<{
+    name: string;
+    selector: string;
+    service?: string;
+    rCode: string;
+  } | null>(null);
+
+  const refreshGlobal = useCallback(async () => {
+    try {
+      const [health, metricsRes, tagsRes, eventsRes, inboxRes] = await Promise.all([
+        api.health(),
+        api.listMetrics(),
+        api.listTags(),
+        api.listEvents('*', 'now-6h', 'now'),
+        api.listAlertInbox(),
+      ]);
+      setMode(health.mode);
+      setMetrics(metricsRes.metrics);
+      setTags(tagsRes.tags);
+      setEvents(eventsRes.events);
+      setUnackedAlerts(inboxRes.alerts.filter((a) => !a.acknowledged).length);
+    } catch (err) {
+      console.error('Failed to refresh Observatory runtime:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshGlobal();
+  }, [refreshGlobal]);
+
+  useEffect(() => {
+    const unsub = webrBridge.subscribe((status, err) => {
+      setWebrStatus(status);
+      setWebrError(err);
+    });
+    // Warm up webR in background so first R execution is instant
+    void webrBridge.init().catch(() => {});
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    void webrBridge.setDefaultTimeRange(timeRange, 'now');
+  }, [timeRange]);
+
+  const handlePromoteMonitor = (preset: { name: string; selector: string; service?: string; rCode: string }) => {
+    setMonitorPreset(preset);
+    setNav('monitors');
+  };
+
+  const handleOpenInWorkspace = (rCode: string) => {
+    setWorkspaceSnippet(rCode);
+    setNav('workspace');
+  };
+
+  const handleOpenSourceFile = (path: string) => {
+    setWorkspaceFileToOpen(path);
+    setNav('workspace');
+  };
+
+  return (
+    <div className="app-shell">
+      {/* Top Bar */}
+      <header className="topbar">
+        <div className="topbar-left">
+          <div className="brand">
+            <div className="brand-mark">Ω</div>
+            <span>Observatory</span>
+          </div>
+          <span className={`pill ${mode === 'gcx' ? 'ok' : 'cyan'}`}>
+            <Activity size={11} />
+            {mode === 'gcx' ? 'Grafana (gcx live)' : 'Grafana Demo Mode'}
+          </span>
+          <span
+            className={`pill ${webrStatus === 'ready' ? 'ok' : webrStatus === 'loading' ? 'warn' : webrStatus === 'error' ? 'alert' : ''}`}
+            title={webrError || 'Browser-side R statistical runtime via webR WASM'}
+          >
+            webR: {webrStatus}
+          </span>
+        </div>
+
+        <div className="topbar-right">
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Window:</span>
+          <select value={timeRange} onChange={(e) => setTimeRange(e.target.value)}>
+            <option value="now-30m">Last 30m</option>
+            <option value="now-1h">Last 1h</option>
+            <option value="now-2h">Last 2h</option>
+            <option value="now-6h">Last 6h</option>
+            <option value="now-24h">Last 24h</option>
+          </select>
+          <button className="btn sm" onClick={() => setNav('monitors')} title="Alert Inbox">
+            <Bell size={13} color={unackedAlerts > 0 ? 'var(--accent-rose)' : undefined} />
+            {unackedAlerts > 0 && <span style={{ color: 'var(--accent-rose)', fontWeight: 600 }}>{unackedAlerts}</span>}
+          </button>
+          <button className="btn sm" onClick={() => void refreshGlobal()}>
+            <RefreshCw size={12} /> Sync
+          </button>
+        </div>
+      </header>
+
+      <div className="app-body">
+        {/* Left Navigation Sidebar (Section 31) */}
+        <nav className="sidebar">
+          <button className={`nav-btn ${nav === 'explore' ? 'active' : ''}`} onClick={() => setNav('explore')}>
+            <Compass size={15} /> Explore
+          </button>
+          <button className={`nav-btn ${nav === 'workspace' ? 'active' : ''}`} onClick={() => setNav('workspace')}>
+            <Code2 size={15} /> Workspace
+          </button>
+          <button className={`nav-btn ${nav === 'dashboards' ? 'active' : ''}`} onClick={() => setNav('dashboards')}>
+            <LayoutDashboard size={15} /> Dashboards
+          </button>
+          <button className={`nav-btn ${nav === 'monitors' ? 'active' : ''}`} onClick={() => setNav('monitors')}>
+            <ShieldAlert size={15} /> Monitors
+            {unackedAlerts > 0 && <span className="nav-badge">{unackedAlerts}</span>}
+          </button>
+          <button className={`nav-btn ${nav === 'events' ? 'active' : ''}`} onClick={() => setNav('events')}>
+            <CalendarClock size={15} /> Events
+          </button>
+
+          <div style={{ flex: 1 }} />
+
+          <button className={`nav-btn ${nav === 'settings' ? 'active' : ''}`} onClick={() => setNav('settings')}>
+            <Settings size={15} /> Settings
+          </button>
+        </nav>
+
+        {/* Active View */}
+        <main className="main-content">
+          {nav === 'explore' && (
+            <ExploreView
+              timeRange={timeRange}
+              metrics={metrics}
+              tags={tags}
+              events={events}
+              onPromoteMonitor={handlePromoteMonitor}
+              onOpenInWorkspace={handleOpenInWorkspace}
+            />
+          )}
+          {nav === 'workspace' && (
+            <WorkspaceView
+              timeRange={timeRange}
+              tags={tags}
+              metrics={metrics}
+              events={events}
+              initialFilePath={workspaceFileToOpen}
+              injectedSnippet={workspaceSnippet}
+              onSnippetConsumed={() => setWorkspaceSnippet(null)}
+              onPromoteMonitor={handlePromoteMonitor}
+            />
+          )}
+          {nav === 'dashboards' && (
+            <DashboardsView
+              timeRange={timeRange}
+              events={events}
+              onOpenSourceFile={handleOpenSourceFile}
+              onPromoteMonitor={handlePromoteMonitor}
+            />
+          )}
+          {nav === 'monitors' && (
+            <MonitorsView
+              metrics={metrics}
+              events={events}
+              createPreset={monitorPreset}
+              onPresetConsumed={() => setMonitorPreset(null)}
+              onInboxChanged={() => void refreshGlobal()}
+            />
+          )}
+          {nav === 'events' && <EventsView events={events} metrics={metrics} />}
+          {nav === 'settings' && <SettingsView onConfigUpdated={() => void refreshGlobal()} />}
+        </main>
+      </div>
+    </div>
+  );
+};

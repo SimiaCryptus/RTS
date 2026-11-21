@@ -1,0 +1,5 @@
+mode: demo
+defaultDatasource: prom-prod
+grafanaContext: default
+gcxBinaryPath: gcx
+schedulerEnabled: true
