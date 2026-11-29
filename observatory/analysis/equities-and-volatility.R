@@ -3,6 +3,12 @@
 # for return dispersion, correlation structure, and volatility stress spikes.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("stock_spy", "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1y&interval=1d")
+register_metric("stock_qqq", "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?range=1y&interval=1d")
+register_metric("stock_nvda", "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=1y&interval=1d")
+register_metric("stock_vix", "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=1y&interval=1d")
+
 spy <- measurements("stock_spy", start = time_window) |> collect()
 qqq <- measurements("stock_qqq", start = time_window) |> collect()
 nvda <- measurements("stock_nvda", start = time_window) |> collect()

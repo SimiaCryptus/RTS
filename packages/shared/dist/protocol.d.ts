@@ -91,6 +91,35 @@ export interface CustomCatalogEntry {
     frequency: DatasetFrequency;
     geography?: string;
     tags: TagRef[];
+    sourceUrl?: string;
+}
+export interface RegisterMetricByUrlInput {
+    id: string;
+    url: string;
+    title?: string;
+    description?: string;
+    unit?: Unit;
+    frequency?: DatasetFrequency;
+    tags?: TagRef[];
+    countries?: string[];
+}
+export interface RegisterMetricByUrlResult {
+    status: 'registered' | 'unchanged';
+    dataset: CatalogDataset;
+    url: string;
+    message: string;
+}
+export interface DataLoadLogEntry {
+    datasetId: string;
+    adapter: string;
+    url: string;
+    operation: string;
+    cacheStatus: 'hit' | 'miss' | 'bypass';
+    cacheKey?: string;
+    cacheTtlSeconds?: number;
+    seriesCount: number;
+    sampleCount: number;
+    durationMs: number;
 }
 export interface CatalogConfigState {
     sets: Record<string, MetricSetUserConfig>;

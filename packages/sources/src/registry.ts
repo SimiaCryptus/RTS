@@ -9,6 +9,8 @@ import type {
   MetricSetDefinition,
   ObservationQuery,
   ObservationSource,
+  RegisterMetricByUrlInput,
+  RegisterMetricByUrlResult,
   SeriesFrame,
   SourceCapabilities,
   SourceKind,
@@ -34,6 +36,161 @@ import { OwidSource, type OwidAdapterOptions } from './owid.js';
 import { StocksSource } from './stocks.js';
 import { SyntheticWorldsSource } from './synthetic-worlds.js';
 import { UserUploadSource, type UploadedDatasetInput } from './upload.js';
+
+export function parseMetricUrl(input: RegisterMetricByUrlInput): CustomCatalogEntry {
+  const id = String(input.id ?? '').trim();
+  const rawUrl = String(input.url ?? '').trim();
+  if (!id) throw new Error('register_metric() requires a non-empty metric id');
+  if (!rawUrl) throw new Error(`register_metric("${id}") requires a non-empty URL`);
+
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(`Invalid URL for metric "${id}": ${rawUrl}`);
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname;
+  const title = input.title?.trim() || id;
+  const tags = input.tags && input.tags.length > 0 ? input.tags : ['#custom', '#measurement'];
+
+  if (host === 'api.db.nomics.world') {
+    const m = /^\/v22\/series\/([^/]+)\/([^/]+)\/(.+)$/.exec(path);
+    if (!m) {
+      throw new Error(`Unsupported DBnomics URL format for "${id}": expected /v22/series/{provider}/{dataset}/{series}`);
+    }
+    return {
+      id,
+      title,
+      description: input.description,
+      adapter: 'dbnomics',
+      provider: decodeURIComponent(m[1]),
+      dataset: decodeURIComponent(m[2]),
+      series: decodeURIComponent(m[3]),
+      unit: input.unit ?? 'index',
+      frequency: input.frequency ?? 'monthly',
+      tags,
+      sourceUrl: rawUrl,
+    };
+  }
+
+  if (host === 'ourworldindata.org' || host === 'www.ourworldindata.org') {
+    const m = /^\/grapher\/([^/]+?)(?:\.csv)?$/.exec(path);
+    if (!m) {
+      throw new Error(`Unsupported OWID URL format for "${id}": expected /grapher/{slug}.csv`);
+    }
+    return {
+      id,
+      title,
+      description: input.description,
+      adapter: 'owid',
+      provider: 'OWID',
+      dataset: decodeURIComponent(m[1]),
+      countries: input.countries && input.countries.length > 0 ? input.countries : ['World', 'United States', 'China', 'Germany'],
+      unit: input.unit ?? 'unknown',
+      frequency: input.frequency ?? 'annual',
+      tags,
+      sourceUrl: rawUrl,
+    };
+  }
+
+  if (host.endsWith('finance.yahoo.com')) {
+    const m = /^\/v8\/finance\/chart\/([^/]+)$/.exec(path);
+    if (!m) {
+      throw new Error(`Unsupported Yahoo Finance URL format for "${id}": expected /v8/finance/chart/{symbol}`);
+    }
+    return {
+      id,
+      title,
+      description: input.description,
+      adapter: 'stocks',
+      provider: 'Yahoo Finance',
+      dataset: 'equities',
+      series: decodeURIComponent(m[1]).toUpperCase(),
+      unit: input.unit ?? 'usd',
+      frequency: input.frequency ?? 'daily',
+      tags: input.tags && input.tags.length > 0 ? input.tags : ['#equities', '#markets', '#custom'],
+      sourceUrl: rawUrl,
+    };
+  }
+
+  if (host === 'api.gdeltproject.org') {
+    const queryTerm = parsed.searchParams.get('query') || id;
+    const mode = (parsed.searchParams.get('mode') || 'timelinevolraw').toLowerCase();
+    const isTone = mode.includes('tone');
+    return {
+      id,
+      title,
+      description: input.description,
+      adapter: 'gdelt',
+      provider: 'GDELT',
+      dataset: 'doc-v2',
+      series: queryTerm,
+      unit: input.unit ?? (isTone ? 'tone' : 'articles'),
+      frequency: input.frequency ?? 'daily',
+      tags: input.tags && input.tags.length > 0 ? input.tags : ['#media-attention', '#geopolitics', '#custom'],
+      sourceUrl: rawUrl,
+    };
+  }
+
+  if (host === 'gamma-api.polymarket.com') {
+    const slug = parsed.searchParams.get('slug') || id;
+    return {
+      id,
+      title,
+      description: input.description,
+      adapter: 'polymarket',
+      provider: 'Polymarket',
+      dataset: 'polymarket-markets',
+      series: slug,
+      unit: input.unit ?? 'probability',
+      frequency: input.frequency ?? 'hourly',
+      tags: input.tags && input.tags.length > 0 ? input.tags : ['#confidence', '#prediction-market', '#polymarket', '#custom'],
+      sourceUrl: rawUrl,
+    };
+  }
+
+  if (host === 'api.elections.kalshi.com') {
+    const m = /\/markets\/([^/]+)$/.exec(path);
+    const ticker = m ? decodeURIComponent(m[1]).toUpperCase() : id;
+    return {
+      id,
+      title,
+      description: input.description,
+      adapter: 'kalshi',
+      provider: 'Kalshi',
+      dataset: 'kalshi-markets',
+      series: ticker,
+      unit: input.unit ?? 'probability',
+      frequency: input.frequency ?? 'hourly',
+      tags: input.tags && input.tags.length > 0 ? input.tags : ['#confidence', '#prediction-market', '#kalshi', '#custom'],
+      sourceUrl: rawUrl,
+    };
+  }
+
+  if (host === 'api.manifold.markets') {
+    const m = /^\/v0\/slug\/([^/]+)$/.exec(path);
+    const slug = m ? decodeURIComponent(m[1]) : id;
+    return {
+      id,
+      title,
+      description: input.description,
+      adapter: 'manifold',
+      provider: 'Manifold',
+      dataset: 'manifold-markets',
+      series: slug,
+      unit: input.unit ?? 'probability',
+      frequency: input.frequency ?? 'hourly',
+      tags: input.tags && input.tags.length > 0 ? input.tags : ['#confidence', '#prediction-market', '#manifold', '#custom'],
+      sourceUrl: rawUrl,
+    };
+  }
+
+  throw new Error(
+    `Unsupported metric URL host "${host}" for "${id}". Supported hosts: api.db.nomics.world, ourworldindata.org, query1.finance.yahoo.com, api.gdeltproject.org, gamma-api.polymarket.com, api.elections.kalshi.com, api.manifold.markets`,
+  );
+}
 
 export interface SourceRegistryOptions extends OwidAdapterOptions {
   datasets?: CatalogDataset[];
@@ -132,6 +289,42 @@ export class SourceRegistry {
       ...this.catalogConfig,
       customEntries: [...existing, entry],
     });
+  }
+
+  registerMetricByUrl(input: RegisterMetricByUrlInput): RegisterMetricByUrlResult {
+    const id = String(input.id ?? '').trim();
+    const url = String(input.url ?? '').trim();
+    if (!id) throw new Error('register_metric() requires a non-empty metric id');
+    if (!url) throw new Error(`register_metric("${id}") requires a non-empty URL`);
+
+    const existing = this.datasets.find((d) => d.id === id);
+    if (existing) {
+      const existingUrl = (existing.sourceUrl ?? '').trim();
+      if (existingUrl === url) {
+        return {
+          status: 'unchanged',
+          dataset: existing,
+          url: existingUrl,
+          message: `Metric "${id}" already registered with identical URL (no-op)`,
+        };
+      }
+      throw new Error(
+        `Metric "${id}" is already registered with a different URL (existing: ${existingUrl}, requested: ${url})`,
+      );
+    }
+
+    const entry = parseMetricUrl({ ...input, id, url });
+    this.addCustomEntry(entry);
+    const created = this.datasets.find((d) => d.id === id);
+    if (!created) {
+      throw new Error(`Failed to register metric "${id}" from URL ${url}`);
+    }
+    return {
+      status: 'registered',
+      dataset: created,
+      url: created.sourceUrl,
+      message: `Registered metric "${id}" via ${created.adapter} (${created.sourceUrl})`,
+    };
   }
 
   removeCustomEntry(id: string): MetricSetDefinition[] {

@@ -9,6 +9,7 @@ import {
   type CorrelationMatch,
   type CustomCatalogEntry,
   type Dashboard,
+  type DataLoadLogEntry,
   type DataSource,
   type DependencyGraph,
   type DetectionEvent,
@@ -27,6 +28,8 @@ import {
   type MonitorSummaryStats,
   type Provenance,
   type QueryPlan,
+  type RegisterMetricByUrlInput,
+  type RegisterMetricByUrlResult,
   type RuntimeMode,
   type StatisticalRegister,
   type Tag,
@@ -82,6 +85,7 @@ export interface PlannerExecuteResponse {
   baselines: BaselineResult[];
   detections: DetectionEvent[];
   events?: Event[];
+  loadEvents?: DataLoadLogEntry[];
 }
 
 export interface MonitorWithSummary extends MonitorDefinition {
@@ -182,6 +186,7 @@ export interface ObservatoryRuntime {
   listMetricSets?(): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
   updateCatalogConfig?(config: CatalogConfigState): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
   addCustomCatalogEntry?(entry: CustomCatalogEntry): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
+  registerMetricByUrl?(input: RegisterMetricByUrlInput): Promise<RegisterMetricByUrlResult>;
   removeCustomCatalogEntry?(id: string): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
   discoverSeries?(opts: {
     adapter: CustomAdapterKind;
@@ -527,12 +532,32 @@ export class BrowserRuntime implements ObservatoryRuntime {
       return { plan, worldFrame: wf, registers: [], baselines: [], detections: [], events };
     }
 
+    const loadEvents: DataLoadLogEntry[] = [];
     const frames = await Promise.all(
       plan.pushedQueries.map(async (q) => {
+        const qStart = performance.now();
         if (q.datasetId) {
+          const dsMeta = datasets.find((d) => d.id === q.datasetId);
           const cacheKey = `ds:${q.datasetId}:${q.start}:${q.end}`;
+          const cacheTtlSeconds = 300;
           const cached = this.store.getCached<Awaited<ReturnType<SourceRegistry['queryDataset']>>>(cacheKey);
-          if (cached) return cached;
+          if (cached) {
+            const sampleCount = cached.series.reduce((acc, s) => acc + s.samples.length, 0);
+            const url = cached.provenance?.source?.[0]?.sourceUrl || dsMeta?.sourceUrl || q.promql;
+            loadEvents.push({
+              datasetId: q.datasetId,
+              adapter: dsMeta?.adapter ?? 'catalog',
+              url,
+              operation: 'cache-hit (store)',
+              cacheStatus: 'hit',
+              cacheKey,
+              cacheTtlSeconds,
+              seriesCount: cached.series.length,
+              sampleCount,
+              durationMs: Math.round(performance.now() - qStart),
+            });
+            return cached;
+          }
           const dsFrame = await this.sourceRegistry.queryDataset({
             selector: q.metricName,
             datasetId: q.datasetId,
@@ -541,25 +566,61 @@ export class BrowserRuntime implements ObservatoryRuntime {
             step: q.step,
           });
           if (dsFrame) {
-            this.store.setCached(cacheKey, dsFrame, 300);
+            this.store.setCached(cacheKey, dsFrame, cacheTtlSeconds);
+            const sampleCount = dsFrame.series.reduce((acc, s) => acc + s.samples.length, 0);
+            const url = dsFrame.provenance?.source?.[0]?.sourceUrl || dsMeta?.sourceUrl || q.promql;
+            const usedFallback =
+              Boolean(dsFrame.provenance?.parameters?.fallback) ||
+              dsFrame.provenance?.source?.some((s) => s.kind === 'snapshot');
+            const operation =
+              dsMeta?.adapter === 'synthetic'
+                ? 'synthetic-local'
+                : usedFallback
+                  ? 'live-fetch -> snapshot/fallback'
+                  : 'live-fetch (network)';
+            loadEvents.push({
+              datasetId: q.datasetId,
+              adapter: dsMeta?.adapter ?? 'catalog',
+              url,
+              operation,
+              cacheStatus: 'miss',
+              cacheKey,
+              cacheTtlSeconds,
+              seriesCount: dsFrame.series.length,
+              sampleCount,
+              durationMs: Math.round(performance.now() - qStart),
+            });
             return dsFrame;
           }
         }
-        return plan.mode === 'traceql'
-          ? this.demoSource.queryTraceMetrics({
-              expr: q.promql,
-              datasource: q.datasource,
-              start: q.start,
-              end: q.end,
-              step: q.step,
-            })
-          : this.demoSource.queryMetrics({
-              expr: q.promql,
-              datasource: q.datasource,
-              start: q.start,
-              end: q.end,
-              step: q.step,
-            });
+        const demoFrame =
+          plan.mode === 'traceql'
+            ? await this.demoSource.queryTraceMetrics({
+                expr: q.promql,
+                datasource: q.datasource,
+                start: q.start,
+                end: q.end,
+                step: q.step,
+              })
+            : await this.demoSource.queryMetrics({
+                expr: q.promql,
+                datasource: q.datasource,
+                start: q.start,
+                end: q.end,
+                step: q.step,
+              });
+        const sampleCount = demoFrame.series.reduce((acc, s) => acc + s.samples.length, 0);
+        loadEvents.push({
+          datasetId: q.metricName || q.promql,
+          adapter: 'demo',
+          url: `demo://${q.datasource || 'prometheus'}/${q.promql}`,
+          operation: 'demo-local',
+          cacheStatus: 'bypass',
+          seriesCount: demoFrame.series.length,
+          sampleCount,
+          durationMs: Math.round(performance.now() - qStart),
+        });
+        return demoFrame;
       }),
     );
 
@@ -584,7 +645,7 @@ export class BrowserRuntime implements ObservatoryRuntime {
       }
     }
 
-    return { plan, worldFrame, registers, baselines, detections };
+    return { plan, worldFrame, registers, baselines, detections, loadEvents };
   }
 
   async listTags(): Promise<{ tags: Tag[] }> {
@@ -849,6 +910,16 @@ export class BrowserRuntime implements ObservatoryRuntime {
     const saved = this.sourceRegistry.getCatalogConfig();
     this.store.saveCatalogConfig(saved);
     return { sets, config: saved };
+  }
+
+  async registerMetricByUrl(input: RegisterMetricByUrlInput): Promise<RegisterMetricByUrlResult> {
+    await this.ensureReady();
+    const result = this.sourceRegistry.registerMetricByUrl(input);
+    if (result.status === 'registered') {
+      const saved = this.sourceRegistry.getCatalogConfig();
+      this.store.saveCatalogConfig(saved);
+    }
+    return result;
   }
 
   async removeCustomCatalogEntry(

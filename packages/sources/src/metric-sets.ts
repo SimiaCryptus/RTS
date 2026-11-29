@@ -959,7 +959,7 @@ function buildIncidentLabDatasets(): CatalogDataset[] {
 }
 
 export function customEntryToDataset(entry: CustomCatalogEntry): CatalogDataset {
-  const sourceUrl =
+  const inferredUrl =
     entry.adapter === 'dbnomics'
       ? `https://api.db.nomics.world/v22/series/${entry.provider}/${entry.dataset}/${entry.series ?? ''}?observations=1&format=json`
       : entry.adapter === 'owid'
@@ -973,6 +973,7 @@ export function customEntryToDataset(entry: CustomCatalogEntry): CatalogDataset 
               : entry.adapter === 'manifold'
                 ? `https://api.manifold.markets/v0/slug/${encodeURIComponent(entry.series || entry.dataset)}`
                 : `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(entry.series || entry.dataset)}&mode=${entry.unit === 'tone' ? 'timelinetone' : 'timelinevolraw'}&format=json&timespan=3m`;
+  const sourceUrl = entry.sourceUrl?.trim() || inferredUrl;
 
   const timeSemantics =
     entry.adapter === 'gdelt'

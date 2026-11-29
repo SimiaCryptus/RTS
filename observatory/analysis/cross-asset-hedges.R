@@ -3,6 +3,12 @@
 # alongside VIX and Fed Funds to evaluate diversification and drawdown hedges.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("stock_spy", "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1y&interval=1d")
+register_metric("stock_gld", "https://query1.finance.yahoo.com/v8/finance/chart/GLD?range=1y&interval=1d")
+register_metric("stock_tlt", "https://query1.finance.yahoo.com/v8/finance/chart/TLT?range=1y&interval=1d")
+register_metric("stock_vix", "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=1y&interval=1d")
+
 spy <- measurements("stock_spy", start = time_window) |> collect()
 gld <- measurements("stock_gld", start = time_window) |> collect()
 tlt <- measurements("stock_tlt", start = time_window) |> collect()

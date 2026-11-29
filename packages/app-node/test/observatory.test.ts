@@ -827,4 +827,70 @@ describe('Phase 3: @observatory/sources public adapters, synthetic worlds & uplo
     assert.equal(kalshiPreview.isLive, true);
     assert.equal(kalshiPreview.stats.latestValue, 0.24);
   });
+
+  it('registers metrics by URL idempotently when identical and errors on URL conflicts or invalid URLs', () => {
+    const registry = new SourceRegistry();
+
+    // Built-in metric with identical URL -> unchanged no-op
+    const builtIn = registry.findDataset('us_cpi_all_items');
+    assert.ok(builtIn);
+    const sameRes = registry.registerMetricByUrl({
+      id: 'us_cpi_all_items',
+      url: builtIn.sourceUrl,
+    });
+    assert.equal(sameRes.status, 'unchanged');
+    assert.equal(sameRes.dataset.id, 'us_cpi_all_items');
+
+    // Built-in metric with different URL -> throws conflict error
+    assert.throws(
+      () =>
+        registry.registerMetricByUrl({
+          id: 'us_cpi_all_items',
+          url: 'https://api.db.nomics.world/v22/series/BLS/cu/CUSR0000SA0L1E?observations=1&format=json',
+        }),
+      /already registered with a different URL/,
+    );
+
+    // Brand-new metric registered from URL (DBnomics)
+    const euroUrl = 'https://api.db.nomics.world/v22/series/Eurostat/prc_hicp_manr/M.RCH_A.CP00.EA?observations=1&format=json';
+    const created = registry.registerMetricByUrl({
+      id: 'r_euro_hicp',
+      url: euroUrl,
+      title: 'Euro Area HICP',
+      unit: 'percent',
+    });
+    assert.equal(created.status, 'registered');
+    assert.equal(created.dataset.adapter, 'dbnomics');
+    assert.equal(created.dataset.provider, 'Eurostat');
+    assert.equal(created.dataset.dataset, 'prc_hicp_manr');
+    assert.equal(created.dataset.series, 'M.RCH_A.CP00.EA');
+    assert.equal(created.dataset.sourceUrl, euroUrl);
+
+    // Re-registering the newly added metric with identical URL -> unchanged no-op
+    const repeat = registry.registerMetricByUrl({ id: 'r_euro_hicp', url: euroUrl });
+    assert.equal(repeat.status, 'unchanged');
+
+    // Re-registering the newly added metric with a different URL -> throws conflict error
+    assert.throws(
+      () =>
+        registry.registerMetricByUrl({
+          id: 'r_euro_hicp',
+          url: 'https://api.db.nomics.world/v22/series/Eurostat/prc_hicp_manr/M.RCH_A.CP00.DE?observations=1&format=json',
+        }),
+      /already registered with a different URL/,
+    );
+
+    // Yahoo Finance URL parsing
+    const stockUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1y&interval=1d';
+    const stockRes = registry.registerMetricByUrl({ id: 'r_stock_msft', url: stockUrl });
+    assert.equal(stockRes.status, 'registered');
+    assert.equal(stockRes.dataset.adapter, 'stocks');
+    assert.equal(stockRes.dataset.series, 'MSFT');
+
+    // Unsupported host -> throws error
+    assert.throws(
+      () => registry.registerMetricByUrl({ id: 'bad_host', url: 'https://example.com/data.json' }),
+      /Unsupported metric URL host/,
+    );
+  });
 });

@@ -5,6 +5,13 @@
 # and risk premia, not calibrated physical probabilities.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("polymarket_us_recession", "https://gamma-api.polymarket.com/markets?limit=25&active=true")
+register_metric("kalshi_us_recession", "https://api.elections.kalshi.com/trade-api/v2/markets?limit=20&status=open")
+register_metric("polymarket_fed_rate_cut", "https://gamma-api.polymarket.com/markets?limit=25&active=true")
+register_metric("kalshi_cpi_above_3", "https://api.elections.kalshi.com/trade-api/v2/markets?limit=20&status=open")
+register_metric("manifold_ai_agi_2030", "https://api.manifold.markets/v0/slug/will-we-get-agi-before-2030")
+
 poly_rec <- forecasts("polymarket_us_recession", start = time_window) |> collect()
 kalshi_rec <- forecasts("kalshi_us_recession", start = time_window) |> collect()
 poly_cut <- forecasts("polymarket_fed_rate_cut", start = time_window) |> collect()

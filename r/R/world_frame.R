@@ -2,6 +2,7 @@
 
 .observatory_env <- new.env(parent = emptyenv())
 .observatory_env$cache <- list()
+.observatory_env$registered_metrics <- list()
 .observatory_env$last_frame <- NULL
 .observatory_env$last_expr <- NULL
 .observatory_env$monitors <- list()

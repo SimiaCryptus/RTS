@@ -2,6 +2,11 @@
 # 100% offline synthetic worlds designed to reward statistical interrogation.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("syn_simpsons_latency", "synthetic://simpsons-paradox/latency")
+register_metric("syn_omission_latency", "synthetic://coordinated-omission/latency")
+register_metric("syn_omission_queue_age", "synthetic://coordinated-omission/queue-age")
+
 # 1. Simpson's Paradox: aggregate latency looks better while enterprise degrades
 simpsons <- measurements("syn_simpsons_latency", start = time_window) |> collect()
 simpsons |> by(service) |> mean()

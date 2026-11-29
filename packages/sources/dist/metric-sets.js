@@ -905,7 +905,7 @@ function buildIncidentLabDatasets() {
     ];
 }
 export function customEntryToDataset(entry) {
-    const sourceUrl = entry.adapter === 'dbnomics'
+    const inferredUrl = entry.adapter === 'dbnomics'
         ? `https://api.db.nomics.world/v22/series/${entry.provider}/${entry.dataset}/${entry.series ?? ''}?observations=1&format=json`
         : entry.adapter === 'owid'
             ? `https://ourworldindata.org/grapher/${entry.dataset}.csv`
@@ -918,6 +918,7 @@ export function customEntryToDataset(entry) {
                         : entry.adapter === 'manifold'
                             ? `https://api.manifold.markets/v0/slug/${encodeURIComponent(entry.series || entry.dataset)}`
                             : `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(entry.series || entry.dataset)}&mode=${entry.unit === 'tone' ? 'timelinetone' : 'timelinevolraw'}&format=json&timespan=3m`;
+    const sourceUrl = entry.sourceUrl?.trim() || inferredUrl;
     const timeSemantics = entry.adapter === 'gdelt'
         ? 'event-time'
         : entry.adapter === 'stocks' || entry.adapter === 'polymarket' || entry.adapter === 'kalshi' || entry.adapter === 'manifold'

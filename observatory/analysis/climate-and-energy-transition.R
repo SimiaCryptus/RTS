@@ -3,6 +3,13 @@
 # renewable energy share, electricity generation, GDP per capita, and life expectancy.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("owid_co2_per_capita", "https://ourworldindata.org/grapher/co-emissions-per-capita.csv")
+register_metric("owid_renewable_energy_share", "https://ourworldindata.org/grapher/renewable-share-energy.csv")
+register_metric("owid_electricity_per_capita", "https://ourworldindata.org/grapher/per-capita-electricity-generation.csv")
+register_metric("owid_gdp_per_capita", "https://ourworldindata.org/grapher/gdp-per-capita-worldbank.csv")
+register_metric("owid_life_expectancy", "https://ourworldindata.org/grapher/life-expectancy.csv")
+
 co2 <- measurements("owid_co2_per_capita", start = time_window) |> collect()
 renewables <- measurements("owid_renewable_energy_share", start = time_window) |> collect()
 electricity <- measurements("owid_electricity_per_capita", start = time_window) |> collect()

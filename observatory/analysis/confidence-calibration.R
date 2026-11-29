@@ -2,6 +2,10 @@
 # Evaluates prediction market probabilities using proper scoring rules.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("polymarket_us_recession", "https://gamma-api.polymarket.com/markets?limit=25&active=true")
+register_metric("kalshi_us_recession", "https://api.elections.kalshi.com/trade-api/v2/markets?limit=20&status=open")
+
 poly_rec <- forecasts("polymarket_us_recession", start = time_window) |> collect()
 kalshi_rec <- forecasts("kalshi_us_recession", start = time_window) |> collect()
 

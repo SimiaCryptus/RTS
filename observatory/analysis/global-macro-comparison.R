@@ -3,6 +3,11 @@
 # major economies (USA, CHN, DEU, JPN, GBR) for divergence and co-movement.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("wb_gdp_growth_multi", "https://api.db.nomics.world/v22/series/WB/WDI/A-NY.GDP.MKTP.KD.ZG-USA?observations=1&format=json")
+register_metric("wb_inflation_multi", "https://api.db.nomics.world/v22/series/WB/WDI/A-FP.CPI.TOTL.ZG-USA?observations=1&format=json")
+register_metric("wb_unemployment_multi", "https://api.db.nomics.world/v22/series/WB/WDI/A-SL.UEM.TOTL.ZS-USA?observations=1&format=json")
+
 gdp_multi <- measurements("wb_gdp_growth_multi", start = time_window) |> collect()
 inf_multi <- measurements("wb_inflation_multi", start = time_window) |> collect()
 unemp_multi <- measurements("wb_unemployment_multi", start = time_window) |> collect()

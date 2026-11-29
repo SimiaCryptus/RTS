@@ -1,7 +1,8 @@
-import type { CatalogConfigState, CatalogDataset, CustomCatalogEntry, Event, EventQuery, ForecastObservation, ForecastQuery, MetricSetDefinition, ObservationQuery, ObservationSource, SeriesFrame, SourceCapabilities, SourceKind } from '@observatory/shared';
+import type { CatalogConfigState, CatalogDataset, CustomCatalogEntry, Event, EventQuery, ForecastObservation, ForecastQuery, MetricSetDefinition, ObservationQuery, ObservationSource, RegisterMetricByUrlInput, RegisterMetricByUrlResult, SeriesFrame, SourceCapabilities, SourceKind } from '@observatory/shared';
 import { type CustomAdapterKind, type CustomSeriesPreviewResult, type DiscoveredDataset, type DiscoveredProvider, type DiscoveryResult } from './discovery.js';
 import { type OwidAdapterOptions } from './owid.js';
 import { type UploadedDatasetInput } from './upload.js';
+export declare function parseMetricUrl(input: RegisterMetricByUrlInput): CustomCatalogEntry;
 export interface SourceRegistryOptions extends OwidAdapterOptions {
     datasets?: CatalogDataset[];
     catalogConfig?: CatalogConfigState;
@@ -28,6 +29,7 @@ export declare class SourceRegistry {
     getMetricSets(): MetricSetDefinition[];
     updateCatalogConfig(nextConfig: CatalogConfigState): MetricSetDefinition[];
     addCustomEntry(entry: CustomCatalogEntry): MetricSetDefinition[];
+    registerMetricByUrl(input: RegisterMetricByUrlInput): RegisterMetricByUrlResult;
     removeCustomEntry(id: string): MetricSetDefinition[];
     register(source: ObservationSource): void;
     getAdapter(kind: SourceKind): ObservationSource | undefined;

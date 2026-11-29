@@ -61,6 +61,7 @@ export const api: ObservatoryRuntime = {
   listMetricSets: () => getBrowserRuntime().listMetricSets(),
   updateCatalogConfig: (config) => getBrowserRuntime().updateCatalogConfig(config),
   addCustomCatalogEntry: (entry) => getBrowserRuntime().addCustomCatalogEntry(entry),
+  registerMetricByUrl: (input) => getBrowserRuntime().registerMetricByUrl(input),
   removeCustomCatalogEntry: (id) => getBrowserRuntime().removeCustomCatalogEntry(id),
   discoverSeries: (opts) => getBrowserRuntime().discoverSeries(opts),
   listDbnomicsProviders: () => getBrowserRuntime().listDbnomicsProviders(),

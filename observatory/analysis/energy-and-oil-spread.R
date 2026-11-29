@@ -3,6 +3,14 @@
 # and GDELT energy media tone to inspect price transmission and volatility.
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("wti_crude_oil_price", "https://api.db.nomics.world/v22/series/EIA/PET/RWTC.M?observations=1&format=json")
+register_metric("brent_crude_oil_price", "https://api.db.nomics.world/v22/series/EIA/PET/RBRTE.M?observations=1&format=json")
+register_metric("crude_oil_benchmarks", "https://api.db.nomics.world/v22/series/EIA/PET/RWTC.M?observations=1&format=json")
+register_metric("us_natural_gas_henry_hub", "https://api.db.nomics.world/v22/series/EIA/NG/RNGWHHD.M?observations=1&format=json")
+register_metric("us_retail_gasoline", "https://api.db.nomics.world/v22/series/EIA/PET/EMM_EPMR_PTE_NUS_DPG.M?observations=1&format=json")
+register_metric("gdelt_energy_tone", "https://api.gdeltproject.org/api/v2/doc/doc?query=oil%20OR%20shipping&mode=timelinetone&format=json&timespan=3m")
+
 wti <- measurements("wti_crude_oil_price", start = time_window) |> collect()
 brent <- measurements("brent_crude_oil_price", start = time_window) |> collect()
 benchmarks <- measurements("crude_oil_benchmarks", start = time_window) |> collect()

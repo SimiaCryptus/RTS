@@ -1,9 +1,11 @@
 import { ChannelType, WebR } from 'webr';
 import type {
   BaselineResult,
+  DataLoadLogEntry,
   DetectionEvent,
   Expr,
   QueryPlan,
+  RegisterMetricByUrlInput,
   StatisticalRegister,
   WorldFrame,
   WorldFrameRow,
@@ -42,6 +44,16 @@ function bitmapToDataUrl(bitmap: ImageBitmap): string {
     ctx.drawImage(bitmap, 0, 0);
   }
   return canvas.toDataURL('image/png');
+}
+
+function formatDataLoadLog(ev: DataLoadLogEntry): string {
+  const cacheDesc =
+    ev.cacheStatus === 'hit'
+      ? `HIT (key=${ev.cacheKey ?? 'n/a'})`
+      : ev.cacheStatus === 'miss'
+        ? `MISS -> stored (key=${ev.cacheKey ?? 'n/a'}, ttl=${ev.cacheTtlSeconds ?? 300}s)`
+        : 'BYPASS';
+  return `[data-load] ${ev.datasetId} (${ev.adapter}) | op=${ev.operation} | cache=${cacheDesc} | series=${ev.seriesCount} samples=${ev.sampleCount} | ${ev.durationMs}ms | url=${ev.url}`;
 }
 
 function rQuote(s: string): string {
@@ -175,7 +187,7 @@ class ObservatoryWebRBridge {
     this.defaultStart = start;
     this.defaultEnd = end;
     await this.webR.evalRVoid(
-      `time_window <- ${rQuote(start)}; time_window_end <- ${rQuote(end)}; .observatory_env$default_start <- ${rQuote(start)}; .observatory_env$default_end <- ${rQuote(end)}; .observatory_env$cache <- list(); .observatory_env$last_frame <- NULL; .observatory_env$last_expr <- NULL`,
+      `time_window <- ${rQuote(start)}; time_window_end <- ${rQuote(end)}; .observatory_env$default_start <- ${rQuote(start)}; .observatory_env$default_end <- ${rQuote(end)}; .observatory_env$cache <- list(); .observatory_env$registered_metrics <- list(); .observatory_env$last_frame <- NULL; .observatory_env$last_expr <- NULL`,
     );
 
     const worldFrames: WorldFrame[] = [];
@@ -183,9 +195,11 @@ class ObservatoryWebRBridge {
     const registers: StatisticalRegister[] = [];
     const baselines: BaselineResult[] = [];
     const detections: DetectionEvent[] = [];
+    const loadLogs: string[] = [];
 
-    const maxFetchLoops = 16;
+    const maxFetchLoops = 64;
     const fetchedKeys = new Set<string>();
+    const registeredKeys = new Set<string>();
 
     for (let attempt = 0; attempt <= maxFetchLoops; attempt++) {
       const shelter = await new this.webR.Shelter();
@@ -262,14 +276,20 @@ class ObservatoryWebRBridge {
               registers.push(...executed.registers);
               baselines.push(...executed.baselines);
               detections.push(...executed.detections);
+              for (const ev of executed.loadEvents ?? []) {
+                loadLogs.push(formatDataLoadLog(ev));
+              }
             }
           } catch {
             // Ignore if no expr
           }
         }
 
+        const combinedStdout =
+          loadLogs.length > 0 ? `${loadLogs.join('\n')}${stdout ? `\n\n${stdout}` : ''}` : stdout;
+
         return {
-          stdout,
+          stdout: combinedStdout,
           stderr,
           plots,
           dataframe,
@@ -282,12 +302,61 @@ class ObservatoryWebRBridge {
         };
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
+
+        const regMarkerIdx = msg.indexOf('__OBSERVATORY_REGISTER__:');
+        if (regMarkerIdx !== -1 && attempt < maxFetchLoops) {
+          const payloadJson = msg.slice(regMarkerIdx + '__OBSERVATORY_REGISTER__:'.length).split('\n')[0].trim();
+          if (registeredKeys.has(payloadJson)) {
+            return {
+              stdout: loadLogs.join('\n'),
+              stderr: '',
+              error: 'Registration loop detected for register_metric() call',
+              plots: [],
+              worldFrames,
+              plans,
+              registers,
+              baselines,
+              detections,
+              durationMs: Math.round(performance.now() - started),
+            };
+          }
+          registeredKeys.add(payloadJson);
+          try {
+            const payload = JSON.parse(payloadJson) as RegisterMetricByUrlInput;
+            if (!api.registerMetricByUrl) {
+              throw new Error('registerMetricByUrl() is not available in the active runtime');
+            }
+            const regRes = await api.registerMetricByUrl(payload);
+            const tag = regRes.status === 'unchanged' ? 'unchanged (no-op)' : `registered (${regRes.dataset.adapter})`;
+            loadLogs.push(`[register_metric] ${regRes.dataset.id} | status=${tag} | url=${regRes.url}`);
+            await this.webR.evalRVoid(
+              `local({ .observatory_env$registered_metrics[[${rQuote(payloadJson)}]] <- list(id = ${rQuote(regRes.dataset.id)}, url = ${rQuote(regRes.url)}, status = ${rQuote(regRes.status)}) })`,
+            );
+            continue;
+          } catch (regErr) {
+            const regMsg = regErr instanceof Error ? regErr.message : String(regErr);
+            loadLogs.push(`[register_metric] ERROR: ${regMsg}`);
+            return {
+              stdout: loadLogs.join('\n'),
+              stderr: '',
+              error: regMsg,
+              plots: [],
+              worldFrames,
+              plans,
+              registers,
+              baselines,
+              detections,
+              durationMs: Math.round(performance.now() - started),
+            };
+          }
+        }
+
         const markerIdx = msg.indexOf('__OBSERVATORY_FETCH__:');
         if (markerIdx !== -1 && attempt < maxFetchLoops) {
           const astJson = msg.slice(markerIdx + '__OBSERVATORY_FETCH__:'.length).split('\n')[0].trim();
           if (fetchedKeys.has(astJson)) {
             return {
-              stdout: '',
+              stdout: loadLogs.join('\n'),
               stderr: '',
               error: 'Materialization loop detected for expression AST',
               plots: [],
@@ -313,6 +382,9 @@ class ObservatoryWebRBridge {
           registers.push(...executed.registers);
           baselines.push(...executed.baselines);
           detections.push(...executed.detections);
+          for (const ev of executed.loadEvents ?? []) {
+            loadLogs.push(formatDataLoadLog(ev));
+          }
 
           // Inject WorldFrame into webR cache and retry seamlessly
           const injectR = buildFrameInjectionR(astJson, executed.worldFrame);
@@ -321,7 +393,7 @@ class ObservatoryWebRBridge {
         }
 
         return {
-          stdout: '',
+          stdout: loadLogs.join('\n'),
           stderr: '',
           error: msg,
           plots: [],

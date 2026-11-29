@@ -5,6 +5,12 @@
 #   3. Coordinated Omission queue-age saturation vs deceptive sampled latency
 # Uses the global `time_window` variable controlled by the top-bar Window selector.
 
+# Register metrics by URL (no-op if already registered identically; errors on conflict)
+register_metric("syn_deploy_memory_leak", "synthetic://delayed-deploy-leak/memory")
+register_metric("syn_simpsons_latency", "synthetic://simpsons-paradox/latency")
+register_metric("syn_omission_queue_age", "synthetic://coordinated-omission/queue-age")
+register_metric("syn_omission_latency", "synthetic://coordinated-omission/latency")
+
 heap <- measurements("syn_deploy_memory_leak", start = time_window) |> collect()
 simpsons <- measurements("syn_simpsons_latency", start = time_window) |> collect()
 queue_age <- measurements("syn_omission_queue_age", start = time_window) |> collect()
