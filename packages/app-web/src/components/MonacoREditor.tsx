@@ -13,6 +13,9 @@ import { api } from '../lib/api';
 
 const OBSERVATORY_R_FUNCTIONS = [
   { name: 'metrics', snippet: 'metrics("${1:#latency}")', doc: 'Create a lazy telemetry expression from a metric name or semantic #tag.' },
+  { name: 'measurements', snippet: 'measurements("${1:#inflation & #us}")', doc: 'Query public economic, energy, or world measurements via semantic #tags or dataset IDs.' },
+  { name: 'forecasts', snippet: 'forecasts("${1:#recession}")', doc: 'Query prediction market or institutional forecast series (Polymarket, Kalshi, IMF).' },
+  { name: 'revisions', snippet: 'revisions("${1:#unemployment}")', doc: 'Query historical vintage revisions for an economic series.' },
   { name: 'traces', snippet: 'traces("${1:traces_spanmetrics_duration_milliseconds}")', doc: 'Query TraceQL span metrics via gcx.' },
   { name: 'events', snippet: 'events("${1:#scale-up}")', doc: 'Query normalized platform & detection events.' },
   { name: 'where', snippet: 'where(service == "${1:checkout}")', doc: 'Push down label filters or evaluate local value predicates.' },
@@ -35,6 +38,14 @@ const OBSERVATORY_R_FUNCTIONS = [
   { name: 'quantile_exceedance', snippet: 'quantile_exceedance(${1:0.95})', doc: 'Upper-tail quantile exceedance detector component.' },
   { name: 'zscore', snippet: 'zscore(${1:2.5})', doc: 'Robust MAD z-score anomaly detector component.' },
   { name: 'change_point', snippet: 'change_point(${1:2.5})', doc: 'CUSUM mean-shift change-point detector component.' },
+  { name: 'brier_score', snippet: 'brier_score(${1:probs}, ${2:outcomes})', doc: 'Compute proper Brier score over probabilistic forecasts.' },
+  { name: 'log_score', snippet: 'log_score(${1:probs}, ${2:outcomes})', doc: 'Compute logarithmic proper scoring rule over forecasts.' },
+  { name: 'calibrate', snippet: 'calibrate(${1:probs}, ${2:outcomes}, bins = ${3:5})', doc: 'Compute empirical calibration bins and bias table.' },
+  { name: 'forecast_error', snippet: 'forecast_error(${1:actual}, ${2:forecast})', doc: 'Compute mean forecast error and RMSE.' },
+  { name: 'revision_error', snippet: 'revision_error(${1:initial}, ${2:revised})', doc: 'Compute data revision drift between initial and revised vintages.' },
+  { name: 'confidence_spread', snippet: 'confidence_spread(${1:kalshi}, ${2:polymarket})', doc: 'Compute mean and max probability spread between two confidence sources.' },
+  { name: 'disagreement', snippet: 'disagreement(${1:x})', doc: 'Compute cross-source disagreement range across providers.' },
+  { name: 'liquidity_adjusted_probability', snippet: 'liquidity_adjusted_probability(${1:probs}, liquidity = ${2:liq}, spread = ${3:sp})', doc: 'Compute liquidity- and spread-weighted consensus probability.' },
 ];
 
 let providersRegistered = false;
@@ -81,7 +92,7 @@ function ensureRProvidersRegistered() {
         return { suggestions };
       }
 
-      if (/(metrics|traces)\s*\(\s*["'][^"']*$/.test(linePrefix)) {
+      if (/(metrics|measurements|forecasts|revisions|traces)\s*\(\s*["'][^"']*$/.test(linePrefix)) {
         for (const m of latestMetrics) {
           suggestions.push({
             label: m.name,

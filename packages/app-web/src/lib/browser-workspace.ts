@@ -14,6 +14,7 @@ import starterCapacity from '../../../../observatory/analysis/capacity.R?raw';
 import starterCapacityMonitor from '../../../../observatory/monitor/capacity-pressure.R?raw';
 import starterPlatformDashboard from '../../../../observatory/dashboards/platform-overview.yaml?raw';
 import starterInfraTags from '../../../../observatory/tags/infrastructure.yaml?raw';
+import starterWorldTags from '../../../../observatory/tags/world-ontology.yaml?raw';
 
 const DB_NAME = 'observatory-workspace-v1';
 const STORE_NAME = 'files';
@@ -25,6 +26,7 @@ const STARTER_FILES: Record<string, string> = {
   'monitor/capacity-pressure.R': starterCapacityMonitor,
   'dashboards/platform-overview.yaml': starterPlatformDashboard,
   'tags/infrastructure.yaml': starterInfraTags,
+  'tags/world-ontology.yaml': starterWorldTags,
 };
 
 function kindForPath(relPath: string): WorkspaceFile['kind'] {

@@ -1,0 +1,172 @@
+tags:
+  - id: "#measurement"
+    name: Measurement
+    description: Institutional or physical-system empirical observation.
+    parents: []
+    roles: ["ontology-primitive"]
+    relations: []
+
+  - id: "#forecast"
+    name: Forecast
+    description: Forward-looking institutional projection or market-implied probability.
+    parents: []
+    roles: ["ontology-primitive"]
+    relations: []
+
+  - id: "#revision"
+    name: Revision
+    description: Point-in-time vintage change to an earlier published measurement.
+    parents: []
+    roles: ["ontology-primitive"]
+    relations: []
+
+  - id: "#economy"
+    name: Economy
+    description: Macroeconomic indicators, labor markets, inflation, and monetary policy.
+    parents: ["#measurement"]
+    roles: ["domain"]
+    metrics: ["us_cpi_all_items", "us_unemployment_rate", "us_fed_funds_rate", "wb_us_gdp_growth"]
+    relations:
+      - kind: correlates-with
+        target: "#energy"
+
+  - id: "#inflation"
+    name: Inflation
+    description: Consumer and producer price indices and inflation expectations.
+    parents: ["#economy"]
+    roles: ["macro-indicator"]
+    unit: index
+    metrics: ["us_cpi_all_items", "gdelt_inflation_attention"]
+    relations:
+      - kind: signals
+        target: "#rates"
+
+  - id: "#unemployment"
+    name: Unemployment
+    description: Labor market slack and civilian unemployment rate.
+    parents: ["#economy"]
+    roles: ["macro-indicator"]
+    unit: percent
+    metrics: ["us_unemployment_rate"]
+    relations:
+      - kind: signals
+        target: "#recession"
+
+  - id: "#rates"
+    name: Interest Rates
+    description: Central bank policy rates and sovereign yield benchmarks.
+    parents: ["#economy"]
+    roles: ["monetary-policy"]
+    unit: percent
+    metrics: ["us_fed_funds_rate"]
+    relations: []
+
+  - id: "#gdp"
+    name: GDP Growth
+    description: Real gross domestic product growth rate.
+    parents: ["#economy"]
+    roles: ["macro-indicator"]
+    unit: percent
+    metrics: ["wb_us_gdp_growth"]
+    relations: []
+
+  - id: "#recession"
+    name: Recession Risk
+    description: Recession indicators and market-implied recession probabilities.
+    parents: ["#economy", "#forecast"]
+    roles: ["composite-risk"]
+    metrics: ["polymarket_us_recession", "kalshi_us_recession", "gdelt_inflation_attention"]
+    relations:
+      - kind: correlates-with
+        target: "#unemployment"
+
+  - id: "#energy"
+    name: Energy & Physical Systems
+    description: Crude oil, grid demand, emissions, and physical commodity constraints.
+    parents: ["#measurement"]
+    roles: ["domain", "physical"]
+    metrics: ["wti_crude_oil_price", "owid_co2_per_capita", "gdelt_energy_tone"]
+    relations:
+      - kind: signals
+        target: "#inflation"
+
+  - id: "#oil"
+    name: Crude Oil
+    description: Benchmark crude oil spot and futures pricing.
+    parents: ["#energy"]
+    roles: ["commodity"]
+    unit: usd
+    metrics: ["wti_crude_oil_price"]
+    relations: []
+
+  - id: "#climate"
+    name: Climate & Emissions
+    description: Carbon emissions and environmental indicators.
+    parents: ["#energy"]
+    roles: ["global-indicator"]
+    unit: tonnes
+    metrics: ["owid_co2_per_capita"]
+    relations: []
+
+  - id: "#demographics"
+    name: Demographics & Health
+    description: Population, life expectancy, and human development series.
+    parents: ["#measurement"]
+    roles: ["global-indicator"]
+    metrics: ["owid_life_expectancy"]
+    relations: []
+
+  - id: "#confidence"
+    name: Confidence Sensors
+    description: Prediction market probabilities, spreads, liquidity, and calibration signals.
+    parents: ["#forecast"]
+    roles: ["confidence-sensor"]
+    unit: probability
+    metrics: ["polymarket_us_recession", "kalshi_us_recession"]
+    relations:
+      - kind: signals
+        target: "#recession"
+
+  - id: "#prediction-market"
+    name: Prediction Market
+    description: Exchange-traded event contracts (Polymarket, Kalshi).
+    parents: ["#confidence"]
+    roles: ["market"]
+    metrics: ["polymarket_us_recession", "kalshi_us_recession"]
+    relations: []
+
+  - id: "#geopolitics"
+    name: Geopolitics & Media Signals
+    description: Observed media attention, tone, and geopolitical events (GDELT).
+    parents: []
+    roles: ["event-signal"]
+    metrics: ["gdelt_inflation_attention", "gdelt_energy_tone"]
+    relations:
+      - kind: correlates-with
+        target: "#energy"
+
+  - id: "#media-attention"
+    name: Media Coverage Volume
+    description: Raw news publication activity (not true event frequency).
+    parents: ["#geopolitics"]
+    roles: ["attention-proxy"]
+    unit: articles
+    metrics: ["gdelt_inflation_attention"]
+    relations: []
+
+  - id: "#tone"
+    name: Reporting Tone
+    description: Encoded article language polarity (not necessarily public sentiment).
+    parents: ["#geopolitics"]
+    roles: ["language-proxy"]
+    unit: tone
+    metrics: ["gdelt_energy_tone"]
+    relations: []
+
+  - id: "#incident-lab"
+    name: Offline Incident Lab
+    description: Curated synthetic telemetry worlds with discoverable causal traps.
+    parents: []
+    roles: ["synthetic", "offline"]
+    metrics: ["syn_omission_latency", "syn_omission_queue_age", "syn_simpsons_latency", "syn_deploy_memory_leak"]
+    relations: []

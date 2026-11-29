@@ -4,6 +4,7 @@ import {
   type AlertInboxItem,
   type AppConfig,
   type BaselineResult,
+  type CatalogDataset,
   type CorrelationMatch,
   type Dashboard,
   type DataSource,
@@ -13,6 +14,8 @@ import {
   type Event,
   type EventRelativeResult,
   type Expr,
+  type ForecastObservation,
+  type ForecastQuery,
   type GcxStatus,
   type MetricCatalogEntry,
   type MetricSeries,
@@ -29,6 +32,7 @@ import {
   type WorldFrame,
 } from '@observatory/shared';
 import { DemoGrafanaSource } from '@observatory/gcx-adapter/demo';
+import { SourceRegistry, type UploadedDatasetInput } from '@observatory/sources';
 import { planExpression, seriesFramesToWorldFrame } from '@observatory/query-planner';
 import {
   computeBaseline,
@@ -41,14 +45,24 @@ import { buildDependencyGraph, TagGraph } from '@observatory/workspace';
 import { MonitorEngine } from '@observatory/monitor-runtime';
 import { BrowserObservatoryStore } from './browser-store';
 import { BrowserWorkspaceFiles, type SerializedOdpkg } from './browser-workspace';
+import { duckdbBridge } from './duckdb-bridge';
 
 // Bundle the R `observatory` package directly as static assets (no /api/r-package server needed)
 import rWorldFrame from '../../../../r/R/world_frame.R?raw';
 import rExpressions from '../../../../r/R/expressions.R?raw';
 import rRegisters from '../../../../r/R/registers.R?raw';
 import rStatistics from '../../../../r/R/statistics.R?raw';
+import rWorldSources from '../../../../r/R/world_sources.R?raw';
+import rForecasts from '../../../../r/R/forecasts.R?raw';
 
-export const BUNDLED_R_PACKAGE = [rWorldFrame, rExpressions, rRegisters, rStatistics].join('\n\n');
+export const BUNDLED_R_PACKAGE = [
+  rWorldFrame,
+  rExpressions,
+  rRegisters,
+  rStatistics,
+  rWorldSources,
+  rForecasts,
+].join('\n\n');
 
 export interface PlannerExecuteResponse {
   plan: QueryPlan;
@@ -147,6 +161,14 @@ export interface ObservatoryRuntime {
   listAlertInbox(): Promise<{ alerts: AlertInboxItem[] }>;
   acknowledgeAlert(id: string): Promise<{ alert: AlertInboxItem }>;
   listProvenance(): Promise<{ records: Provenance[] }>;
+  listCatalogDatasets?(filter?: {
+    query?: string;
+    tag?: string;
+    provider?: string;
+    worldId?: string;
+  }): Promise<{ datasets: CatalogDataset[] }>;
+  listForecasts?(query?: ForecastQuery): Promise<{ forecasts: ForecastObservation[] }>;
+  uploadDataset?(input: UploadedDatasetInput): Promise<{ dataset: CatalogDataset }>;
   exportOdpkg?(meta: { id: string; title: string; description?: string; tags?: string[] }): Promise<SerializedOdpkg>;
   importOdpkg?(pkg: SerializedOdpkg): Promise<{ importedFiles: number }>;
   clearCache?(includePinned?: boolean): Promise<void>;
@@ -259,6 +281,7 @@ export class BrowserRuntime implements ObservatoryRuntime {
   readonly runtimeMode: RuntimeMode = 'browser';
   readonly store = new BrowserObservatoryStore();
   readonly workspace = new BrowserWorkspaceFiles();
+  readonly sourceRegistry: SourceRegistry;
   private readonly demoSource = new DemoGrafanaSource();
   private readonly monitorEngine: MonitorEngine;
   private config: AppConfig;
@@ -271,6 +294,9 @@ export class BrowserRuntime implements ObservatoryRuntime {
       workspaceDir: 'browser://observatory',
       schedulerEnabled: false,
     };
+    this.sourceRegistry = new SourceRegistry({
+      parquetQueryFn: (url, opts) => duckdbBridge.queryParquetUrl(url, opts),
+    });
     this.monitorEngine = new MonitorEngine(this.demoSource, this.store, () => this.workspace.loadTags());
   }
 
@@ -348,12 +374,32 @@ export class BrowserRuntime implements ObservatoryRuntime {
 
   async listMetrics(): Promise<{ mode: string; metrics: MetricCatalogEntry[] }> {
     await this.ensureReady();
-    return { mode: 'browser', metrics: await this.demoSource.listMetricCatalog() };
+    const [demoMetrics, datasets] = await Promise.all([
+      this.demoSource.listMetricCatalog(),
+      this.sourceRegistry.listDatasets(),
+    ]);
+    const datasetMetrics: MetricCatalogEntry[] = datasets.map((ds) => ({
+      name: ds.id,
+      description: `${ds.title} — ${ds.description}`,
+      metricType: ds.metricType ?? 'gauge',
+      unit: ds.unit,
+      tags: ds.tags,
+      labels: ds.dimensions,
+      services: ds.geography ? [ds.geography] : [ds.provider],
+      datasource: ds.adapter,
+    }));
+    return { mode: 'browser', metrics: [...datasetMetrics, ...demoMetrics] };
   }
 
   async listEvents(selector = '*', start = 'now-6h', end = 'now'): Promise<{ events: Event[] }> {
     await this.ensureReady();
-    return { events: await this.demoSource.queryEvents({ selector, start, end }) };
+    const [demoEvents, worldEvents] = await Promise.all([
+      this.demoSource.queryEvents({ selector, start, end }),
+      this.sourceRegistry.queryEvents({ selector, start, end }),
+    ]);
+    return {
+      events: [...worldEvents, ...demoEvents].sort((a, b) => b.start.localeCompare(a.start)),
+    };
   }
 
   async executePlan(body: {
@@ -366,10 +412,14 @@ export class BrowserRuntime implements ObservatoryRuntime {
     detector?: DetectorSpec;
   }): Promise<PlannerExecuteResponse> {
     await this.ensureReady();
-    const catalog = await this.demoSource.listMetricCatalog();
+    const [catalog, datasets] = await Promise.all([
+      this.demoSource.listMetricCatalog(),
+      this.sourceRegistry.listDatasets(),
+    ]);
     const tags = this.workspace.loadTags();
     const plan = planExpression(body.ast, {
       catalog,
+      datasets,
       tags,
       defaultDatasource: this.config.defaultDatasource,
       defaultStart: body.start ?? 'now-1h',
@@ -379,11 +429,7 @@ export class BrowserRuntime implements ObservatoryRuntime {
 
     if (plan.mode === 'events') {
       const q = plan.pushedQueries[0];
-      const events = await this.demoSource.queryEvents({
-        selector: q?.metricName ?? '*',
-        start: q?.start,
-        end: q?.end,
-      });
+      const { events } = await this.listEvents(q?.metricName ?? '*', q?.start, q?.end);
       const wf: WorldFrame = {
         id: `wf_${plan.cacheKey}`,
         schema: [
@@ -421,8 +467,24 @@ export class BrowserRuntime implements ObservatoryRuntime {
     }
 
     const frames = await Promise.all(
-      plan.pushedQueries.map((q) =>
-        plan.mode === 'traceql'
+      plan.pushedQueries.map(async (q) => {
+        if (q.datasetId) {
+          const cacheKey = `ds:${q.datasetId}:${q.start}:${q.end}`;
+          const cached = this.store.getCached<Awaited<ReturnType<SourceRegistry['queryDataset']>>>(cacheKey);
+          if (cached) return cached;
+          const dsFrame = await this.sourceRegistry.queryDataset({
+            selector: q.metricName,
+            datasetId: q.datasetId,
+            start: q.start,
+            end: q.end,
+            step: q.step,
+          });
+          if (dsFrame) {
+            this.store.setCached(cacheKey, dsFrame, 300);
+            return dsFrame;
+          }
+        }
+        return plan.mode === 'traceql'
           ? this.demoSource.queryTraceMetrics({
               expr: q.promql,
               datasource: q.datasource,
@@ -436,8 +498,8 @@ export class BrowserRuntime implements ObservatoryRuntime {
               start: q.start,
               end: q.end,
               step: q.step,
-            }),
-      ),
+            });
+      }),
     );
 
     const worldFrame = seriesFramesToWorldFrame(frames, plan);
@@ -691,6 +753,27 @@ export class BrowserRuntime implements ObservatoryRuntime {
   async listProvenance(): Promise<{ records: Provenance[] }> {
     await this.ensureReady();
     return { records: this.store.listRecentProvenance() };
+  }
+
+  async listCatalogDatasets(filter?: {
+    query?: string;
+    tag?: string;
+    provider?: string;
+    worldId?: string;
+  }): Promise<{ datasets: CatalogDataset[] }> {
+    await this.ensureReady();
+    return { datasets: await this.sourceRegistry.listDatasets(filter) };
+  }
+
+  async listForecasts(query?: ForecastQuery): Promise<{ forecasts: ForecastObservation[] }> {
+    await this.ensureReady();
+    return { forecasts: await this.sourceRegistry.queryForecasts(query) };
+  }
+
+  async uploadDataset(input: UploadedDatasetInput): Promise<{ dataset: CatalogDataset }> {
+    await this.ensureReady();
+    const dataset = this.sourceRegistry.ingestUpload(input);
+    return { dataset };
   }
 
   async exportOdpkg(meta: {

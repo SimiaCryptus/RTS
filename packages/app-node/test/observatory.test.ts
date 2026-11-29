@@ -16,6 +16,16 @@ import {
 import { buildDependencyGraph, ObservatoryStore, TagGraph } from '@observatory/workspace/node';
 import { MonitorEngine } from '@observatory/monitor-runtime';
 import {
+  CURATED_CATALOG_DATASETS,
+  DbnomicsSource,
+  GdeltSource,
+  OwidSource,
+  PolymarketSource,
+  SourceRegistry,
+  SyntheticWorldsSource,
+  UserUploadSource,
+} from '@observatory/sources';
+import {
   DEFAULT_LOCAL_CAPABILITIES,
   randomId,
   sha256Hex,
@@ -333,5 +343,103 @@ describe('Phase 1: isomorphic crypto & capability-driven query planner', () => {
     assert.ok(plan.diagnostics.some((d) => d.code === 'GDELT_TONE_NOT_SENTIMENT'));
     assert.ok(plan.diagnostics.some((d) => d.code === 'MARKET_PRICE_NOT_TRUE_PROB'));
     assert.ok(plan.diagnostics.some((d) => d.code === 'MIXED_FREQUENCY_JOIN'));
+  });
+});
+
+describe('Phase 3: @observatory/sources public adapters, synthetic worlds & uploads', () => {
+  it('normalizes DBnomics JSON observations via mocked fetch', async () => {
+    const mockFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          series: {
+            docs: [
+              {
+                provider_code: 'BLS',
+                dataset_code: 'cu',
+                series_code: 'CUSR0000SA0',
+                period: ['2026-01', '2026-02', '2026-03'],
+                value: [310.2, 311.1, 312.4],
+              },
+            ],
+          },
+        }),
+        { status: 200 },
+      );
+
+    const src = new DbnomicsSource(CURATED_CATALOG_DATASETS, { fetchImpl: mockFetch });
+    const frame = await src.query({ selector: 'us_cpi_all_items' });
+    assert.equal(frame.series.length, 1);
+    assert.equal(frame.series[0].samples.length, 3);
+    assert.equal(frame.series[0].samples[2].value, 312.4);
+    assert.equal(frame.series[0].scope.provider, 'BLS');
+  });
+
+  it('queries OWID via Parquet hook when provided and parses GDELT/Polymarket fixtures', async () => {
+    const owid = new OwidSource(CURATED_CATALOG_DATASETS, {
+      parquetQueryFn: async () => ({
+        columns: ['country', 'year', 'Annual CO₂ emissions (per capita)'],
+        rows: [
+          { country: 'World', year: 2022, 'Annual CO₂ emissions (per capita)': 4.65 },
+          { country: 'World', year: 2023, 'Annual CO₂ emissions (per capita)': 4.71 },
+        ],
+      }),
+    });
+    assert.equal(owid.capabilities().supportsParquetRange, true);
+
+    const gdeltFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          timeline: [{ data: [{ date: '20261120T000000Z', value: 142 }, { date: '20261121T000000Z', value: 198 }] }],
+        }),
+        { status: 200 },
+      );
+    const gdelt = new GdeltSource(CURATED_CATALOG_DATASETS, { fetchImpl: gdeltFetch });
+    const gFrame = await gdelt.query({ selector: 'gdelt_inflation_attention' });
+    assert.equal(gFrame.series[0].samples.length, 2);
+    assert.equal(gFrame.series[0].samples[1].value, 198);
+
+    const polyFetch: typeof fetch = async () =>
+      new Response(
+        JSON.stringify([
+          {
+            id: 'm1',
+            question: 'US recession 2027?',
+            outcomePrices: '["0.34","0.66"]',
+            bestBid: 0.33,
+            bestAsk: 0.35,
+            volumeNum: 2500000,
+            liquidityNum: 400000,
+            slug: 'us-recession-2027',
+          },
+        ]),
+        { status: 200 },
+      );
+    const poly = new PolymarketSource(CURATED_CATALOG_DATASETS, { fetchImpl: polyFetch });
+    const forecasts = await poly.forecasts();
+    assert.equal(forecasts.length, 1);
+    assert.equal(forecasts[0].probability, 0.34);
+    assert.equal(forecasts[0].spread, 0.02);
+  });
+
+  it('generates offline Simpson paradox cohorts and ingests uploaded CSV via SourceRegistry', async () => {
+    const syn = new SyntheticWorldsSource(CURATED_CATALOG_DATASETS);
+    const frame = await syn.query({ selector: 'syn_simpsons_latency' });
+    assert.equal(frame.series.length, 3);
+    assert.ok(frame.series.some((s) => s.scope.service === 'enterprise'));
+
+    const upload = new UserUploadSource();
+    const meta = upload.ingestText({
+      title: 'Custom Inflation CSV',
+      filename: 'custom.csv',
+      text: 'date,value\n2026-01,2.8\n2026-02,3.1\n2026-03,3.3\n',
+      tags: ['#inflation'],
+    });
+    const uFrame = await upload.query({ selector: meta.id });
+    assert.equal(uFrame.series[0].samples.length, 3);
+    assert.equal(uFrame.series[0].samples[2].value, 3.3);
+
+    const registry = new SourceRegistry();
+    const pulseDatasets = await registry.listDatasets({ worldId: 'us-economic-pulse' });
+    assert.ok(pulseDatasets.length >= 4);
   });
 });

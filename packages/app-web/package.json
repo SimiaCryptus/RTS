@@ -15,6 +15,7 @@
     "@observatory/query-planner": "*",
     "@observatory/register-runtime": "*",
     "@observatory/shared": "*",
+    "@observatory/sources": "*",
     "@observatory/workspace": "*",
     "lucide-react": "^0.469.0",
     "monaco-editor": "^0.52.2",
