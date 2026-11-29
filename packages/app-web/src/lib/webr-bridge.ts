@@ -9,8 +9,10 @@ import type {
   WorldFrameRow,
 } from '@observatory/shared';
 import { api } from './api';
+import { BUNDLED_R_PACKAGE } from './runtime';
 
 export type WebRStatus = 'idle' | 'loading' | 'ready' | 'error';
+export type WebRChannelMode = 'sab' | 'postmessage';
 
 export interface REvalResult {
   stdout: string;
@@ -68,10 +70,20 @@ function buildFrameInjectionR(astKey: string, wf: WorldFrame): string {
   });
 
   const tagsVec = wf.tags.length > 0 ? `c(${wf.tags.map(rQuote).join(',')})` : 'character()';
+  const emptyCols =
+    cols.length > 0
+      ? wf.schema
+          .map((col) => {
+            if (col.type === 'number' || col.type === 'timestamp') return `${col.name} = numeric()`;
+            if (col.type === 'boolean') return `${col.name} = logical()`;
+            return `${col.name} = character()`;
+          })
+          .join(', ')
+      : 'timestamp = numeric(), time = character(), metric = character(), series_id = character(), value = numeric()';
   const dfExpr =
     wf.rows.length > 0
       ? `data.frame(${colDefs.join(', ')}, stringsAsFactors = FALSE)`
-      : `data.frame(timestamp = numeric(), time = character(), metric = character(), series_id = character(), service = character(), env = character(), region = character(), value = numeric(), stringsAsFactors = FALSE)`;
+      : `data.frame(${emptyCols}, stringsAsFactors = FALSE)`;
 
   return `
 local({
@@ -90,24 +102,26 @@ local({
 class ObservatoryWebRBridge {
   private webR: WebR | null = null;
   private status: WebRStatus = 'idle';
+  private channelMode: WebRChannelMode =
+    typeof globalThis.crossOriginIsolated === 'boolean' && globalThis.crossOriginIsolated ? 'sab' : 'postmessage';
   private initPromise: Promise<void> | null = null;
-  private listeners = new Set<(status: WebRStatus, msg?: string) => void>();
+  private listeners = new Set<(status: WebRStatus, msg?: string, channel?: WebRChannelMode) => void>();
   private lastError?: string;
 
-  getStatus(): { status: WebRStatus; error?: string } {
-    return { status: this.status, error: this.lastError };
+  getStatus(): { status: WebRStatus; error?: string; channelMode: WebRChannelMode } {
+    return { status: this.status, error: this.lastError, channelMode: this.channelMode };
   }
 
-  subscribe(fn: (status: WebRStatus, msg?: string) => void): () => void {
+  subscribe(fn: (status: WebRStatus, msg?: string, channel?: WebRChannelMode) => void): () => void {
     this.listeners.add(fn);
-    fn(this.status, this.lastError);
+    fn(this.status, this.lastError, this.channelMode);
     return () => this.listeners.delete(fn);
   }
 
   private setStatus(s: WebRStatus, err?: string): void {
     this.status = s;
     this.lastError = err;
-    for (const fn of this.listeners) fn(s, err);
+    for (const fn of this.listeners) fn(s, err, this.channelMode);
   }
 
   async init(): Promise<void> {
@@ -117,10 +131,13 @@ class ObservatoryWebRBridge {
     this.initPromise = (async () => {
       try {
         this.setStatus('loading');
-        const webR = new WebR({ channelType: ChannelType.PostMessage });
+        const isolated = typeof globalThis.crossOriginIsolated === 'boolean' && globalThis.crossOriginIsolated;
+        this.channelMode = isolated ? 'sab' : 'postmessage';
+        const webR = new WebR({
+          channelType: isolated ? ChannelType.SharedArrayBuffer : ChannelType.PostMessage,
+        });
         await webR.init();
-        const rPkg = await api.getRPackage();
-        await webR.evalRVoid(rPkg.combined);
+        await webR.evalRVoid(BUNDLED_R_PACKAGE);
         this.webR = webR;
         this.setStatus('ready');
       } catch (err) {

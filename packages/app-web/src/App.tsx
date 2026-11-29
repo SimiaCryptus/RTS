@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { Event, MetricCatalogEntry, Tag } from '@observatory/shared';
 import { api } from './lib/api';
-import { webrBridge, type WebRStatus } from './lib/webr-bridge';
+import { webrBridge, type WebRChannelMode, type WebRStatus } from './lib/webr-bridge';
 import { ExploreView } from './views/ExploreView';
 import { WorkspaceView } from './views/WorkspaceView';
 import { DashboardsView } from './views/DashboardsView';
@@ -26,7 +26,9 @@ export const App: React.FC = () => {
   const [nav, setNav] = useState<NavTab>('explore');
   const [timeRange, setTimeRange] = useState<string>('now-1h');
   const [mode, setMode] = useState<'demo' | 'gcx'>('demo');
+  const [runtimeMode, setRuntimeMode] = useState<'browser' | 'bridge'>('browser');
   const [webrStatus, setWebrStatus] = useState<WebRStatus>('idle');
+  const [webrChannel, setWebrChannel] = useState<WebRChannelMode>('postmessage');
   const [webrError, setWebrError] = useState<string | undefined>(undefined);
 
   const [metrics, setMetrics] = useState<MetricCatalogEntry[]>([]);
@@ -53,6 +55,7 @@ export const App: React.FC = () => {
         api.listAlertInbox(),
       ]);
       setMode(health.mode);
+      setRuntimeMode(health.runtimeMode);
       setMetrics(metricsRes.metrics);
       setTags(tagsRes.tags);
       setEvents(eventsRes.events);
@@ -67,9 +70,10 @@ export const App: React.FC = () => {
   }, [refreshGlobal]);
 
   useEffect(() => {
-    const unsub = webrBridge.subscribe((status, err) => {
+    const unsub = webrBridge.subscribe((status, err, channel) => {
       setWebrStatus(status);
       setWebrError(err);
+      if (channel) setWebrChannel(channel);
     });
     // Warm up webR in background so first R execution is instant
     void webrBridge.init().catch(() => {});
@@ -106,13 +110,21 @@ export const App: React.FC = () => {
           </div>
           <span className={`pill ${mode === 'gcx' ? 'ok' : 'cyan'}`}>
             <Activity size={11} />
-            {mode === 'gcx' ? 'Grafana (gcx live)' : 'Grafana Demo Mode'}
+            {runtimeMode === 'browser'
+              ? 'Browser Runtime'
+              : mode === 'gcx'
+                ? 'Bridge (gcx live)'
+                : 'Bridge (demo)'}
           </span>
           <span
             className={`pill ${webrStatus === 'ready' ? 'ok' : webrStatus === 'loading' ? 'warn' : webrStatus === 'error' ? 'alert' : ''}`}
-            title={webrError || 'Browser-side R statistical runtime via webR WASM'}
+            title={
+              webrError ||
+              `Browser-side R statistical runtime via webR WASM (${webrChannel === 'sab' ? 'SharedArrayBuffer' : 'PostMessage'})`
+            }
           >
             webR: {webrStatus}
+            {webrStatus === 'ready' ? ` (${webrChannel === 'sab' ? 'SAB' : 'PM'})` : ''}
           </span>
         </div>
 

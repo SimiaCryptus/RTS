@@ -9,12 +9,19 @@
     "preview": "vite preview --port 5173"
   },
   "dependencies": {
+    "@duckdb/duckdb-wasm": "^1.29.0",
+    "@observatory/gcx-adapter": "*",
+    "@observatory/monitor-runtime": "*",
+    "@observatory/query-planner": "*",
+    "@observatory/register-runtime": "*",
     "@observatory/shared": "*",
+    "@observatory/workspace": "*",
     "lucide-react": "^0.469.0",
     "monaco-editor": "^0.52.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "webr": "^0.4.4"
+    "webr": "^0.4.4",
+    "yaml": "^2.7.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.6",
