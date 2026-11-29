@@ -15,10 +15,23 @@ import type {
 } from '@observatory/shared';
 import { buildMetricSets, flattenEnabledMetricSets } from './metric-sets.js';
 import { DbnomicsSource } from './dbnomics.js';
+import {
+  discoverSeries,
+  listDbnomicsDatasets,
+  listDbnomicsProviders,
+  listDbnomicsSeries,
+  previewCustomEntry,
+  type CustomAdapterKind,
+  type CustomSeriesPreviewResult,
+  type DiscoveredDataset,
+  type DiscoveredProvider,
+  type DiscoveryResult,
+} from './discovery.js';
 import { GdeltSource } from './gdelt.js';
 import { filterSeriesFrameByTimeRange, type AdapterOptions } from './helpers.js';
-import { KalshiSource, PolymarketSource } from './markets.js';
+import { KalshiSource, ManifoldSource, PolymarketSource } from './markets.js';
 import { OwidSource, type OwidAdapterOptions } from './owid.js';
+import { StocksSource } from './stocks.js';
 import { SyntheticWorldsSource } from './synthetic-worlds.js';
 import { UserUploadSource, type UploadedDatasetInput } from './upload.js';
 
@@ -33,9 +46,12 @@ export class SourceRegistry {
   private readonly dbnomicsSource: DbnomicsSource;
   private readonly owidSource: OwidSource;
   private readonly gdeltSource: GdeltSource;
+  private readonly stocksSource: StocksSource;
   private readonly polymarketSource: PolymarketSource;
   private readonly kalshiSource: KalshiSource;
+  private readonly manifoldSource: ManifoldSource;
   private readonly syntheticSource: SyntheticWorldsSource;
+  private readonly fetchImpl: typeof fetch;
 
   private catalogConfig: CatalogConfigState;
   private metricSets: MetricSetDefinition[];
@@ -43,6 +59,7 @@ export class SourceRegistry {
   private customStaticDatasets?: CatalogDataset[];
 
   constructor(opts: SourceRegistryOptions = {}) {
+    this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.catalogConfig = opts.catalogConfig ?? { sets: {}, customEntries: [] };
     this.metricSets = buildMetricSets(this.catalogConfig);
     this.customStaticDatasets = opts.datasets;
@@ -57,15 +74,19 @@ export class SourceRegistry {
     this.dbnomicsSource = new DbnomicsSource(this.datasets, baseOpts);
     this.owidSource = new OwidSource(this.datasets, opts);
     this.gdeltSource = new GdeltSource(this.datasets, baseOpts);
+    this.stocksSource = new StocksSource(this.datasets, baseOpts);
     this.polymarketSource = new PolymarketSource(this.datasets, baseOpts);
     this.kalshiSource = new KalshiSource(this.datasets, baseOpts);
+    this.manifoldSource = new ManifoldSource(this.datasets, baseOpts);
     this.syntheticSource = new SyntheticWorldsSource(this.datasets);
 
     this.register(this.dbnomicsSource);
     this.register(this.owidSource);
     this.register(this.gdeltSource);
+    this.register(this.stocksSource);
     this.register(this.polymarketSource);
     this.register(this.kalshiSource);
+    this.register(this.manifoldSource);
     this.register(this.syntheticSource);
     this.register(this.uploadSource);
   }
@@ -74,8 +95,10 @@ export class SourceRegistry {
     this.dbnomicsSource.setDatasets(this.datasets);
     this.owidSource.setDatasets(this.datasets);
     this.gdeltSource.setDatasets(this.datasets);
+    this.stocksSource.setDatasets(this.datasets);
     this.polymarketSource.setDatasets(this.datasets);
     this.kalshiSource.setDatasets(this.datasets);
+    this.manifoldSource.setDatasets(this.datasets);
     this.syntheticSource.setDatasets(this.datasets);
   }
 
@@ -203,5 +226,48 @@ export class SourceRegistry {
         .map((a) => a.forecasts!(request, signal).catch(() => [] as ForecastObservation[])),
     );
     return results.flat();
+  }
+
+  async discoverSeries(
+    opts: {
+      adapter: CustomAdapterKind;
+      query?: string;
+      provider?: string;
+      dataset?: string;
+      category?: string;
+    },
+    signal?: AbortSignal,
+  ): Promise<DiscoveryResult> {
+    return discoverSeries(opts, this.fetchImpl, signal);
+  }
+
+  async listDbnomicsProviders(
+    signal?: AbortSignal,
+  ): Promise<{ providers: DiscoveredProvider[]; source: 'live' | 'directory' }> {
+    return listDbnomicsProviders(this.fetchImpl, signal);
+  }
+
+  async listDbnomicsDatasets(
+    provider: string,
+    query?: string,
+    signal?: AbortSignal,
+  ): Promise<{ datasets: DiscoveredDataset[]; source: 'live' | 'directory'; notice?: string }> {
+    return listDbnomicsDatasets(provider, query, this.fetchImpl, signal);
+  }
+
+  async listDbnomicsSeries(
+    provider: string,
+    dataset: string,
+    query?: string,
+    signal?: AbortSignal,
+  ): Promise<DiscoveryResult> {
+    return listDbnomicsSeries(provider, dataset, query, this.fetchImpl, signal);
+  }
+
+  async previewCustomEntry(
+    entry: CustomCatalogEntry,
+    signal?: AbortSignal,
+  ): Promise<CustomSeriesPreviewResult> {
+    return previewCustomEntry(entry, this.fetchImpl, signal);
   }
 }

@@ -4,7 +4,7 @@ export declare const OBSERVATORY_RUNTIME_VERSION = "0.1.0";
 export declare const SEMANTIC_SCHEMA_VERSION = "1.0.0";
 export declare const R_PACKAGE_VERSION = "0.1.0";
 export interface SourceRef {
-    kind: 'grafana-promql' | 'grafana-traceql' | 'grafana-events' | 'demo-synthetic' | 'workspace-expr' | 'dbnomics' | 'owid-parquet' | 'gdelt-doc' | 'kalshi' | 'polymarket' | 'snapshot' | 'upload';
+    kind: 'grafana-promql' | 'grafana-traceql' | 'grafana-events' | 'demo-synthetic' | 'workspace-expr' | 'dbnomics' | 'owid-parquet' | 'gdelt-doc' | 'kalshi' | 'polymarket' | 'manifold' | 'stocks' | 'snapshot' | 'upload';
     datasource?: string;
     query: string;
     start?: string;

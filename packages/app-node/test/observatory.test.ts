@@ -477,4 +477,354 @@ describe('Phase 3: @observatory/sources public adapters, synthetic worlds & uplo
     const customDs = registry.findDataset('custom_euro_hicp');
     assert.ok(customDs && customDs.title === 'Euro Area HICP');
   });
+
+  it('discovers provider series and previews DBnomics, OWID, and GDELT custom entries before adding', async () => {
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('api.db.nomics.world/v22/providers')) {
+        return new Response(
+          JSON.stringify({
+            providers: {
+              docs: [{ code: 'BLS', name: 'Bureau of Labor Statistics', website: 'https://www.bls.gov/' }],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.db.nomics.world/v22/datasets/BLS')) {
+        return new Response(
+          JSON.stringify({
+            datasets: {
+              docs: [{ code: 'cu', name: 'Consumer Price Index', nb_series: 8500 }],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.db.nomics.world/v22/series/BLS/cu/CUSR0000SA0')) {
+        return new Response(
+          JSON.stringify({
+            series: {
+              docs: [
+                {
+                  provider_code: 'BLS',
+                  dataset_code: 'cu',
+                  series_code: 'CUSR0000SA0',
+                  series_name: 'CPI-U All Items Seasonally Adjusted',
+                  period: ['2026-01', '2026-02', '2026-03'],
+                  value: [310.2, 311.5, 312.8],
+                },
+              ],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.db.nomics.world/v22/series/BLS/cu?')) {
+        return new Response(
+          JSON.stringify({
+            series: {
+              num_found: 1,
+              docs: [
+                {
+                  provider_code: 'BLS',
+                  dataset_code: 'cu',
+                  series_code: 'CUSR0000SA0',
+                  series_name: 'CPI-U All Items Seasonally Adjusted',
+                  '@frequency': 'monthly',
+                },
+              ],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('ourworldindata.org/grapher/solar-energy-consumption.csv')) {
+        return new Response(
+          'Entity,Code,Year,Solar Generation (TWh)\nWorld,OWID_WRL,2022,1289\nWorld,OWID_WRL,2023,1631\nChina,CHN,2023,584\n',
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.gdeltproject.org') && url.includes('mode=timelinevolraw')) {
+        return new Response(
+          JSON.stringify({
+            timeline: [{ data: [{ date: '20261120T000000Z', value: 120 }, { date: '20261121T000000Z', value: 175 }] }],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.gdeltproject.org') && url.includes('mode=artlist')) {
+        return new Response(
+          JSON.stringify({
+            articles: [{ title: 'Chip Foundries Expand Capacity', domain: 'reuters.com', seendate: '20261121T000000Z', url: 'https://example.com/a1' }],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    const registry = new SourceRegistry({ fetchImpl: mockFetch });
+
+    // DBnomics provider -> dataset -> series discovery
+    const provs = await registry.listDbnomicsProviders();
+    assert.equal(provs.source, 'live');
+    assert.equal(provs.providers[0].code, 'BLS');
+
+    const dsets = await registry.listDbnomicsDatasets('BLS');
+    assert.equal(dsets.source, 'live');
+    assert.equal(dsets.datasets[0].code, 'cu');
+
+    const seriesList = await registry.listDbnomicsSeries('BLS', 'cu', 'CPI');
+    assert.equal(seriesList.source, 'live');
+    assert.equal(seriesList.items[0].series, 'CUSR0000SA0');
+
+    // DBnomics live preview
+    const dbPreview = await registry.previewCustomEntry({
+      id: 'custom_cpi',
+      title: 'US CPI',
+      adapter: 'dbnomics',
+      provider: 'BLS',
+      dataset: 'cu',
+      series: 'CUSR0000SA0',
+      unit: 'index',
+      frequency: 'monthly',
+      tags: ['#inflation'],
+    });
+    assert.equal(dbPreview.isLive, true);
+    assert.equal(dbPreview.stats.sampleCount, 3);
+    assert.equal(dbPreview.stats.latestValue, 312.8);
+    assert.equal(dbPreview.officialTitle, 'CPI-U All Items Seasonally Adjusted');
+
+    // OWID live preview with detected entities
+    const owidPreview = await registry.previewCustomEntry({
+      id: 'custom_solar',
+      title: 'Solar Generation',
+      adapter: 'owid',
+      provider: 'OWID',
+      dataset: 'solar-energy-consumption',
+      countries: ['World', 'China'],
+      unit: 'index',
+      frequency: 'annual',
+      tags: ['#energy'],
+    });
+    assert.equal(owidPreview.isLive, true);
+    assert.equal(owidPreview.stats.seriesCount, 2);
+    assert.deepEqual(owidPreview.availableEntities, ['China', 'World']);
+
+    // GDELT live preview with sample articles
+    const gdeltPreview = await registry.previewCustomEntry({
+      id: 'custom_chips',
+      title: 'Chip Attention',
+      adapter: 'gdelt',
+      provider: 'GDELT',
+      dataset: 'doc-v2',
+      series: 'semiconductor OR foundry',
+      unit: 'articles',
+      frequency: 'daily',
+      tags: ['#ai'],
+    });
+    assert.equal(gdeltPreview.isLive, true);
+    assert.equal(gdeltPreview.stats.sampleCount, 2);
+    assert.equal(gdeltPreview.sampleArticles?.length, 1);
+
+    // Invalid DBnomics series returns isLive: false with clear error (never silent fake data)
+    const badPreview = await registry.previewCustomEntry({
+      id: 'custom_missing',
+      title: 'Missing',
+      adapter: 'dbnomics',
+      provider: 'BLS',
+      dataset: 'cu',
+      series: 'DOES_NOT_EXIST',
+      unit: 'index',
+      frequency: 'monthly',
+      tags: ['#custom'],
+    });
+    assert.equal(badPreview.isLive, false);
+    assert.ok(badPreview.error && badPreview.error.includes('404'));
+  });
+
+  it('discovers and previews Stocks (Yahoo Finance) and Confidence Markets (Manifold, Polymarket CLOB, Kalshi)', async () => {
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.includes('query1.finance.yahoo.com/v1/finance/search')) {
+        return new Response(
+          JSON.stringify({
+            quotes: [{ symbol: 'NVDA', longname: 'NVIDIA Corporation', quoteType: 'EQUITY', exchDisp: 'NASDAQ' }],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('query1.finance.yahoo.com/v8/finance/chart/NVDA')) {
+        return new Response(
+          JSON.stringify({
+            chart: {
+              result: [
+                {
+                  meta: { symbol: 'NVDA', longName: 'NVIDIA Corporation', currency: 'USD' },
+                  timestamp: [1732060800, 1732147200, 1732233600],
+                  indicators: { adjclose: [{ adjclose: [141.5, 144.2, 146.8] }] },
+                },
+              ],
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.manifold.markets/v0/search-markets')) {
+        return new Response(
+          JSON.stringify([
+            {
+              id: 'm123',
+              slug: 'will-we-get-agi-before-2030',
+              question: 'Will we get AGI before 2030?',
+              probability: 0.44,
+              volume: 52000,
+              totalLiquidity: 8400,
+              url: 'https://manifold.markets/will-we-get-agi-before-2030',
+            },
+          ]),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.manifold.markets/v0/slug/will-we-get-agi-before-2030')) {
+        return new Response(
+          JSON.stringify({
+            id: 'm123',
+            slug: 'will-we-get-agi-before-2030',
+            question: 'Will we get AGI before 2030?',
+            probability: 0.44,
+            url: 'https://manifold.markets/will-we-get-agi-before-2030',
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.manifold.markets/v0/bets?contractId=m123')) {
+        return new Response(
+          JSON.stringify([
+            { createdTime: 1732060800000, probAfter: 0.41 },
+            { createdTime: 1732147200000, probAfter: 0.44 },
+          ]),
+          { status: 200 },
+        );
+      }
+      if (url.includes('gamma-api.polymarket.com/markets?slug=us-recession-in-2026')) {
+        return new Response(
+          JSON.stringify([
+            {
+              id: 'p1',
+              slug: 'us-recession-in-2026',
+              question: 'US Recession in 2026?',
+              clobTokenIds: '["999999999999999999999"]',
+              outcomePrices: '["0.28","0.72"]',
+            },
+          ]),
+          { status: 200 },
+        );
+      }
+      if (url.includes('clob.polymarket.com/prices-history')) {
+        return new Response(
+          JSON.stringify({
+            history: [
+              { t: 1732060800, p: 0.25 },
+              { t: 1732147200, p: 0.28 },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.elections.kalshi.com/trade-api/v2/markets/KXRECESSION-27')) {
+        return new Response(
+          JSON.stringify({ market: { ticker: 'KXRECESSION-27', title: 'US Recession in 2027?', last_price: 24 } }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('api.elections.kalshi.com/trade-api/v2/markets/trades?ticker=KXRECESSION-27')) {
+        return new Response(
+          JSON.stringify({
+            trades: [
+              { created_time: '2026-11-20T12:00:00Z', yes_price: 22 },
+              { created_time: '2026-11-21T12:00:00Z', yes_price: 24 },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('Not Found', { status: 404 });
+    };
+
+    const registry = new SourceRegistry({ fetchImpl: mockFetch });
+
+    // Built-in equities-stocks metric set should be registered
+    const stockSets = registry.getMetricSets().find((s) => s.id === 'equities-stocks');
+    assert.ok(stockSets && stockSets.datasets.length >= 6);
+
+    // Stocks search & live preview
+    const stkDisc = await registry.discoverSeries({ adapter: 'stocks', query: 'NVDA' });
+    assert.equal(stkDisc.source, 'mixed');
+    assert.equal(stkDisc.items[0].series, 'NVDA');
+
+    const stkPreview = await registry.previewCustomEntry({
+      id: 'custom_nvda',
+      title: 'NVIDIA',
+      adapter: 'stocks',
+      provider: 'Yahoo Finance',
+      dataset: 'equities',
+      series: 'NVDA',
+      unit: 'usd',
+      frequency: 'daily',
+      tags: ['#equities'],
+    });
+    assert.equal(stkPreview.isLive, true);
+    assert.equal(stkPreview.stats.latestValue, 146.8);
+
+    // Manifold live discovery & preview
+    const manDisc = await registry.discoverSeries({ adapter: 'manifold', query: 'AGI' });
+    assert.equal(manDisc.source, 'live');
+    assert.equal(manDisc.items[0].series, 'will-we-get-agi-before-2030');
+
+    const manPreview = await registry.previewCustomEntry({
+      id: 'custom_agi',
+      title: 'AGI 2030',
+      adapter: 'manifold',
+      provider: 'Manifold',
+      dataset: 'manifold-markets',
+      series: 'will-we-get-agi-before-2030',
+      unit: 'probability',
+      frequency: 'hourly',
+      tags: ['#confidence'],
+    });
+    assert.equal(manPreview.isLive, true);
+    assert.equal(manPreview.stats.latestValue, 0.44);
+
+    // Polymarket CLOB live probability history preview
+    const polyPreview = await registry.previewCustomEntry({
+      id: 'custom_poly_rec',
+      title: 'US Recession',
+      adapter: 'polymarket',
+      provider: 'Polymarket',
+      dataset: 'polymarket',
+      series: 'us-recession-in-2026',
+      unit: 'probability',
+      frequency: 'hourly',
+      tags: ['#confidence'],
+    });
+    assert.equal(polyPreview.isLive, true);
+    assert.equal(polyPreview.stats.latestValue, 0.28);
+
+    // Kalshi live trade probability history preview
+    const kalshiPreview = await registry.previewCustomEntry({
+      id: 'custom_kalshi_rec',
+      title: 'Kalshi Recession',
+      adapter: 'kalshi',
+      provider: 'Kalshi',
+      dataset: 'economics',
+      series: 'KXRECESSION-27',
+      unit: 'probability',
+      frequency: 'hourly',
+      tags: ['#confidence'],
+    });
+    assert.equal(kalshiPreview.isLive, true);
+    assert.equal(kalshiPreview.stats.latestValue, 0.24);
+  });
 });

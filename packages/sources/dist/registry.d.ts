@@ -1,4 +1,5 @@
 import type { CatalogConfigState, CatalogDataset, CustomCatalogEntry, Event, EventQuery, ForecastObservation, ForecastQuery, MetricSetDefinition, ObservationQuery, ObservationSource, SeriesFrame, SourceCapabilities, SourceKind } from '@observatory/shared';
+import { type CustomAdapterKind, type CustomSeriesPreviewResult, type DiscoveredDataset, type DiscoveredProvider, type DiscoveryResult } from './discovery.js';
 import { type OwidAdapterOptions } from './owid.js';
 import { type UploadedDatasetInput } from './upload.js';
 export interface SourceRegistryOptions extends OwidAdapterOptions {
@@ -11,9 +12,12 @@ export declare class SourceRegistry {
     private readonly dbnomicsSource;
     private readonly owidSource;
     private readonly gdeltSource;
+    private readonly stocksSource;
     private readonly polymarketSource;
     private readonly kalshiSource;
+    private readonly manifoldSource;
     private readonly syntheticSource;
+    private readonly fetchImpl;
     private catalogConfig;
     private metricSets;
     private datasets;
@@ -40,5 +44,23 @@ export declare class SourceRegistry {
     queryDataset(request: ObservationQuery, signal?: AbortSignal): Promise<SeriesFrame | null>;
     queryEvents(request?: EventQuery, signal?: AbortSignal): Promise<Event[]>;
     queryForecasts(request?: ForecastQuery, signal?: AbortSignal): Promise<ForecastObservation[]>;
+    discoverSeries(opts: {
+        adapter: CustomAdapterKind;
+        query?: string;
+        provider?: string;
+        dataset?: string;
+        category?: string;
+    }, signal?: AbortSignal): Promise<DiscoveryResult>;
+    listDbnomicsProviders(signal?: AbortSignal): Promise<{
+        providers: DiscoveredProvider[];
+        source: 'live' | 'directory';
+    }>;
+    listDbnomicsDatasets(provider: string, query?: string, signal?: AbortSignal): Promise<{
+        datasets: DiscoveredDataset[];
+        source: 'live' | 'directory';
+        notice?: string;
+    }>;
+    listDbnomicsSeries(provider: string, dataset: string, query?: string, signal?: AbortSignal): Promise<DiscoveryResult>;
+    previewCustomEntry(entry: CustomCatalogEntry, signal?: AbortSignal): Promise<CustomSeriesPreviewResult>;
 }
 //# sourceMappingURL=registry.d.ts.map

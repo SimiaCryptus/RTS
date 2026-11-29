@@ -802,7 +802,79 @@ function buildPredictionMarketDatasets(cfg: MetricSetConfigValues): CatalogDatas
     );
   }
 
+  if (venues.has('Manifold')) {
+    out.push(
+      {
+        id: 'manifold_ai_agi_2030',
+        setId: 'prediction-markets',
+        setName: 'Prediction & Confidence Markets',
+        provider: 'Manifold',
+        adapter: 'manifold',
+        dataset: 'manifold-markets',
+        series: 'will-we-get-agi-before-2030',
+        title: 'Manifold: AGI Before 2030 Probability',
+        description: 'Live crowd-implied probability from Manifold Markets (CORS-native JSON API).',
+        tags: ['#confidence', '#prediction-market', '#ai', '#forecast', '#manifold'],
+        dimensions: ['market', 'provider'],
+        unit: 'probability',
+        metricType: 'gauge',
+        frequency: 'hourly',
+        geography: 'GLOBAL',
+        timeSemantics: 'market-observation-time',
+        sourceUrl: 'https://api.manifold.markets/v0/slug/will-we-get-agi-before-2030',
+        updatedAt: UPDATED_AT,
+        worldIds: ['confidence-observatory'],
+      },
+    );
+  }
+
   return out;
+}
+
+const DEFAULT_STOCK_TICKERS: Array<{ symbol: string; title: string; sector: string; unit: 'usd' | 'index'; tags: string[] }> = [
+  { symbol: 'SPY', title: 'S&P 500 ETF (SPY)', sector: 'Index ETF', unit: 'usd', tags: ['#equities', '#markets', '#us'] },
+  { symbol: 'QQQ', title: 'Nasdaq-100 ETF (QQQ)', sector: 'Tech ETF', unit: 'usd', tags: ['#equities', '#tech', '#markets'] },
+  { symbol: '^VIX', title: 'CBOE Volatility Index (VIX)', sector: 'Volatility', unit: 'index', tags: ['#volatility', '#markets', '#risk'] },
+  { symbol: 'GLD', title: 'SPDR Gold Shares (GLD)', sector: 'Commodities', unit: 'usd', tags: ['#gold', '#commodities', '#markets'] },
+  { symbol: 'TLT', title: '20+ Year Treasury Bond ETF (TLT)', sector: 'Fixed Income', unit: 'usd', tags: ['#bonds', '#rates', '#markets'] },
+  { symbol: 'NVDA', title: 'NVIDIA Corp. (NVDA)', sector: 'Semiconductors', unit: 'usd', tags: ['#equities', '#semiconductors', '#ai'] },
+  { symbol: 'AAPL', title: 'Apple Inc. (AAPL)', sector: 'Technology', unit: 'usd', tags: ['#equities', '#tech'] },
+  { symbol: 'MSFT', title: 'Microsoft Corp. (MSFT)', sector: 'Technology', unit: 'usd', tags: ['#equities', '#tech', '#ai'] },
+  { symbol: 'TSM', title: 'TSMC ADR (TSM)', sector: 'Semiconductors', unit: 'usd', tags: ['#equities', '#semiconductors', '#supply-chain'] },
+  { symbol: 'BTC-USD', title: 'Bitcoin Spot (BTC-USD)', sector: 'Digital Assets', unit: 'usd', tags: ['#crypto', '#markets'] },
+];
+
+function buildStocksDatasets(cfg: MetricSetConfigValues): CatalogDataset[] {
+  const selected = Array.isArray(cfg.tickers) && cfg.tickers.length > 0
+    ? (cfg.tickers as string[])
+    : ['SPY', 'QQQ', '^VIX', 'GLD', 'TLT', 'NVDA'];
+
+  return selected.map((rawSym) => {
+    const sym = rawSym.trim().toUpperCase();
+    const meta = DEFAULT_STOCK_TICKERS.find((t) => t.symbol === sym);
+    const id = `stock_${sym.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')}`;
+    return {
+      id,
+      setId: 'equities-stocks',
+      setName: 'Stocks, ETFs & Market Indices',
+      provider: 'Yahoo Finance',
+      adapter: 'stocks',
+      dataset: 'equities',
+      series: sym,
+      title: meta?.title ?? `${sym} Market Price`,
+      description: `Daily adjusted close price series for ${meta?.title ?? sym} via Yahoo Finance / Stooq.`,
+      tags: meta?.tags ?? ['#equities', '#markets'],
+      dimensions: ['symbol', 'provider'],
+      unit: meta?.unit ?? 'usd',
+      metricType: 'gauge',
+      frequency: 'daily',
+      geography: 'USA',
+      timeSemantics: 'market-observation-time',
+      sourceUrl: `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1y&interval=1d`,
+      updatedAt: UPDATED_AT,
+      worldIds: ['us-economic-pulse', 'confidence-observatory'],
+    };
+  });
 }
 
 function buildIncidentLabDatasets(): CatalogDataset[] {
@@ -892,7 +964,22 @@ export function customEntryToDataset(entry: CustomCatalogEntry): CatalogDataset 
       ? `https://api.db.nomics.world/v22/series/${entry.provider}/${entry.dataset}/${entry.series ?? ''}?observations=1&format=json`
       : entry.adapter === 'owid'
         ? `https://ourworldindata.org/grapher/${entry.dataset}.csv`
-        : `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(entry.series || entry.dataset)}&mode=${entry.unit === 'tone' ? 'timelinetone' : 'timelinevolraw'}&format=json&timespan=3m`;
+        : entry.adapter === 'stocks'
+          ? `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent((entry.series || entry.dataset).toUpperCase())}?range=1y&interval=1d`
+          : entry.adapter === 'polymarket'
+            ? `https://gamma-api.polymarket.com/markets?slug=${encodeURIComponent(entry.series || entry.dataset)}&limit=1`
+            : entry.adapter === 'kalshi'
+              ? `https://api.elections.kalshi.com/trade-api/v2/markets/${encodeURIComponent((entry.series || entry.dataset).toUpperCase())}`
+              : entry.adapter === 'manifold'
+                ? `https://api.manifold.markets/v0/slug/${encodeURIComponent(entry.series || entry.dataset)}`
+                : `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(entry.series || entry.dataset)}&mode=${entry.unit === 'tone' ? 'timelinetone' : 'timelinevolraw'}&format=json&timespan=3m`;
+
+  const timeSemantics =
+    entry.adapter === 'gdelt'
+      ? 'event-time'
+      : entry.adapter === 'stocks' || entry.adapter === 'polymarket' || entry.adapter === 'kalshi' || entry.adapter === 'manifold'
+        ? 'market-observation-time'
+        : 'observation-period';
 
   return {
     id: entry.id,
@@ -911,10 +998,10 @@ export function customEntryToDataset(entry: CustomCatalogEntry): CatalogDataset 
     metricType: 'gauge',
     frequency: entry.frequency || 'monthly',
     geography: entry.geography || entry.countries?.[0] || 'GLOBAL',
-    timeSemantics: entry.adapter === 'gdelt' ? 'event-time' : 'observation-period',
+    timeSemantics,
     sourceUrl,
     updatedAt: new Date().toISOString(),
-    worldIds: ['us-economic-pulse', 'global-country-observatory'],
+    worldIds: ['us-economic-pulse', 'global-country-observatory', 'confidence-observatory'],
   };
 }
 
@@ -973,7 +1060,10 @@ export function buildMetricSets(userConfig?: CatalogConfigState): MetricSetDefin
     timespan: '3m',
   });
   const marketCfg = getCfg('prediction-markets', {
-    venues: ['Polymarket', 'Kalshi'],
+    venues: ['Polymarket', 'Kalshi', 'Manifold'],
+  });
+  const stocksCfg = getCfg('equities-stocks', {
+    tickers: ['SPY', 'QQQ', '^VIX', 'GLD', 'TLT', 'NVDA'],
   });
 
   const sets: MetricSetDefinition[] = [
@@ -1123,10 +1213,31 @@ export function buildMetricSets(userConfig?: CatalogConfigState): MetricSetDefin
       datasets: buildGdeltDatasets(gdeltCfg),
     },
     {
+      id: 'equities-stocks',
+      name: 'Stocks, ETFs & Market Indices',
+      description: 'Daily equity, ETF, volatility, bond, and commodity price series via Yahoo Finance & Stooq.',
+      provider: 'Yahoo Finance / Stooq',
+      adapter: 'stocks',
+      worldIds: ['us-economic-pulse', 'confidence-observatory'],
+      tags: ['#equities', '#markets'],
+      enabled: getEnabled('equities-stocks', true),
+      configurable: true,
+      configSchema: [
+        {
+          key: 'tickers',
+          label: 'Tracked Symbols',
+          type: 'multi-select',
+          options: DEFAULT_STOCK_TICKERS.map((t) => ({ value: t.symbol, label: t.title })),
+        },
+      ],
+      config: stocksCfg,
+      datasets: buildStocksDatasets(stocksCfg),
+    },
+    {
       id: 'prediction-markets',
       name: 'Prediction & Confidence Markets',
-      description: 'Live market-implied probabilities, spreads, and liquidity from Polymarket and Kalshi.',
-      provider: 'Polymarket / Kalshi',
+      description: 'Live market-implied probabilities, spreads, and liquidity from Polymarket, Kalshi, and Manifold Markets.',
+      provider: 'Polymarket / Kalshi / Manifold',
       adapter: 'polymarket',
       worldIds: ['confidence-observatory', 'us-economic-pulse'],
       tags: ['#confidence', '#prediction-market', '#forecast'],
@@ -1138,8 +1249,9 @@ export function buildMetricSets(userConfig?: CatalogConfigState): MetricSetDefin
           label: 'Enabled Venues',
           type: 'multi-select',
           options: [
-            { value: 'Polymarket', label: 'Polymarket (Gamma API)' },
-            { value: 'Kalshi', label: 'Kalshi (Elections/Econ API)' },
+            { value: 'Polymarket', label: 'Polymarket (Gamma / CLOB)' },
+            { value: 'Kalshi', label: 'Kalshi (Elections / Econ API)' },
+            { value: 'Manifold', label: 'Manifold Markets (CORS-Native)' },
           ],
         },
       ],

@@ -20,6 +20,41 @@ export default defineConfig({
         target: 'http://127.0.0.1:4173',
         changeOrigin: true,
       },
+      '/proxy/gdelt': {
+        target: 'https://api.gdeltproject.org',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/proxy\/gdelt/, ''),
+      },
+      '/proxy/polymarket-clob': {
+        target: 'https://clob.polymarket.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/proxy\/polymarket-clob/, ''),
+      },
+      '/proxy/polymarket': {
+        target: 'https://gamma-api.polymarket.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/proxy\/polymarket/, ''),
+      },
+      '/proxy/kalshi': {
+        target: 'https://api.elections.kalshi.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/proxy\/kalshi/, ''),
+      },
+      '/proxy/yahoo': {
+        target: 'https://query1.finance.yahoo.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/proxy\/yahoo/, ''),
+      },
+      '/proxy/stooq': {
+        target: 'https://stooq.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/proxy\/stooq/, ''),
+      },
+      '/proxy/manifold': {
+        target: 'https://api.manifold.markets',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/proxy\/manifold/, ''),
+      },
     },
   },
   preview: {

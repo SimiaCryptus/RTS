@@ -8,7 +8,6 @@ import {
   Download,
   Layers,
   Link2,
-  Plus,
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
@@ -22,15 +21,14 @@ import type {
   CatalogConfigState,
   CustomCatalogEntry,
   DataSource,
-  DatasetFrequency,
   GcxStatus,
   MetricSetConfigField,
   MetricSetDefinition,
   Provenance,
-  Unit,
 } from '@observatory/shared';
 import { api, setBridgeUrl } from '../lib/api';
 import type { SerializedOdpkg } from '../lib/browser-workspace';
+import { CustomSeriesPanel } from '../components/CustomSeriesPanel';
 
 export type SettingsTabId = 'catalog' | 'storage' | 'connections' | 'provenance';
 
@@ -52,17 +50,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
     'us-macro': true,
     'global-macro': true,
   });
-
-  // Add custom series form state
-  const [customAdapter, setCustomAdapter] = useState<'dbnomics' | 'owid' | 'gdelt'>('dbnomics');
-  const [customTitle, setCustomTitle] = useState('');
-  const [customProvider, setCustomProvider] = useState('BLS');
-  const [customDataset, setCustomDataset] = useState('');
-  const [customSeries, setCustomSeries] = useState('');
-  const [customCountries, setCustomCountries] = useState('World, United States, China');
-  const [customUnit, setCustomUnit] = useState<Unit>('index');
-  const [customFreq, setCustomFreq] = useState<DatasetFrequency>('monthly');
-  const [customTags, setCustomTags] = useState('#economy, #custom');
 
   const [bridgeInput, setBridgeInput] = useState<string>(
     () => (typeof localStorage !== 'undefined' ? localStorage.getItem('observatory:bridge-url') || '' : ''),
@@ -162,50 +149,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
     await handleUpdateSetField(setDef, field.key, next);
   };
 
-  const handleAddCustomSeries = async () => {
+  const handleAddCustomSeries = async (entry: CustomCatalogEntry) => {
     if (!api.addCustomCatalogEntry) return;
-    const title = customTitle.trim();
-    const dataset = customDataset.trim();
-    if (!title || !dataset) {
-      setMessage('Please provide both a Title and Dataset / Slug.');
-      return;
-    }
-    const id = `custom_${title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .slice(0, 36)}`;
-
-    const entry: CustomCatalogEntry = {
-      id,
-      title,
-      adapter: customAdapter,
-      provider: customAdapter === 'owid' ? 'OWID' : customAdapter === 'gdelt' ? 'GDELT' : customProvider.trim() || 'DBnomics',
-      dataset,
-      series: customSeries.trim() || undefined,
-      countries:
-        customAdapter === 'owid'
-          ? customCountries
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : undefined,
-      unit: customUnit,
-      frequency: customFreq,
-      tags: customTags
-        .split(/[,\s]+/)
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .map((t) => (t.startsWith('#') ? t : `#${t}`)),
-    };
-
     const res = await api.addCustomCatalogEntry(entry);
     setMetricSets(res.sets);
     setCatalogConfig(res.config);
-    setCustomTitle('');
-    setCustomDataset('');
-    setCustomSeries('');
-    setMessage(`Added custom series "${title}" (${id}) to catalog.`);
+    setMessage(`Added custom series "${entry.title}" (${entry.id}) to catalog.`);
     onConfigUpdated();
   };
 
@@ -501,145 +450,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
               })}
 
               {/* Add Custom Series Card */}
-              <div className="card" style={{ flexShrink: 0 }}>
-                <div className="card-header">
-                  <span className="card-title">
-                    <Plus size={14} color="var(--accent-emerald)" /> Add Custom Series to Catalog
-                  </span>
-                  <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                    Connect any DBnomics series, OWID Grapher slug, or GDELT query
-                  </span>
-                </div>
-                <div className="card-body" style={{ overflow: 'visible', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
-                    <div>
-                      <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                        Source Adapter
-                      </label>
-                      <select
-                        value={customAdapter}
-                        onChange={(e) => setCustomAdapter(e.target.value as 'dbnomics' | 'owid' | 'gdelt')}
-                        style={{ width: '100%' }}
-                      >
-                        <option value="dbnomics">DBnomics (BLS / FED / WB / IMF / EIA)</option>
-                        <option value="owid">Our World in Data (Grapher CSV)</option>
-                        <option value="gdelt">GDELT 2.0 DOC API</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                        Display Title
-                      </label>
-                      <input
-                        type="text"
-                        placeholder={customAdapter === 'dbnomics' ? 'e.g. Euro Area HICP Inflation' : customAdapter === 'owid' ? 'e.g. Solar Energy Generation' : 'e.g. AI Chip Supply Attention'}
-                        value={customTitle}
-                        onChange={(e) => setCustomTitle(e.target.value)}
-                        style={{ width: '100%' }}
-                      />
-                    </div>
-                    {customAdapter === 'dbnomics' ? (
-                      <div>
-                        <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                          DBnomics Provider Code
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="e.g. BLS, FED, WB, IMF, ECB, EIA"
-                          value={customProvider}
-                          onChange={(e) => setCustomProvider(e.target.value)}
-                          style={{ width: '100%' }}
-                        />
-                      </div>
-                    ) : (
-                      <div>
-                        <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                          Unit
-                        </label>
-                        <select value={customUnit} onChange={(e) => setCustomUnit(e.target.value as Unit)} style={{ width: '100%' }}>
-                          <option value="index">index</option>
-                          <option value="percent">percent</option>
-                          <option value="usd">usd</option>
-                          <option value="count">count</option>
-                          <option value="tonnes">tonnes</option>
-                          <option value="articles">articles</option>
-                          <option value="tone">tone</option>
-                        </select>
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
-                    <div>
-                      <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                        {customAdapter === 'dbnomics'
-                          ? 'Dataset Code'
-                          : customAdapter === 'owid'
-                            ? 'OWID Grapher Slug'
-                            : 'GDELT Mode / Dataset'}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder={customAdapter === 'dbnomics' ? 'e.g. H15 or WDI' : customAdapter === 'owid' ? 'e.g. solar-energy-consumption' : 'doc-v2'}
-                        value={customDataset}
-                        onChange={(e) => setCustomDataset(e.target.value)}
-                        style={{ width: '100%' }}
-                      />
-                    </div>
-                    <div>
-                      <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                        {customAdapter === 'dbnomics'
-                          ? 'Series Code'
-                          : customAdapter === 'owid'
-                            ? 'Countries (comma-separated)'
-                            : 'GDELT Search Query'}
-                      </label>
-                      {customAdapter === 'owid' ? (
-                        <input
-                          type="text"
-                          value={customCountries}
-                          onChange={(e) => setCustomCountries(e.target.value)}
-                          style={{ width: '100%' }}
-                        />
-                      ) : (
-                        <input
-                          type="text"
-                          placeholder={customAdapter === 'dbnomics' ? 'e.g. H15.RIFLGFCY10_N.M' : 'e.g. semiconductor OR foundry'}
-                          value={customSeries}
-                          onChange={(e) => setCustomSeries(e.target.value)}
-                          style={{ width: '100%' }}
-                        />
-                      )}
-                    </div>
-                    <div>
-                      <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                        Semantic #Tags
-                      </label>
-                      <input
-                        type="text"
-                        value={customTags}
-                        onChange={(e) => setCustomTags(e.target.value)}
-                        style={{ width: '100%' }}
-                      />
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Frequency:</span>
-                      <select value={customFreq} onChange={(e) => setCustomFreq(e.target.value as DatasetFrequency)}>
-                        <option value="daily">daily</option>
-                        <option value="monthly">monthly</option>
-                        <option value="quarterly">quarterly</option>
-                        <option value="annual">annual</option>
-                      </select>
-                    </div>
-                    <button className="btn primary" onClick={() => void handleAddCustomSeries()}>
-                      <Plus size={13} /> Add Series to Catalog
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <CustomSeriesPanel
+                onAddEntry={handleAddCustomSeries}
+                onNotice={(msg) => setMessage(msg)}
+              />
             </>
           )}
 

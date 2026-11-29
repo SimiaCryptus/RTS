@@ -21,7 +21,7 @@ resource "aws_cloudfront_function" "rewrite_index" {
         request.uri = '/index.html';
         return request;
       }
-      if (uri.startsWith('/assets/') || uri.startsWith('/catalog/') || uri.startsWith('/snapshots/')) {
+      if (uri.startsWith('/assets/') || uri.startsWith('/catalog/') || uri.startsWith('/snapshots/') || uri.startsWith('/proxy/')) {
         return request;
       }
       if (uri.endsWith('/')) {
@@ -56,6 +56,37 @@ resource "aws_cloudfront_function" "cors" {
   EOT
 }
 
+# Strips /proxy/<service> prefix before forwarding to upstream public data APIs
+resource "aws_cloudfront_function" "strip_proxy_prefix" {
+  name    = "${replace(var.domain_name, ".", "-")}-strip-proxy-prefix"
+  runtime = "cloudfront-js-2.0"
+  comment = "Strip /proxy/<service> prefix for same-origin CORS-safe public data API proxying"
+  publish = true
+  code    = <<-EOT
+    function handler(event) {
+      var request = event.request;
+      var uri = request.uri;
+      var match = /^\/proxy\/[^/]+(\/.*)?$/.exec(uri);
+      if (match) {
+        request.uri = match[1] || '/';
+      }
+      return request;
+    }
+  EOT
+}
+
+locals {
+  api_proxy_origins = {
+    "gdelt"           = "api.gdeltproject.org"
+    "polymarket"      = "gamma-api.polymarket.com"
+    "polymarket-clob" = "clob.polymarket.com"
+    "kalshi"          = "api.elections.kalshi.com"
+    "yahoo"           = "query1.finance.yahoo.com"
+    "stooq"           = "stooq.com"
+    "manifold"        = "api.manifold.markets"
+  }
+}
+
 resource "aws_cloudfront_distribution" "website" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -68,6 +99,53 @@ resource "aws_cloudfront_distribution" "website" {
     domain_name              = aws_s3_bucket.website.bucket_regional_domain_name
     origin_id                = "s3-${aws_s3_bucket.website.id}"
     origin_access_control_id = aws_cloudfront_origin_access_control.website.id
+  }
+
+  dynamic "origin" {
+    for_each = local.api_proxy_origins
+    content {
+      domain_name = origin.value
+      origin_id   = "proxy-${origin.key}"
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
+    }
+  }
+
+  # Same-origin CORS-safe reverse proxy behaviors for public data APIs (/proxy/<service>/*)
+  dynamic "ordered_cache_behavior" {
+    for_each = local.api_proxy_origins
+    content {
+      path_pattern           = "/proxy/${ordered_cache_behavior.key}/*"
+      allowed_methods        = ["GET", "HEAD", "OPTIONS"]
+      cached_methods         = ["GET", "HEAD"]
+      target_origin_id       = "proxy-${ordered_cache_behavior.key}"
+      viewer_protocol_policy = "redirect-to-https"
+      compress               = true
+
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.strip_proxy_prefix.arn
+      }
+      function_association {
+        event_type   = "viewer-response"
+        function_arn = aws_cloudfront_function.cors.arn
+      }
+
+      forwarded_values {
+        query_string = true
+        cookies {
+          forward = "none"
+        }
+      }
+
+      min_ttl     = 0
+      default_ttl = 60
+      max_ttl     = 300
+    }
   }
 
   # Immutable hashed Vite assets (/assets/* including JS, CSS, WASM)

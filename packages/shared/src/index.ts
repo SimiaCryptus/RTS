@@ -19,6 +19,8 @@ export interface SourceRef {
     | 'gdelt-doc'
     | 'kalshi'
     | 'polymarket'
+    | 'manifold'
+    | 'stocks'
     | 'snapshot'
     | 'upload';
   datasource?: string;

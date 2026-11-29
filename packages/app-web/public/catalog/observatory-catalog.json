@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T18:10:09.986Z",
+  "generatedAt": "2026-11-29T20:06:51.830Z",
   "worlds": [
     {
       "id": "us-economic-pulse",
@@ -1178,6 +1178,192 @@
       ]
     },
     {
+      "id": "stock_spy",
+      "setId": "equities-stocks",
+      "setName": "Stocks, ETFs & Market Indices",
+      "provider": "Yahoo Finance",
+      "adapter": "stocks",
+      "dataset": "equities",
+      "series": "SPY",
+      "title": "S&P 500 ETF (SPY)",
+      "description": "Daily adjusted close price series for S&P 500 ETF (SPY) via Yahoo Finance / Stooq.",
+      "tags": [
+        "#equities",
+        "#markets",
+        "#us"
+      ],
+      "dimensions": [
+        "symbol",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=1y&interval=1d",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse",
+        "confidence-observatory"
+      ]
+    },
+    {
+      "id": "stock_qqq",
+      "setId": "equities-stocks",
+      "setName": "Stocks, ETFs & Market Indices",
+      "provider": "Yahoo Finance",
+      "adapter": "stocks",
+      "dataset": "equities",
+      "series": "QQQ",
+      "title": "Nasdaq-100 ETF (QQQ)",
+      "description": "Daily adjusted close price series for Nasdaq-100 ETF (QQQ) via Yahoo Finance / Stooq.",
+      "tags": [
+        "#equities",
+        "#tech",
+        "#markets"
+      ],
+      "dimensions": [
+        "symbol",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?range=1y&interval=1d",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse",
+        "confidence-observatory"
+      ]
+    },
+    {
+      "id": "stock_vix",
+      "setId": "equities-stocks",
+      "setName": "Stocks, ETFs & Market Indices",
+      "provider": "Yahoo Finance",
+      "adapter": "stocks",
+      "dataset": "equities",
+      "series": "^VIX",
+      "title": "CBOE Volatility Index (VIX)",
+      "description": "Daily adjusted close price series for CBOE Volatility Index (VIX) via Yahoo Finance / Stooq.",
+      "tags": [
+        "#volatility",
+        "#markets",
+        "#risk"
+      ],
+      "dimensions": [
+        "symbol",
+        "provider"
+      ],
+      "unit": "index",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX?range=1y&interval=1d",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse",
+        "confidence-observatory"
+      ]
+    },
+    {
+      "id": "stock_gld",
+      "setId": "equities-stocks",
+      "setName": "Stocks, ETFs & Market Indices",
+      "provider": "Yahoo Finance",
+      "adapter": "stocks",
+      "dataset": "equities",
+      "series": "GLD",
+      "title": "SPDR Gold Shares (GLD)",
+      "description": "Daily adjusted close price series for SPDR Gold Shares (GLD) via Yahoo Finance / Stooq.",
+      "tags": [
+        "#gold",
+        "#commodities",
+        "#markets"
+      ],
+      "dimensions": [
+        "symbol",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/GLD?range=1y&interval=1d",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse",
+        "confidence-observatory"
+      ]
+    },
+    {
+      "id": "stock_tlt",
+      "setId": "equities-stocks",
+      "setName": "Stocks, ETFs & Market Indices",
+      "provider": "Yahoo Finance",
+      "adapter": "stocks",
+      "dataset": "equities",
+      "series": "TLT",
+      "title": "20+ Year Treasury Bond ETF (TLT)",
+      "description": "Daily adjusted close price series for 20+ Year Treasury Bond ETF (TLT) via Yahoo Finance / Stooq.",
+      "tags": [
+        "#bonds",
+        "#rates",
+        "#markets"
+      ],
+      "dimensions": [
+        "symbol",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/TLT?range=1y&interval=1d",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse",
+        "confidence-observatory"
+      ]
+    },
+    {
+      "id": "stock_nvda",
+      "setId": "equities-stocks",
+      "setName": "Stocks, ETFs & Market Indices",
+      "provider": "Yahoo Finance",
+      "adapter": "stocks",
+      "dataset": "equities",
+      "series": "NVDA",
+      "title": "NVIDIA Corp. (NVDA)",
+      "description": "Daily adjusted close price series for NVIDIA Corp. (NVDA) via Yahoo Finance / Stooq.",
+      "tags": [
+        "#equities",
+        "#semiconductors",
+        "#ai"
+      ],
+      "dimensions": [
+        "symbol",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=1y&interval=1d",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse",
+        "confidence-observatory"
+      ]
+    },
+    {
       "id": "polymarket_us_recession",
       "setId": "prediction-markets",
       "setName": "Prediction & Confidence Markets",
@@ -1317,6 +1503,38 @@
       "worldIds": [
         "confidence-observatory",
         "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "manifold_ai_agi_2030",
+      "setId": "prediction-markets",
+      "setName": "Prediction & Confidence Markets",
+      "provider": "Manifold",
+      "adapter": "manifold",
+      "dataset": "manifold-markets",
+      "series": "will-we-get-agi-before-2030",
+      "title": "Manifold: AGI Before 2030 Probability",
+      "description": "Live crowd-implied probability from Manifold Markets (CORS-native JSON API).",
+      "tags": [
+        "#confidence",
+        "#prediction-market",
+        "#ai",
+        "#forecast",
+        "#manifold"
+      ],
+      "dimensions": [
+        "market",
+        "provider"
+      ],
+      "unit": "probability",
+      "metricType": "gauge",
+      "frequency": "hourly",
+      "geography": "GLOBAL",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://api.manifold.markets/v0/slug/will-we-get-agi-before-2030",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "confidence-observatory"
       ]
     },
     {

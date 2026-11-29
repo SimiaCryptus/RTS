@@ -35,7 +35,15 @@ import {
   type WorldFrame,
 } from '@observatory/shared';
 import { DemoGrafanaSource } from '@observatory/gcx-adapter/demo';
-import { SourceRegistry, type UploadedDatasetInput } from '@observatory/sources';
+import {
+  SourceRegistry,
+  type CustomAdapterKind,
+  type CustomSeriesPreviewResult,
+  type DiscoveredDataset,
+  type DiscoveredProvider,
+  type DiscoveryResult,
+  type UploadedDatasetInput,
+} from '@observatory/sources';
 import { planExpression, seriesFramesToWorldFrame } from '@observatory/query-planner';
 import {
   computeBaseline,
@@ -175,6 +183,20 @@ export interface ObservatoryRuntime {
   updateCatalogConfig?(config: CatalogConfigState): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
   addCustomCatalogEntry?(entry: CustomCatalogEntry): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
   removeCustomCatalogEntry?(id: string): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
+  discoverSeries?(opts: {
+    adapter: CustomAdapterKind;
+    query?: string;
+    provider?: string;
+    dataset?: string;
+    category?: string;
+  }): Promise<DiscoveryResult>;
+  listDbnomicsProviders?(): Promise<{ providers: DiscoveredProvider[]; source: 'live' | 'directory' }>;
+  listDbnomicsDatasets?(
+    provider: string,
+    query?: string,
+  ): Promise<{ datasets: DiscoveredDataset[]; source: 'live' | 'directory'; notice?: string }>;
+  listDbnomicsSeries?(provider: string, dataset: string, query?: string): Promise<DiscoveryResult>;
+  previewCustomEntry?(entry: CustomCatalogEntry): Promise<CustomSeriesPreviewResult>;
   listForecasts?(query?: ForecastQuery): Promise<{ forecasts: ForecastObservation[] }>;
   uploadDataset?(input: UploadedDatasetInput): Promise<{ dataset: CatalogDataset }>;
   exportOdpkg?(meta: { id: string; title: string; description?: string; tags?: string[] }): Promise<SerializedOdpkg>;
@@ -253,6 +275,47 @@ monitor(
   }
 }
 
+const BROWSER_PROXY_HOSTS: Array<{ origin: string; prefix: string }> = [
+  { origin: 'https://api.gdeltproject.org', prefix: '/proxy/gdelt' },
+  { origin: 'https://gamma-api.polymarket.com', prefix: '/proxy/polymarket' },
+  { origin: 'https://clob.polymarket.com', prefix: '/proxy/polymarket-clob' },
+  { origin: 'https://api.elections.kalshi.com', prefix: '/proxy/kalshi' },
+  { origin: 'https://query1.finance.yahoo.com', prefix: '/proxy/yahoo' },
+  { origin: 'https://stooq.com', prefix: '/proxy/stooq' },
+];
+
+/**
+ * Browser fetch wrapper that routes non-CORS public data APIs (GDELT, Polymarket,
+ * Kalshi, Yahoo Finance, Stooq) through same-origin `/proxy/<service>/*` behaviors
+ * served by CloudFront (terraform/cloudfront.tf) and Vite dev server (vite.config.ts).
+ */
+function createProxiedBrowserFetch(): typeof fetch {
+  const baseFetch = globalThis.fetch.bind(globalThis);
+  return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const isHttpBrowser = typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol);
+
+    if (isHttpBrowser) {
+      const rule = BROWSER_PROXY_HOSTS.find((r) => rawUrl.startsWith(r.origin));
+      if (rule) {
+        const proxiedUrl = `${rule.prefix}${rawUrl.slice(rule.origin.length)}`;
+        const res = await baseFetch(proxiedUrl, init);
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        // CloudFront SPA fallback rewrites unknown paths to /index.html (200 text/html).
+        // Detect that cleanly so callers get an actionable message instead of a JSON parse error.
+        if (res.ok && ct.includes('text/html') && !rawUrl.includes('format=html')) {
+          throw new Error(
+            `Same-origin proxy ${rule.prefix} is not deployed yet on this origin (received SPA index.html). Run "terraform apply" in terraform/ to enable CloudFront CORS proxying for ${rule.origin.replace('https://', '')}.`,
+          );
+        }
+        return res;
+      }
+    }
+
+    return baseFetch(input, init);
+  };
+}
+
 /**
  * 100% browser-side Observatory runtime — requires zero backend server.
  */
@@ -274,6 +337,7 @@ export class BrowserRuntime implements ObservatoryRuntime {
       schedulerEnabled: false,
     };
     this.sourceRegistry = new SourceRegistry({
+      fetchImpl: createProxiedBrowserFetch(),
       parquetQueryFn: (url, opts) => duckdbBridge.queryParquetUrl(url, opts),
     });
     this.monitorEngine = new MonitorEngine(
@@ -795,6 +859,40 @@ export class BrowserRuntime implements ObservatoryRuntime {
     const saved = this.sourceRegistry.getCatalogConfig();
     this.store.saveCatalogConfig(saved);
     return { sets, config: saved };
+  }
+
+  async discoverSeries(opts: {
+    adapter: CustomAdapterKind;
+    query?: string;
+    provider?: string;
+    dataset?: string;
+    category?: string;
+  }): Promise<DiscoveryResult> {
+    await this.ensureReady();
+    return this.sourceRegistry.discoverSeries(opts);
+  }
+
+  async listDbnomicsProviders(): Promise<{ providers: DiscoveredProvider[]; source: 'live' | 'directory' }> {
+    await this.ensureReady();
+    return this.sourceRegistry.listDbnomicsProviders();
+  }
+
+  async listDbnomicsDatasets(
+    provider: string,
+    query?: string,
+  ): Promise<{ datasets: DiscoveredDataset[]; source: 'live' | 'directory'; notice?: string }> {
+    await this.ensureReady();
+    return this.sourceRegistry.listDbnomicsDatasets(provider, query);
+  }
+
+  async listDbnomicsSeries(provider: string, dataset: string, query?: string): Promise<DiscoveryResult> {
+    await this.ensureReady();
+    return this.sourceRegistry.listDbnomicsSeries(provider, dataset, query);
+  }
+
+  async previewCustomEntry(entry: CustomCatalogEntry): Promise<CustomSeriesPreviewResult> {
+    await this.ensureReady();
+    return this.sourceRegistry.previewCustomEntry(entry);
   }
 
   async listForecasts(query?: ForecastQuery): Promise<{ forecasts: ForecastObservation[] }> {

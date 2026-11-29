@@ -1,9 +1,11 @@
 import { buildMetricSets, flattenEnabledMetricSets } from './metric-sets.js';
 import { DbnomicsSource } from './dbnomics.js';
+import { discoverSeries, listDbnomicsDatasets, listDbnomicsProviders, listDbnomicsSeries, previewCustomEntry, } from './discovery.js';
 import { GdeltSource } from './gdelt.js';
 import { filterSeriesFrameByTimeRange } from './helpers.js';
-import { KalshiSource, PolymarketSource } from './markets.js';
+import { KalshiSource, ManifoldSource, PolymarketSource } from './markets.js';
 import { OwidSource } from './owid.js';
+import { StocksSource } from './stocks.js';
 import { SyntheticWorldsSource } from './synthetic-worlds.js';
 import { UserUploadSource } from './upload.js';
 export class SourceRegistry {
@@ -12,14 +14,18 @@ export class SourceRegistry {
     dbnomicsSource;
     owidSource;
     gdeltSource;
+    stocksSource;
     polymarketSource;
     kalshiSource;
+    manifoldSource;
     syntheticSource;
+    fetchImpl;
     catalogConfig;
     metricSets;
     datasets;
     customStaticDatasets;
     constructor(opts = {}) {
+        this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
         this.catalogConfig = opts.catalogConfig ?? { sets: {}, customEntries: [] };
         this.metricSets = buildMetricSets(this.catalogConfig);
         this.customStaticDatasets = opts.datasets;
@@ -32,14 +38,18 @@ export class SourceRegistry {
         this.dbnomicsSource = new DbnomicsSource(this.datasets, baseOpts);
         this.owidSource = new OwidSource(this.datasets, opts);
         this.gdeltSource = new GdeltSource(this.datasets, baseOpts);
+        this.stocksSource = new StocksSource(this.datasets, baseOpts);
         this.polymarketSource = new PolymarketSource(this.datasets, baseOpts);
         this.kalshiSource = new KalshiSource(this.datasets, baseOpts);
+        this.manifoldSource = new ManifoldSource(this.datasets, baseOpts);
         this.syntheticSource = new SyntheticWorldsSource(this.datasets);
         this.register(this.dbnomicsSource);
         this.register(this.owidSource);
         this.register(this.gdeltSource);
+        this.register(this.stocksSource);
         this.register(this.polymarketSource);
         this.register(this.kalshiSource);
+        this.register(this.manifoldSource);
         this.register(this.syntheticSource);
         this.register(this.uploadSource);
     }
@@ -47,8 +57,10 @@ export class SourceRegistry {
         this.dbnomicsSource.setDatasets(this.datasets);
         this.owidSource.setDatasets(this.datasets);
         this.gdeltSource.setDatasets(this.datasets);
+        this.stocksSource.setDatasets(this.datasets);
         this.polymarketSource.setDatasets(this.datasets);
         this.kalshiSource.setDatasets(this.datasets);
+        this.manifoldSource.setDatasets(this.datasets);
         this.syntheticSource.setDatasets(this.datasets);
     }
     getCatalogConfig() {
@@ -151,6 +163,21 @@ export class SourceRegistry {
             .filter((a) => typeof a.forecasts === 'function')
             .map((a) => a.forecasts(request, signal).catch(() => [])));
         return results.flat();
+    }
+    async discoverSeries(opts, signal) {
+        return discoverSeries(opts, this.fetchImpl, signal);
+    }
+    async listDbnomicsProviders(signal) {
+        return listDbnomicsProviders(this.fetchImpl, signal);
+    }
+    async listDbnomicsDatasets(provider, query, signal) {
+        return listDbnomicsDatasets(provider, query, this.fetchImpl, signal);
+    }
+    async listDbnomicsSeries(provider, dataset, query, signal) {
+        return listDbnomicsSeries(provider, dataset, query, this.fetchImpl, signal);
+    }
+    async previewCustomEntry(entry, signal) {
+        return previewCustomEntry(entry, this.fetchImpl, signal);
     }
 }
 //# sourceMappingURL=registry.js.map

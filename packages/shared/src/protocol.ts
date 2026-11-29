@@ -13,8 +13,10 @@ export type SourceKind =
   | 'dbnomics'
   | 'owid'
   | 'gdelt'
+  | 'stocks'
   | 'kalshi'
   | 'polymarket'
+  | 'manifold'
   | 'synthetic'
   | 'upload'
   | 'grafana'
@@ -144,7 +146,7 @@ export interface CustomCatalogEntry {
   id: string;
   title: string;
   description?: string;
-  adapter: 'dbnomics' | 'owid' | 'gdelt';
+  adapter: 'dbnomics' | 'owid' | 'gdelt' | 'stocks' | 'polymarket' | 'kalshi' | 'manifold';
   provider: string;
   dataset: string;
   series?: string;

@@ -1,5 +1,5 @@
 import type { Event, MetricType, Provenance, SeriesFrame, TagRef, Unit } from './index.js';
-export type SourceKind = 'dbnomics' | 'owid' | 'gdelt' | 'kalshi' | 'polymarket' | 'synthetic' | 'upload' | 'grafana' | 'gcx';
+export type SourceKind = 'dbnomics' | 'owid' | 'gdelt' | 'stocks' | 'kalshi' | 'polymarket' | 'manifold' | 'synthetic' | 'upload' | 'grafana' | 'gcx';
 export type RuntimeMode = 'browser' | 'bridge';
 export type CachePolicy = 'network-first' | 'cache-if-useful' | 'pin-if-requested';
 export type TimeSemantics = 'observation-period' | 'event-time' | 'market-observation-time' | 'vintage-time' | 'telemetry-sample';
@@ -82,7 +82,7 @@ export interface CustomCatalogEntry {
     id: string;
     title: string;
     description?: string;
-    adapter: 'dbnomics' | 'owid' | 'gdelt';
+    adapter: 'dbnomics' | 'owid' | 'gdelt' | 'stocks' | 'polymarket' | 'kalshi' | 'manifold';
     provider: string;
     dataset: string;
     series?: string;
