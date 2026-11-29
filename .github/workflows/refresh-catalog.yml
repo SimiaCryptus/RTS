@@ -1,0 +1,45 @@
+name: Refresh Observatory Catalog & Snapshots
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # Every 6 hours
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  refresh-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run build:packages
+      - run: npm run build:catalog -- --refresh-snapshots
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Sync catalog and snapshots to S3
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET || 'rts.cognotik.com' }}
+        run: |
+          aws s3 sync packages/app-web/public/catalog/ "s3://${S3_BUCKET}/catalog/" --delete --cache-control "public, max-age=300"
+          aws s3 sync packages/app-web/public/snapshots/ "s3://${S3_BUCKET}/snapshots/" --delete --cache-control "public, max-age=300"
+
+      - name: Invalidate CloudFront catalog & snapshot paths
+        if: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID != '' }}
+        env:
+          DIST_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          aws cloudfront create-invalidation --distribution-id "${DIST_ID}" --paths "/catalog/*" "/snapshots/*"

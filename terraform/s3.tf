@@ -1,4 +1,4 @@
-# S3 bucket to host the static website content
+# S3 bucket to host the static Observatory PWA
 resource "aws_s3_bucket" "website" {
   bucket = var.domain_name
 }
@@ -20,15 +20,15 @@ resource "aws_s3_bucket_versioning" "website" {
   }
 }
 
-resource "aws_s3_bucket_website_configuration" "website" {
+resource "aws_s3_bucket_cors_configuration" "website" {
   bucket = aws_s3_bucket.website.id
 
-  index_document {
-    suffix = "index.html"
-  }
-
-  error_document {
-    key = "error.html"
+  cors_rule {
+    allowed_headers = ["*"]
+    allowed_methods = ["GET", "HEAD"]
+    allowed_origins = ["https://${var.domain_name}", "http://127.0.0.1:5173", "http://localhost:5173"]
+    expose_headers  = ["Content-Length", "Content-Range", "ETag"]
+    max_age_seconds = 3600
   }
 }
 
@@ -57,19 +57,4 @@ data "aws_iam_policy_document" "s3_cloudfront" {
       values   = [aws_cloudfront_distribution.website.arn]
     }
   }
-}
-
-# Upload a default index.html so the site is functional
-resource "aws_s3_object" "index" {
-  bucket       = aws_s3_bucket.website.id
-  key          = "index.html"
-  content      = "<html><head><title>rts.cognotik.com</title></head><body><h1>Welcome to rts.cognotik.com</h1></body></html>"
-  content_type = "text/html"
-}
-
-resource "aws_s3_object" "error" {
-  bucket       = aws_s3_bucket.website.id
-  key          = "error.html"
-  content      = "<html><head><title>Error</title></head><body><h1>Page Not Found</h1></body></html>"
-  content_type = "text/html"
 }

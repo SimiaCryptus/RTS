@@ -11,7 +11,9 @@
     "dev:node": "npm --workspace=@observatory/app-node run dev",
     "dev:web": "npm --workspace=@observatory/app-web run dev",
     "build": "npm run build:packages && npm run build:catalog && npm --workspace=@observatory/app-web run build",
+    "build:web": "npm run build:packages && npm run build:catalog && npm --workspace=@observatory/app-web run build",
     "build:catalog": "tsx scripts/build-catalog.mts",
+    "deploy": "node scripts/deploy.mjs",
     "build:packages": "npm --workspace=@observatory/shared run build && npm --workspace=@observatory/sources run build && npm --workspace=@observatory/gcx-adapter run build && npm --workspace=@observatory/query-planner run build && npm --workspace=@observatory/register-runtime run build && npm --workspace=@observatory/workspace run build && npm --workspace=@observatory/monitor-runtime run build && npm --workspace=@observatory/app-node run build",
     "test": "tsx --test packages/app-node/test/observatory.test.ts",
     "typecheck": "tsc -b packages/shared packages/sources packages/gcx-adapter packages/query-planner packages/register-runtime packages/workspace packages/monitor-runtime packages/app-node"
