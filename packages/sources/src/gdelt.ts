@@ -45,12 +45,16 @@ export class GdeltSource implements ObservationSource {
   readonly kind = 'gdelt' as const;
   private readonly fetchImpl: typeof fetch;
   private readonly snapshotBaseUrl: string;
-  private readonly datasets: CatalogDataset[];
+  private datasets: CatalogDataset[];
 
   constructor(datasets: CatalogDataset[], opts: AdapterOptions = {}) {
     this.datasets = datasets.filter((d) => d.adapter === 'gdelt');
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.snapshotBaseUrl = opts.snapshotBaseUrl ?? '';
+  }
+
+  setDatasets(datasets: CatalogDataset[]): void {
+    this.datasets = datasets.filter((d) => d.adapter === 'gdelt');
   }
 
   capabilities(): SourceCapabilities {

@@ -6,9 +6,33 @@
 .observatory_env$last_expr <- NULL
 .observatory_env$monitors <- list()
 .observatory_env$views <- list()
-.observatory_env$default_start <- "now-1h"
+.observatory_env$default_start <- "now-5y"
 .observatory_env$default_end <- "now"
 .observatory_env$default_step <- "30s"
+
+# Global time window variables synced with the UI Window selector
+if (!exists("time_window", envir = .GlobalEnv, inherits = FALSE)) {
+  assign("time_window", .observatory_env$default_start, envir = .GlobalEnv)
+}
+if (!exists("time_window_end", envir = .GlobalEnv, inherits = FALSE)) {
+  assign("time_window_end", .observatory_env$default_end, envir = .GlobalEnv)
+}
+
+.resolve_default_start <- function() {
+  tw <- get0("time_window", envir = .GlobalEnv, inherits = FALSE, ifnotfound = NULL)
+  if (!is.null(tw) && length(tw) > 0 && nzchar(as.character(tw)[1])) {
+    return(as.character(tw)[1])
+  }
+  .observatory_env$default_start
+}
+
+.resolve_default_end <- function() {
+  twe <- get0("time_window_end", envir = .GlobalEnv, inherits = FALSE, ifnotfound = NULL)
+  if (!is.null(twe) && length(twe) > 0 && nzchar(as.character(twe)[1])) {
+    return(as.character(twe)[1])
+  }
+  .observatory_env$default_end
+}
 
 .obs_escape_json <- function(s) {
   s <- gsub("\\\\", "\\\\\\\\", s)

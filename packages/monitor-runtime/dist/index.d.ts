@@ -1,6 +1,10 @@
-import { type AlertInboxItem, type BaselineResult, type DetectionEvent, type MetricSeries, type MonitorDefinition, type MonitorRun, type MonitorSummaryStats, type QueryPlan, type StatisticalRegister, type Tag } from '@observatory/shared';
+import { type AlertInboxItem, type BaselineResult, type CatalogDataset, type DetectionEvent, type MetricSeries, type MonitorDefinition, type MonitorRun, type MonitorSummaryStats, type ObservationQuery, type QueryPlan, type SeriesFrame, type StatisticalRegister, type Tag } from '@observatory/shared';
 import type { GrafanaSource } from '@observatory/gcx-adapter';
 import type { IObservatoryStore } from '@observatory/workspace';
+export interface MonitorDatasetBackend {
+    listDatasets(): Promise<CatalogDataset[]>;
+    queryDataset(request: ObservationQuery): Promise<SeriesFrame | null>;
+}
 export interface MonitorEvaluationResult {
     monitor: MonitorDefinition;
     run: MonitorRun;
@@ -15,9 +19,10 @@ export declare class MonitorEngine {
     private readonly grafana;
     private readonly store;
     private readonly getTags;
+    private readonly datasetBackend?;
     private timer;
     private lastAlertTime;
-    constructor(grafana: GrafanaSource, store: IObservatoryStore, getTags: () => Tag[]);
+    constructor(grafana: GrafanaSource, store: IObservatoryStore, getTags: () => Tag[], datasetBackend?: MonitorDatasetBackend | undefined);
     start(intervalMs?: number): void;
     stop(): void;
     tickDueMonitors(): Promise<void>;

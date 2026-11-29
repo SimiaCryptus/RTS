@@ -12,28 +12,31 @@ import starterUsPulse from '../../../../observatory/analysis/us-economic-pulse.R
 import starterGlobalObs from '../../../../observatory/analysis/global-observatory.R?raw';
 import starterConfidenceCal from '../../../../observatory/analysis/confidence-calibration.R?raw';
 import starterIncidentLab from '../../../../observatory/analysis/incident-lab.R?raw';
-import starterCheckoutLatency from '../../../../observatory/analysis/checkout-latency.R?raw';
-import starterServiceHealth from '../../../../observatory/analysis/service-health.R?raw';
-import starterCapacity from '../../../../observatory/analysis/capacity.R?raw';
-import starterCapacityMonitor from '../../../../observatory/monitor/capacity-pressure.R?raw';
-import starterPlatformDashboard from '../../../../observatory/dashboards/platform-overview.yaml?raw';
-import starterInfraTags from '../../../../observatory/tags/infrastructure.yaml?raw';
+import starterMacroMonitor from '../../../../observatory/monitor/macro-regime-watch.R?raw';
+import starterMacroDashboard from '../../../../observatory/dashboards/macro-observatory.yaml?raw';
+import starterGlobalDashboard from '../../../../observatory/dashboards/global-signals.yaml?raw';
 import starterWorldTags from '../../../../observatory/tags/world-ontology.yaml?raw';
 
 const DB_NAME = 'observatory-workspace-v1';
 const STORE_NAME = 'files';
+
+const LEGACY_DEMO_PATHS = new Set([
+  'analysis/checkout-latency.R',
+  'analysis/service-health.R',
+  'analysis/capacity.R',
+  'monitor/capacity-pressure.R',
+  'dashboards/platform-overview.yaml',
+  'tags/infrastructure.yaml',
+]);
 
 const STARTER_FILES: Record<string, string> = {
   'analysis/us-economic-pulse.R': starterUsPulse,
   'analysis/global-observatory.R': starterGlobalObs,
   'analysis/confidence-calibration.R': starterConfidenceCal,
   'analysis/incident-lab.R': starterIncidentLab,
-  'analysis/checkout-latency.R': starterCheckoutLatency,
-  'analysis/service-health.R': starterServiceHealth,
-  'analysis/capacity.R': starterCapacity,
-  'monitor/capacity-pressure.R': starterCapacityMonitor,
-  'dashboards/platform-overview.yaml': starterPlatformDashboard,
-  'tags/infrastructure.yaml': starterInfraTags,
+  'monitor/macro-regime-watch.R': starterMacroMonitor,
+  'dashboards/macro-observatory.yaml': starterMacroDashboard,
+  'dashboards/global-signals.yaml': starterGlobalDashboard,
   'tags/world-ontology.yaml': starterWorldTags,
 };
 
@@ -116,6 +119,10 @@ export class BrowserWorkspaceFiles implements IWorkspaceFiles {
     });
 
     for (const f of stored) {
+      if (LEGACY_DEMO_PATHS.has(f.path)) {
+        this.removeFileFromDb(f.path);
+        continue;
+      }
       this.files.set(f.path, f);
     }
     this.seedDefaults();

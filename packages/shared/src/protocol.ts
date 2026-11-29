@@ -76,12 +76,24 @@ export const DEFAULT_LOCAL_CAPABILITIES: SourceCapabilities = {
   supportsParquetRange: false,
 };
 
+export interface SeriesMemberSpec {
+  code: string;
+  label: string;
+  provider?: string;
+  dataset?: string;
+  geography?: string;
+}
+
 export interface CatalogDataset {
   id: string;
   provider: string;
   adapter: SourceKind;
   dataset: string;
   series?: string;
+  seriesMembers?: SeriesMemberSpec[];
+  countries?: string[];
+  setId?: string;
+  setName?: string;
   title: string;
   description: string;
   tags: TagRef[];
@@ -95,6 +107,57 @@ export interface CatalogDataset {
   snapshotUrl?: string;
   updatedAt: string;
   worldIds?: string[];
+}
+
+export interface MetricSetConfigField {
+  key: string;
+  label: string;
+  type: 'multi-select' | 'select' | 'text' | 'string-list';
+  options?: Array<{ value: string; label: string }>;
+  placeholder?: string;
+  helpText?: string;
+}
+
+export type MetricSetConfigValues = Record<string, string | string[] | number | boolean>;
+
+export interface MetricSetDefinition {
+  id: string;
+  name: string;
+  description: string;
+  provider: string;
+  adapter: SourceKind;
+  worldIds: string[];
+  tags: TagRef[];
+  enabled: boolean;
+  configurable: boolean;
+  configSchema: MetricSetConfigField[];
+  config: MetricSetConfigValues;
+  datasets: CatalogDataset[];
+}
+
+export interface MetricSetUserConfig {
+  enabled?: boolean;
+  config?: MetricSetConfigValues;
+}
+
+export interface CustomCatalogEntry {
+  id: string;
+  title: string;
+  description?: string;
+  adapter: 'dbnomics' | 'owid' | 'gdelt';
+  provider: string;
+  dataset: string;
+  series?: string;
+  countries?: string[];
+  unit: Unit;
+  frequency: DatasetFrequency;
+  geography?: string;
+  tags: TagRef[];
+}
+
+export interface CatalogConfigState {
+  sets: Record<string, MetricSetUserConfig>;
+  customEntries: CustomCatalogEntry[];
 }
 
 export interface ObservationQuery {

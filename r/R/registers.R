@@ -59,6 +59,10 @@ zscore <- function(threshold = 2.5) {
   structure(list(kind = "robust_zscore", threshold = threshold), class = "observatory_detector")
 }
 
+baseline_deviation <- function(sigma = 2.3) {
+  structure(list(kind = "baseline_deviation", sigma = sigma), class = "observatory_detector")
+}
+
 trend <- function(min_slope = 0) {
   structure(list(kind = "trend", minSlope = min_slope), class = "observatory_detector")
 }
@@ -93,6 +97,11 @@ change_point <- function(sensitivity = 2.5) {
     med <- stats::median(vals, na.rm = TRUE)
     mad_s <- max(stats::mad(vals, constant = 1.4826, na.rm = TRUE), 1e-6)
     return(abs((vals - med) / mad_s) >= det$threshold)
+  }
+  if (det$kind == "baseline_deviation") {
+    med <- stats::median(vals, na.rm = TRUE)
+    mad_s <- max(stats::mad(vals, constant = 1.4826, na.rm = TRUE), stats::sd(vals, na.rm = TRUE) * 0.35, 1e-6)
+    return(abs((vals - med) / mad_s) >= (det$sigma %||% 2.3))
   }
   if (det$kind == "trend") {
     n <- length(vals)

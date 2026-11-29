@@ -13,12 +13,14 @@ import { api } from '../lib/api';
 
 const OBSERVATORY_R_FUNCTIONS = [
   { name: 'metrics', snippet: 'metrics("${1:#latency}")', doc: 'Create a lazy telemetry expression from a metric name or semantic #tag.' },
-  { name: 'measurements', snippet: 'measurements("${1:#inflation & #us}")', doc: 'Query public economic, energy, or world measurements via semantic #tags or dataset IDs.' },
+  { name: 'measurements', snippet: 'measurements("${1:#inflation & #us}", start = time_window)', doc: 'Query public economic, energy, or world measurements via semantic #tags or dataset IDs.' },
+  { name: 'time_window', snippet: 'time_window', doc: 'Global R variable synced with the top-bar Window selector (e.g. "now-5y", "now-1y", "all").' },
+  { name: 'time_window_end', snippet: 'time_window_end', doc: 'Global R variable for the end of the active time window (defaults to "now").' },
   { name: 'forecasts', snippet: 'forecasts("${1:#recession}")', doc: 'Query prediction market or institutional forecast series (Polymarket, Kalshi, IMF).' },
   { name: 'revisions', snippet: 'revisions("${1:#unemployment}")', doc: 'Query historical vintage revisions for an economic series.' },
   { name: 'traces', snippet: 'traces("${1:traces_spanmetrics_duration_milliseconds}")', doc: 'Query TraceQL span metrics via gcx.' },
   { name: 'events', snippet: 'events("${1:#scale-up}")', doc: 'Query normalized platform & detection events.' },
-  { name: 'where', snippet: 'where(service == "${1:checkout}")', doc: 'Push down label filters or evaluate local value predicates.' },
+  { name: 'where', snippet: 'where(country == "${1:USA}")', doc: 'Filter series by dimension or evaluate local value predicates.' },
   { name: 'by', snippet: 'by(${1:service})', doc: 'Group telemetry series by label dimension.' },
   { name: 'rate', snippet: 'rate("${1:1m}")', doc: 'Push down per-second counter rate() to Grafana PromQL.' },
   { name: 'delta', snippet: 'delta("${1:5m}")', doc: 'Push down gauge delta() to Grafana PromQL.' },

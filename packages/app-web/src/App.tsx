@@ -23,14 +23,15 @@ import { WorkspaceView } from './views/WorkspaceView';
 import { DashboardsView } from './views/DashboardsView';
 import { MonitorsView } from './views/MonitorsView';
 import { EventsView } from './views/EventsView';
-import { SettingsView } from './views/SettingsView';
+import { SettingsView, type SettingsTabId } from './views/SettingsView';
 
 type NavTab = 'worlds' | 'explore' | 'workspace' | 'dashboards' | 'monitors' | 'events' | 'settings';
 
 export const App: React.FC = () => {
   const [nav, setNav] = useState<NavTab>('worlds');
+  const [settingsTab, setSettingsTab] = useState<SettingsTabId>('catalog');
   const [activeWorldId, setActiveWorldId] = useState<string>('us-economic-pulse');
-  const [timeRange, setTimeRange] = useState<string>('now-1h');
+  const [timeRange, setTimeRange] = useState<string>('now-5y');
   const [mode, setMode] = useState<'demo' | 'gcx'>('demo');
   const [runtimeMode, setRuntimeMode] = useState<'browser' | 'bridge'>('browser');
   const [webrStatus, setWebrStatus] = useState<WebRStatus>('idle');
@@ -156,13 +157,29 @@ export const App: React.FC = () => {
         </div>
 
         <div className="topbar-right">
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Window:</span>
-          <select value={timeRange} onChange={(e) => setTimeRange(e.target.value)}>
-            <option value="now-30m">Last 30m</option>
-            <option value="now-1h">Last 1h</option>
-            <option value="now-2h">Last 2h</option>
-            <option value="now-6h">Last 6h</option>
+          <span
+            style={{ fontSize: 11, color: 'var(--text-muted)' }}
+            title="Defines the global R variable time_window (used by default in measurements(), metrics(), forecasts(), and events())"
+          >
+            Window (<code className="mono">time_window</code>):
+          </span>
+          <select
+            value={timeRange}
+            onChange={(e) => setTimeRange(e.target.value)}
+            title="Global time window (sets R global variable time_window)"
+          >
+            <option value="all">All history</option>
+            <option value="now-10y">Last 10y</option>
+            <option value="now-5y">Last 5y</option>
+            <option value="now-1y">Last 1y</option>
+            <option value="now-90d">Last 90d</option>
+            <option value="now-30d">Last 30d</option>
+            <option value="now-7d">Last 7d</option>
             <option value="now-24h">Last 24h</option>
+            <option value="now-6h">Last 6h</option>
+            <option value="now-2h">Last 2h</option>
+            <option value="now-1h">Last 1h</option>
+            <option value="now-30m">Last 30m</option>
           </select>
           <button className="btn sm" onClick={() => setNav('monitors')} title="Alert Inbox">
             <Bell size={13} color={unackedAlerts > 0 ? 'var(--accent-rose)' : undefined} />
@@ -208,6 +225,7 @@ export const App: React.FC = () => {
         <main className="main-content">
           {nav === 'worlds' && (
             <WorldsView
+              timeRange={timeRange}
               activeWorldId={activeWorldId}
               onSelectWorld={setActiveWorldId}
               onOpenInWorkspace={handleOpenInWorkspace}
@@ -223,6 +241,10 @@ export const App: React.FC = () => {
               events={events}
               onPromoteMonitor={handlePromoteMonitor}
               onOpenInWorkspace={handleOpenInWorkspace}
+              onOpenCatalogConfig={() => {
+                setSettingsTab('catalog');
+                setNav('settings');
+              }}
             />
           )}
           {nav === 'workspace' && (
@@ -255,7 +277,9 @@ export const App: React.FC = () => {
             />
           )}
           {nav === 'events' && <EventsView events={events} metrics={metrics} />}
-          {nav === 'settings' && <SettingsView onConfigUpdated={() => void refreshGlobal()} />}
+          {nav === 'settings' && (
+            <SettingsView initialTab={settingsTab} onConfigUpdated={() => void refreshGlobal()} />
+          )}
         </main>
       </div>
     </div>

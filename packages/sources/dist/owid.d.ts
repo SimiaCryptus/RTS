@@ -12,8 +12,7 @@ export interface OwidAdapterOptions extends AdapterOptions {
 }
 /**
  * Our World in Data (OWID) source adapter.
- * Queries remote Parquet via DuckDB-WASM HTTP range requests when available,
- * or falls back to OWID Grapher CSV / static snapshots.
+ * Supports multi-country series extraction from a single OWID CSV or Parquet table.
  */
 export declare class OwidSource implements ObservationSource {
     readonly id = "owid";
@@ -21,8 +20,9 @@ export declare class OwidSource implements ObservationSource {
     private readonly fetchImpl;
     private readonly snapshotBaseUrl;
     private readonly parquetQueryFn?;
-    private readonly datasets;
+    private datasets;
     constructor(datasets: CatalogDataset[], opts?: OwidAdapterOptions);
+    setDatasets(datasets: CatalogDataset[]): void;
     capabilities(): SourceCapabilities;
     catalog(): Promise<CatalogDataset[]>;
     query(request: ObservationQuery, signal?: AbortSignal): Promise<SeriesFrame>;

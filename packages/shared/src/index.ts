@@ -124,6 +124,7 @@ export interface TagInspection {
 
 export interface MetricCatalogEntry {
   name: string;
+  title?: string;
   description: string;
   metricType: MetricType;
   unit: Unit;
@@ -131,6 +132,11 @@ export interface MetricCatalogEntry {
   labels: string[];
   services: string[];
   datasource: string;
+  provider?: string;
+  setId?: string;
+  setName?: string;
+  seriesCount?: number;
+  frequency?: string;
 }
 
 // --- WorldFrame & MetricSeries (Sections 6, 7) ---

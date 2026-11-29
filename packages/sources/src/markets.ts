@@ -66,12 +66,16 @@ export class PolymarketSource implements ObservationSource {
   readonly kind = 'polymarket' as const;
   private readonly fetchImpl: typeof fetch;
   private readonly snapshotBaseUrl: string;
-  private readonly datasets: CatalogDataset[];
+  private datasets: CatalogDataset[];
 
   constructor(datasets: CatalogDataset[], opts: AdapterOptions = {}) {
     this.datasets = datasets.filter((d) => d.adapter === 'polymarket');
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.snapshotBaseUrl = opts.snapshotBaseUrl ?? '';
+  }
+
+  setDatasets(datasets: CatalogDataset[]): void {
+    this.datasets = datasets.filter((d) => d.adapter === 'polymarket');
   }
 
   capabilities(): SourceCapabilities {
@@ -205,12 +209,16 @@ export class KalshiSource implements ObservationSource {
   readonly kind = 'kalshi' as const;
   private readonly fetchImpl: typeof fetch;
   private readonly snapshotBaseUrl: string;
-  private readonly datasets: CatalogDataset[];
+  private datasets: CatalogDataset[];
 
   constructor(datasets: CatalogDataset[], opts: AdapterOptions = {}) {
     this.datasets = datasets.filter((d) => d.adapter === 'kalshi');
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.snapshotBaseUrl = opts.snapshotBaseUrl ?? '';
+  }
+
+  setDatasets(datasets: CatalogDataset[]): void {
+    this.datasets = datasets.filter((d) => d.adapter === 'kalshi');
   }
 
   capabilities(): SourceCapabilities {

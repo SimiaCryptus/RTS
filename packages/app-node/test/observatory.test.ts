@@ -442,4 +442,39 @@ describe('Phase 3: @observatory/sources public adapters, synthetic worlds & uplo
     const pulseDatasets = await registry.listDatasets({ worldId: 'us-economic-pulse' });
     assert.ok(pulseDatasets.length >= 4);
   });
+
+  it('expands configurable metric sets, supports multi-series DBnomics/OWID queries, and custom catalog entries', async () => {
+    const registry = new SourceRegistry();
+    const initialSets = registry.getMetricSets();
+    assert.ok(initialSets.length >= 6);
+
+    // Multi-country World Bank GDP dataset should expand to multiple series
+    const wbFrame = await registry.queryDataset({ selector: 'wb_gdp_growth_multi' });
+    assert.ok(wbFrame && wbFrame.series.length === 5);
+
+    // Reconfigure global-macro countries to 2 countries & add a custom DBnomics entry
+    registry.updateCatalogConfig({
+      sets: {
+        'global-macro': { enabled: true, config: { countries: ['USA', 'DEU'] } },
+      },
+      customEntries: [
+        {
+          id: 'custom_euro_hicp',
+          title: 'Euro Area HICP',
+          adapter: 'dbnomics',
+          provider: 'Eurostat',
+          dataset: 'prc_hicp_manr',
+          series: 'M.RCH_A.CP00.EA',
+          unit: 'percent',
+          frequency: 'monthly',
+          tags: ['#inflation', '#custom'],
+        },
+      ],
+    });
+
+    const updatedWbFrame = await registry.queryDataset({ selector: 'wb_gdp_growth_multi' });
+    assert.ok(updatedWbFrame && updatedWbFrame.series.length === 2);
+    const customDs = registry.findDataset('custom_euro_hicp');
+    assert.ok(customDs && customDs.title === 'Euro Area HICP');
+  });
 });

@@ -77,6 +77,7 @@ export interface TagInspection {
 }
 export interface MetricCatalogEntry {
     name: string;
+    title?: string;
     description: string;
     metricType: MetricType;
     unit: Unit;
@@ -84,6 +85,11 @@ export interface MetricCatalogEntry {
     labels: string[];
     services: string[];
     datasource: string;
+    provider?: string;
+    setId?: string;
+    setName?: string;
+    seriesCount?: number;
+    frequency?: string;
 }
 export interface ColumnSchema {
     name: string;

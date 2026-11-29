@@ -9,8 +9,9 @@ export declare class GdeltSource implements ObservationSource {
     readonly kind: "gdelt";
     private readonly fetchImpl;
     private readonly snapshotBaseUrl;
-    private readonly datasets;
+    private datasets;
     constructor(datasets: CatalogDataset[], opts?: AdapterOptions);
+    setDatasets(datasets: CatalogDataset[]): void;
     capabilities(): SourceCapabilities;
     catalog(): Promise<CatalogDataset[]>;
     query(request: ObservationQuery, signal?: AbortSignal): Promise<SeriesFrame>;

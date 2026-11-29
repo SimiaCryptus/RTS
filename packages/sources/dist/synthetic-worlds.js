@@ -30,6 +30,9 @@ export class SyntheticWorldsSource {
     constructor(datasets) {
         this.datasets = datasets.filter((d) => d.adapter === 'synthetic');
     }
+    setDatasets(datasets) {
+        this.datasets = datasets.filter((d) => d.adapter === 'synthetic');
+    }
     capabilities() {
         return {
             supportsPushdownRate: false,

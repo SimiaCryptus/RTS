@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T15:29:15.896Z",
+  "generatedAt": "2026-11-29T18:10:09.986Z",
   "worlds": [
     {
       "id": "us-economic-pulse",
@@ -26,6 +26,8 @@
   "datasets": [
     {
       "id": "us_cpi_all_items",
+      "setId": "us-macro",
+      "setName": "US Macroeconomic Indicators",
       "provider": "BLS",
       "adapter": "dbnomics",
       "dataset": "cu",
@@ -56,7 +58,41 @@
       ]
     },
     {
+      "id": "us_cpi_core",
+      "setId": "us-macro",
+      "setName": "US Macroeconomic Indicators",
+      "provider": "BLS",
+      "adapter": "dbnomics",
+      "dataset": "cu",
+      "series": "CUSR0000SA0L1E",
+      "title": "US Core CPI (All Items Less Food & Energy)",
+      "description": "BLS seasonally adjusted core consumer price index excluding volatile food and energy.",
+      "tags": [
+        "#economy",
+        "#inflation",
+        "#us",
+        "#monthly",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "index",
+      "metricType": "gauge",
+      "frequency": "monthly",
+      "geography": "USA",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/BLS/cu/CUSR0000SA0L1E?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse"
+      ]
+    },
+    {
       "id": "us_unemployment_rate",
+      "setId": "us-macro",
+      "setName": "US Macroeconomic Indicators",
       "provider": "BLS",
       "adapter": "dbnomics",
       "dataset": "ln",
@@ -88,7 +124,41 @@
       ]
     },
     {
+      "id": "us_labor_participation",
+      "setId": "us-macro",
+      "setName": "US Macroeconomic Indicators",
+      "provider": "BLS",
+      "adapter": "dbnomics",
+      "dataset": "ln",
+      "series": "LNS11300000",
+      "title": "US Labor Force Participation Rate",
+      "description": "Civilian labor force participation rate (16+, seasonally adjusted) via BLS / DBnomics.",
+      "tags": [
+        "#economy",
+        "#labor",
+        "#us",
+        "#monthly",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "percent",
+      "metricType": "gauge",
+      "frequency": "monthly",
+      "geography": "USA",
+      "timeSemantics": "vintage-time",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/BLS/ln/LNS11300000?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse"
+      ]
+    },
+    {
       "id": "us_fed_funds_rate",
+      "setId": "us-macro",
+      "setName": "US Macroeconomic Indicators",
       "provider": "FED",
       "adapter": "dbnomics",
       "dataset": "H15",
@@ -120,7 +190,361 @@
       ]
     },
     {
+      "id": "us_treasury_yield_curve",
+      "setId": "us-macro",
+      "setName": "US Macroeconomic Indicators",
+      "provider": "FED",
+      "adapter": "dbnomics",
+      "dataset": "H15",
+      "series": "H15.RIFLGFCY10_N.M",
+      "seriesMembers": [
+        {
+          "code": "H15.RIFSPFF_N.M",
+          "label": "Fed Funds",
+          "provider": "FED",
+          "dataset": "H15",
+          "geography": "USA"
+        },
+        {
+          "code": "H15.RIFLGFCY02_N.M",
+          "label": "2Y Treasury",
+          "provider": "FED",
+          "dataset": "H15",
+          "geography": "USA"
+        },
+        {
+          "code": "H15.RIFLGFCY10_N.M",
+          "label": "10Y Treasury",
+          "provider": "FED",
+          "dataset": "H15",
+          "geography": "USA"
+        }
+      ],
+      "title": "US Treasury Yield Curve (Fed Funds, 2Y, 10Y)",
+      "description": "Multi-series comparison of Federal Funds, 2-Year, and 10-Year US Treasury constant maturity yields.",
+      "tags": [
+        "#economy",
+        "#rates",
+        "#monetary",
+        "#us",
+        "#monthly",
+        "#measurement"
+      ],
+      "dimensions": [
+        "maturity",
+        "country",
+        "provider"
+      ],
+      "unit": "percent",
+      "metricType": "gauge",
+      "frequency": "monthly",
+      "geography": "USA",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/FED/H15/H15.RIFLGFCY10_N.M?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "us_industrial_production",
+      "setId": "us-macro",
+      "setName": "US Macroeconomic Indicators",
+      "provider": "FED",
+      "adapter": "dbnomics",
+      "dataset": "G17",
+      "series": "G17.IP_MAJOR_INDUSTRY_GROUPS.B50001.S",
+      "title": "US Industrial Production Index",
+      "description": "Federal Reserve G.17 total industrial production index (seasonally adjusted).",
+      "tags": [
+        "#economy",
+        "#us",
+        "#monthly",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "index",
+      "metricType": "gauge",
+      "frequency": "monthly",
+      "geography": "USA",
+      "timeSemantics": "vintage-time",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/FED/G17/G17.IP_MAJOR_INDUSTRY_GROUPS.B50001.S?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "wb_gdp_growth_multi",
+      "setId": "global-macro",
+      "setName": "Global Country Macro (World Bank)",
+      "provider": "WB",
+      "adapter": "dbnomics",
+      "dataset": "WDI",
+      "series": "A-NY.GDP.MKTP.KD.ZG-USA",
+      "seriesMembers": [
+        {
+          "code": "A-NY.GDP.MKTP.KD.ZG-USA",
+          "label": "United States",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "USA"
+        },
+        {
+          "code": "A-NY.GDP.MKTP.KD.ZG-CHN",
+          "label": "China",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "CHN"
+        },
+        {
+          "code": "A-NY.GDP.MKTP.KD.ZG-DEU",
+          "label": "Germany",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "DEU"
+        },
+        {
+          "code": "A-NY.GDP.MKTP.KD.ZG-JPN",
+          "label": "Japan",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "JPN"
+        },
+        {
+          "code": "A-NY.GDP.MKTP.KD.ZG-GBR",
+          "label": "United Kingdom",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "GBR"
+        }
+      ],
+      "countries": [
+        "USA",
+        "CHN",
+        "DEU",
+        "JPN",
+        "GBR"
+      ],
+      "title": "World Bank: Real GDP Growth (USA, CHN, DEU, JPN, GBR)",
+      "description": "Multi-country annual real GDP growth comparison across USA, CHN, DEU, JPN, GBR via World Bank WDI.",
+      "tags": [
+        "#economy",
+        "#gdp",
+        "#global",
+        "#annual",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "percent",
+      "metricType": "gauge",
+      "frequency": "annual",
+      "geography": "GLOBAL",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/WB/WDI/A-NY.GDP.MKTP.KD.ZG-USA?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory",
+        "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "wb_inflation_multi",
+      "setId": "global-macro",
+      "setName": "Global Country Macro (World Bank)",
+      "provider": "WB",
+      "adapter": "dbnomics",
+      "dataset": "WDI",
+      "series": "A-FP.CPI.TOTL.ZG-USA",
+      "seriesMembers": [
+        {
+          "code": "A-FP.CPI.TOTL.ZG-USA",
+          "label": "United States",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "USA"
+        },
+        {
+          "code": "A-FP.CPI.TOTL.ZG-CHN",
+          "label": "China",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "CHN"
+        },
+        {
+          "code": "A-FP.CPI.TOTL.ZG-DEU",
+          "label": "Germany",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "DEU"
+        },
+        {
+          "code": "A-FP.CPI.TOTL.ZG-JPN",
+          "label": "Japan",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "JPN"
+        },
+        {
+          "code": "A-FP.CPI.TOTL.ZG-GBR",
+          "label": "United Kingdom",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "GBR"
+        }
+      ],
+      "countries": [
+        "USA",
+        "CHN",
+        "DEU",
+        "JPN",
+        "GBR"
+      ],
+      "title": "World Bank: Consumer Inflation (USA, CHN, DEU, JPN, GBR)",
+      "description": "Multi-country annual CPI inflation rate (%) across USA, CHN, DEU, JPN, GBR via World Bank WDI.",
+      "tags": [
+        "#economy",
+        "#inflation",
+        "#global",
+        "#annual",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "percent",
+      "metricType": "gauge",
+      "frequency": "annual",
+      "geography": "GLOBAL",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/WB/WDI/A-FP.CPI.TOTL.ZG-USA?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
+      "id": "wb_unemployment_multi",
+      "setId": "global-macro",
+      "setName": "Global Country Macro (World Bank)",
+      "provider": "WB",
+      "adapter": "dbnomics",
+      "dataset": "WDI",
+      "series": "A-SL.UEM.TOTL.ZS-USA",
+      "seriesMembers": [
+        {
+          "code": "A-SL.UEM.TOTL.ZS-USA",
+          "label": "United States",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "USA"
+        },
+        {
+          "code": "A-SL.UEM.TOTL.ZS-CHN",
+          "label": "China",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "CHN"
+        },
+        {
+          "code": "A-SL.UEM.TOTL.ZS-DEU",
+          "label": "Germany",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "DEU"
+        },
+        {
+          "code": "A-SL.UEM.TOTL.ZS-JPN",
+          "label": "Japan",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "JPN"
+        },
+        {
+          "code": "A-SL.UEM.TOTL.ZS-GBR",
+          "label": "United Kingdom",
+          "provider": "WB",
+          "dataset": "WDI",
+          "geography": "GBR"
+        }
+      ],
+      "countries": [
+        "USA",
+        "CHN",
+        "DEU",
+        "JPN",
+        "GBR"
+      ],
+      "title": "World Bank: Unemployment Rate (USA, CHN, DEU, JPN, GBR)",
+      "description": "Multi-country ILO-modeled unemployment rate (%) across USA, CHN, DEU, JPN, GBR via World Bank WDI.",
+      "tags": [
+        "#economy",
+        "#unemployment",
+        "#global",
+        "#annual",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "percent",
+      "metricType": "gauge",
+      "frequency": "annual",
+      "geography": "GLOBAL",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/WB/WDI/A-SL.UEM.TOTL.ZS-USA?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
+      "id": "wb_us_gdp_growth",
+      "setId": "global-macro",
+      "setName": "Global Country Macro (World Bank)",
+      "provider": "WB",
+      "adapter": "dbnomics",
+      "dataset": "WDI",
+      "series": "A-NY.GDP.MKTP.KD.ZG-USA",
+      "title": "World Bank: US Real GDP Growth (Annual %)",
+      "description": "Annual percentage growth rate of US GDP at market prices based on constant local currency.",
+      "tags": [
+        "#economy",
+        "#gdp",
+        "#us",
+        "#global",
+        "#annual",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "percent",
+      "metricType": "gauge",
+      "frequency": "annual",
+      "geography": "USA",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/WB/WDI/A-NY.GDP.MKTP.KD.ZG-USA?observations=1&format=json",
+      "snapshotUrl": "/snapshots/wb_us_gdp_growth.json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory",
+        "us-economic-pulse"
+      ]
+    },
+    {
       "id": "wti_crude_oil_price",
+      "setId": "energy-commodities",
+      "setName": "Energy & Commodity Benchmarks",
       "provider": "EIA",
       "adapter": "dbnomics",
       "dataset": "PET",
@@ -153,32 +577,33 @@
       ]
     },
     {
-      "id": "wb_us_gdp_growth",
-      "provider": "WB",
+      "id": "brent_crude_oil_price",
+      "setId": "energy-commodities",
+      "setName": "Energy & Commodity Benchmarks",
+      "provider": "EIA",
       "adapter": "dbnomics",
-      "dataset": "WDI",
-      "series": "A-NY.GDP.MKTP.KD.ZG-USA",
-      "title": "World Bank: US Real GDP Growth (Annual %)",
-      "description": "Annual percentage growth rate of GDP at market prices based on constant local currency.",
+      "dataset": "PET",
+      "series": "RBRTE.M",
+      "title": "Brent Crude Oil Spot Price (USD/Barrel)",
+      "description": "Europe Brent spot price FOB via DBnomics / EIA.",
       "tags": [
+        "#energy",
+        "#oil",
         "#economy",
-        "#gdp",
-        "#us",
         "#global",
-        "#annual",
+        "#monthly",
         "#measurement"
       ],
       "dimensions": [
         "country",
         "provider"
       ],
-      "unit": "percent",
+      "unit": "usd",
       "metricType": "gauge",
-      "frequency": "annual",
-      "geography": "USA",
+      "frequency": "monthly",
+      "geography": "GLOBAL",
       "timeSemantics": "observation-period",
-      "sourceUrl": "https://api.db.nomics.world/v22/series/WB/WDI/A-NY.GDP.MKTP.KD.ZG-USA?observations=1&format=json",
-      "snapshotUrl": "/snapshots/wb_us_gdp_growth.json",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/EIA/PET/RBRTE.M?observations=1&format=json",
       "updatedAt": "2026-11-29T00:00:00Z",
       "worldIds": [
         "global-country-observatory",
@@ -186,13 +611,136 @@
       ]
     },
     {
+      "id": "crude_oil_benchmarks",
+      "setId": "energy-commodities",
+      "setName": "Energy & Commodity Benchmarks",
+      "provider": "EIA",
+      "adapter": "dbnomics",
+      "dataset": "PET",
+      "series": "RWTC.M",
+      "seriesMembers": [
+        {
+          "code": "RWTC.M",
+          "label": "WTI Cushing",
+          "provider": "EIA",
+          "dataset": "PET",
+          "geography": "USA"
+        },
+        {
+          "code": "RBRTE.M",
+          "label": "Europe Brent",
+          "provider": "EIA",
+          "dataset": "PET",
+          "geography": "GLOBAL"
+        }
+      ],
+      "title": "Crude Oil Benchmarks (WTI vs Brent)",
+      "description": "Multi-series comparison of WTI Cushing and Europe Brent spot crude prices (USD/bbl).",
+      "tags": [
+        "#energy",
+        "#oil",
+        "#economy",
+        "#global",
+        "#monthly",
+        "#measurement"
+      ],
+      "dimensions": [
+        "benchmark",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "monthly",
+      "geography": "GLOBAL",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/EIA/PET/RWTC.M?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse",
+        "global-country-observatory"
+      ]
+    },
+    {
+      "id": "us_natural_gas_henry_hub",
+      "setId": "energy-commodities",
+      "setName": "Energy & Commodity Benchmarks",
+      "provider": "EIA",
+      "adapter": "dbnomics",
+      "dataset": "NG",
+      "series": "RNGWHHD.M",
+      "title": "Henry Hub Natural Gas Spot Price (USD/MMBtu)",
+      "description": "Monthly Henry Hub natural gas benchmark spot price via EIA / DBnomics.",
+      "tags": [
+        "#energy",
+        "#economy",
+        "#us",
+        "#monthly",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "monthly",
+      "geography": "USA",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/EIA/NG/RNGWHHD.M?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "us_retail_gasoline",
+      "setId": "energy-commodities",
+      "setName": "Energy & Commodity Benchmarks",
+      "provider": "EIA",
+      "adapter": "dbnomics",
+      "dataset": "PET",
+      "series": "EMM_EPMR_PTE_NUS_DPG.M",
+      "title": "US Regular Retail Gasoline Price (USD/Gallon)",
+      "description": "Monthly US all-formulations regular retail gasoline price via EIA / DBnomics.",
+      "tags": [
+        "#energy",
+        "#oil",
+        "#inflation",
+        "#us",
+        "#monthly",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "monthly",
+      "geography": "USA",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://api.db.nomics.world/v22/series/EIA/PET/EMM_EPMR_PTE_NUS_DPG.M?observations=1&format=json",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "us-economic-pulse"
+      ]
+    },
+    {
       "id": "owid_co2_per_capita",
+      "setId": "owid-global",
+      "setName": "Our World in Data (OWID)",
       "provider": "OWID",
       "adapter": "owid",
       "dataset": "co-emissions-per-capita",
       "series": "Annual CO₂ emissions (per capita)",
-      "title": "OWID: Annual CO₂ Emissions per Capita",
-      "description": "Our World in Data curated per-capita carbon dioxide emissions (tonnes per person).",
+      "countries": [
+        "World",
+        "United States",
+        "China",
+        "Germany"
+      ],
+      "title": "OWID: CO₂ Emissions per Capita (4 regions)",
+      "description": "Multi-region per-capita carbon dioxide emissions (tonnes/person) across World, United States, China, Germany.",
       "tags": [
         "#energy",
         "#climate",
@@ -218,12 +766,20 @@
     },
     {
       "id": "owid_life_expectancy",
+      "setId": "owid-global",
+      "setName": "Our World in Data (OWID)",
       "provider": "OWID",
       "adapter": "owid",
       "dataset": "life-expectancy",
       "series": "Period life expectancy at birth - Sex: total - Age: 0",
-      "title": "OWID: Period Life Expectancy at Birth",
-      "description": "Our World in Data curated life expectancy across countries and regions.",
+      "countries": [
+        "World",
+        "United States",
+        "China",
+        "Germany"
+      ],
+      "title": "OWID: Period Life Expectancy (4 regions)",
+      "description": "Multi-region life expectancy at birth across World, United States, China, Germany.",
       "tags": [
         "#demographics",
         "#global",
@@ -247,23 +803,138 @@
       ]
     },
     {
+      "id": "owid_renewable_energy_share",
+      "setId": "owid-global",
+      "setName": "Our World in Data (OWID)",
+      "provider": "OWID",
+      "adapter": "owid",
+      "dataset": "renewable-share-energy",
+      "series": "Renewables (% equivalent primary energy)",
+      "countries": [
+        "World",
+        "United States",
+        "China",
+        "Germany"
+      ],
+      "title": "OWID: Renewable Energy Share (4 regions)",
+      "description": "Share of primary energy consumption from renewable sources across World, United States, China, Germany.",
+      "tags": [
+        "#energy",
+        "#climate",
+        "#global",
+        "#annual",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "percent",
+      "metricType": "gauge",
+      "frequency": "annual",
+      "geography": "World",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://ourworldindata.org/grapher/renewable-share-energy.csv",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
+      "id": "owid_gdp_per_capita",
+      "setId": "owid-global",
+      "setName": "Our World in Data (OWID)",
+      "provider": "OWID",
+      "adapter": "owid",
+      "dataset": "gdp-per-capita-worldbank",
+      "series": "GDP per capita, PPP (constant 2021 international $)",
+      "countries": [
+        "World",
+        "United States",
+        "China",
+        "Germany"
+      ],
+      "title": "OWID: GDP per Capita PPP (4 regions)",
+      "description": "Inflation-adjusted GDP per capita (PPP) across World, United States, China, Germany.",
+      "tags": [
+        "#economy",
+        "#gdp",
+        "#global",
+        "#annual",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "usd",
+      "metricType": "gauge",
+      "frequency": "annual",
+      "geography": "World",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://ourworldindata.org/grapher/gdp-per-capita-worldbank.csv",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
+      "id": "owid_electricity_per_capita",
+      "setId": "owid-global",
+      "setName": "Our World in Data (OWID)",
+      "provider": "OWID",
+      "adapter": "owid",
+      "dataset": "per-capita-electricity-generation",
+      "series": "Per capita electricity (kWh)",
+      "countries": [
+        "World",
+        "United States",
+        "China",
+        "Germany"
+      ],
+      "title": "OWID: Electricity Generation per Capita (4 regions)",
+      "description": "Per-capita electricity generation (kWh) across World, United States, China, Germany.",
+      "tags": [
+        "#energy",
+        "#global",
+        "#annual",
+        "#measurement"
+      ],
+      "dimensions": [
+        "country",
+        "provider"
+      ],
+      "unit": "mwh",
+      "metricType": "gauge",
+      "frequency": "annual",
+      "geography": "World",
+      "timeSemantics": "observation-period",
+      "sourceUrl": "https://ourworldindata.org/grapher/per-capita-electricity-generation.csv",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
       "id": "gdelt_inflation_attention",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
       "provider": "GDELT",
       "adapter": "gdelt",
       "dataset": "doc-v2",
       "series": "inflation OR recession",
-      "title": "GDELT: Global Media Coverage Volume (Inflation & Recession)",
-      "description": "Daily raw article coverage volume from GDELT 2.0 DOC API.",
+      "title": "GDELT Volume: inflation OR recession",
+      "description": "Daily raw global media coverage volume for \"inflation OR recession\" (3m window) via GDELT 2.0 DOC API.",
       "tags": [
         "#media-attention",
-        "#inflation",
-        "#recession",
         "#geopolitics",
         "#global",
-        "#daily"
+        "#daily",
+        "#inflation",
+        "#recession"
       ],
       "dimensions": [
-        "country",
+        "topic",
         "provider"
       ],
       "unit": "articles",
@@ -280,23 +951,90 @@
       ]
     },
     {
-      "id": "gdelt_energy_tone",
+      "id": "gdelt_inflation_or_recession_tone",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
       "provider": "GDELT",
       "adapter": "gdelt",
       "dataset": "doc-v2",
-      "series": "oil OR shipping disruption",
-      "title": "GDELT: Reporting Tone on Energy & Shipping Disruptions",
-      "description": "Daily average encoded article tone from GDELT 2.0 DOC API.",
+      "series": "inflation OR recession",
+      "title": "GDELT Tone: inflation OR recession",
+      "description": "Daily average encoded article tone for \"inflation OR recession\" (3m window) via GDELT 2.0 DOC API.",
       "tags": [
         "#media-attention",
         "#tone",
-        "#energy",
         "#geopolitics",
         "#global",
         "#daily"
       ],
       "dimensions": [
-        "country",
+        "topic",
+        "provider"
+      ],
+      "unit": "tone",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "GLOBAL",
+      "timeSemantics": "event-time",
+      "sourceUrl": "https://api.gdeltproject.org/api/v2/doc/doc?query=inflation%20OR%20recession&mode=timelinetone&format=json&timespan=3m",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
+      "id": "gdelt_oil_or_shipping_attention",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
+      "provider": "GDELT",
+      "adapter": "gdelt",
+      "dataset": "doc-v2",
+      "series": "oil OR shipping",
+      "title": "GDELT Volume: oil OR shipping",
+      "description": "Daily raw global media coverage volume for \"oil OR shipping\" (3m window) via GDELT 2.0 DOC API.",
+      "tags": [
+        "#media-attention",
+        "#geopolitics",
+        "#global",
+        "#daily",
+        "#energy"
+      ],
+      "dimensions": [
+        "topic",
+        "provider"
+      ],
+      "unit": "articles",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "GLOBAL",
+      "timeSemantics": "event-time",
+      "sourceUrl": "https://api.gdeltproject.org/api/v2/doc/doc?query=oil%20OR%20shipping&mode=timelinevolraw&format=json&timespan=3m",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory",
+        "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "gdelt_energy_tone",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
+      "provider": "GDELT",
+      "adapter": "gdelt",
+      "dataset": "doc-v2",
+      "series": "oil OR shipping",
+      "title": "GDELT Tone: oil OR shipping",
+      "description": "Daily average encoded article tone for \"oil OR shipping\" (3m window) via GDELT 2.0 DOC API.",
+      "tags": [
+        "#media-attention",
+        "#tone",
+        "#geopolitics",
+        "#global",
+        "#daily",
+        "#energy"
+      ],
+      "dimensions": [
+        "topic",
         "provider"
       ],
       "unit": "tone",
@@ -312,7 +1050,137 @@
       ]
     },
     {
+      "id": "gdelt_semiconductor_or_tariff_attention",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
+      "provider": "GDELT",
+      "adapter": "gdelt",
+      "dataset": "doc-v2",
+      "series": "semiconductor OR tariff",
+      "title": "GDELT Volume: semiconductor OR tariff",
+      "description": "Daily raw global media coverage volume for \"semiconductor OR tariff\" (3m window) via GDELT 2.0 DOC API.",
+      "tags": [
+        "#media-attention",
+        "#geopolitics",
+        "#global",
+        "#daily"
+      ],
+      "dimensions": [
+        "topic",
+        "provider"
+      ],
+      "unit": "articles",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "GLOBAL",
+      "timeSemantics": "event-time",
+      "sourceUrl": "https://api.gdeltproject.org/api/v2/doc/doc?query=semiconductor%20OR%20tariff&mode=timelinevolraw&format=json&timespan=3m",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory",
+        "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "gdelt_semiconductor_or_tariff_tone",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
+      "provider": "GDELT",
+      "adapter": "gdelt",
+      "dataset": "doc-v2",
+      "series": "semiconductor OR tariff",
+      "title": "GDELT Tone: semiconductor OR tariff",
+      "description": "Daily average encoded article tone for \"semiconductor OR tariff\" (3m window) via GDELT 2.0 DOC API.",
+      "tags": [
+        "#media-attention",
+        "#tone",
+        "#geopolitics",
+        "#global",
+        "#daily"
+      ],
+      "dimensions": [
+        "topic",
+        "provider"
+      ],
+      "unit": "tone",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "GLOBAL",
+      "timeSemantics": "event-time",
+      "sourceUrl": "https://api.gdeltproject.org/api/v2/doc/doc?query=semiconductor%20OR%20tariff&mode=timelinetone&format=json&timespan=3m",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
+      "id": "gdelt_central_bank_or_interest_rate_attention",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
+      "provider": "GDELT",
+      "adapter": "gdelt",
+      "dataset": "doc-v2",
+      "series": "central bank OR interest rate",
+      "title": "GDELT Volume: central bank OR interest rate",
+      "description": "Daily raw global media coverage volume for \"central bank OR interest rate\" (3m window) via GDELT 2.0 DOC API.",
+      "tags": [
+        "#media-attention",
+        "#geopolitics",
+        "#global",
+        "#daily"
+      ],
+      "dimensions": [
+        "topic",
+        "provider"
+      ],
+      "unit": "articles",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "GLOBAL",
+      "timeSemantics": "event-time",
+      "sourceUrl": "https://api.gdeltproject.org/api/v2/doc/doc?query=central%20bank%20OR%20interest%20rate&mode=timelinevolraw&format=json&timespan=3m",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory",
+        "us-economic-pulse"
+      ]
+    },
+    {
+      "id": "gdelt_central_bank_or_interest_rate_tone",
+      "setId": "gdelt-media",
+      "setName": "GDELT Media Attention & Tone",
+      "provider": "GDELT",
+      "adapter": "gdelt",
+      "dataset": "doc-v2",
+      "series": "central bank OR interest rate",
+      "title": "GDELT Tone: central bank OR interest rate",
+      "description": "Daily average encoded article tone for \"central bank OR interest rate\" (3m window) via GDELT 2.0 DOC API.",
+      "tags": [
+        "#media-attention",
+        "#tone",
+        "#geopolitics",
+        "#global",
+        "#daily"
+      ],
+      "dimensions": [
+        "topic",
+        "provider"
+      ],
+      "unit": "tone",
+      "metricType": "gauge",
+      "frequency": "daily",
+      "geography": "GLOBAL",
+      "timeSemantics": "event-time",
+      "sourceUrl": "https://api.gdeltproject.org/api/v2/doc/doc?query=central%20bank%20OR%20interest%20rate&mode=timelinetone&format=json&timespan=3m",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "global-country-observatory"
+      ]
+    },
+    {
       "id": "polymarket_us_recession",
+      "setId": "prediction-markets",
+      "setName": "Prediction & Confidence Markets",
       "provider": "Polymarket",
       "adapter": "polymarket",
       "dataset": "macro",
@@ -346,7 +1214,44 @@
       ]
     },
     {
+      "id": "polymarket_fed_rate_cut",
+      "setId": "prediction-markets",
+      "setName": "Prediction & Confidence Markets",
+      "provider": "Polymarket",
+      "adapter": "polymarket",
+      "dataset": "macro",
+      "series": "fed-rate-cut-next-fomc",
+      "title": "Polymarket: Next FOMC Rate Cut Probability",
+      "description": "Market-implied probability of a >= 25bps Federal Reserve rate cut at the next FOMC meeting.",
+      "tags": [
+        "#confidence",
+        "#prediction-market",
+        "#rates",
+        "#us",
+        "#forecast",
+        "#polymarket"
+      ],
+      "dimensions": [
+        "market",
+        "provider",
+        "country"
+      ],
+      "unit": "probability",
+      "metricType": "gauge",
+      "frequency": "hourly",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://gamma-api.polymarket.com/markets?limit=25&active=true",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "confidence-observatory",
+        "us-economic-pulse"
+      ]
+    },
+    {
       "id": "kalshi_us_recession",
+      "setId": "prediction-markets",
+      "setName": "Prediction & Confidence Markets",
       "provider": "Kalshi",
       "adapter": "kalshi",
       "dataset": "economics",
@@ -380,7 +1285,44 @@
       ]
     },
     {
+      "id": "kalshi_cpi_above_3",
+      "setId": "prediction-markets",
+      "setName": "Prediction & Confidence Markets",
+      "provider": "Kalshi",
+      "adapter": "kalshi",
+      "dataset": "economics",
+      "series": "KXCPI-26DEC-T3.0",
+      "title": "Kalshi: US CPI YoY > 3.0% Probability",
+      "description": "Regulated exchange probability for next headline US CPI YoY print exceeding 3.0%.",
+      "tags": [
+        "#confidence",
+        "#prediction-market",
+        "#inflation",
+        "#us",
+        "#forecast",
+        "#kalshi"
+      ],
+      "dimensions": [
+        "market",
+        "provider",
+        "country"
+      ],
+      "unit": "probability",
+      "metricType": "gauge",
+      "frequency": "hourly",
+      "geography": "USA",
+      "timeSemantics": "market-observation-time",
+      "sourceUrl": "https://api.elections.kalshi.com/trade-api/v2/markets?limit=20&status=open",
+      "updatedAt": "2026-11-29T00:00:00Z",
+      "worldIds": [
+        "confidence-observatory",
+        "us-economic-pulse"
+      ]
+    },
+    {
       "id": "syn_omission_latency",
+      "setId": "incident-lab",
+      "setName": "Offline Incident Lab (Synthetic)",
       "provider": "Synthetic",
       "adapter": "synthetic",
       "dataset": "coordinated-omission",
@@ -408,6 +1350,8 @@
     },
     {
       "id": "syn_omission_queue_age",
+      "setId": "incident-lab",
+      "setName": "Offline Incident Lab (Synthetic)",
       "provider": "Synthetic",
       "adapter": "synthetic",
       "dataset": "coordinated-omission",
@@ -435,11 +1379,13 @@
     },
     {
       "id": "syn_simpsons_latency",
+      "setId": "incident-lab",
+      "setName": "Offline Incident Lab (Synthetic)",
       "provider": "Synthetic",
       "adapter": "synthetic",
       "dataset": "simpsons-paradox",
       "title": "Incident Lab: Cohort Latency (Simpson's Paradox)",
-      "description": "Aggregate latency improves while enterprise checkout degrades; use by(service) to reveal reversal.",
+      "description": "Aggregate latency improves while enterprise cohort degrades; multi-series cohort breakdown.",
       "tags": [
         "#incident-lab",
         "#latency",
@@ -463,6 +1409,8 @@
     },
     {
       "id": "syn_deploy_memory_leak",
+      "setId": "incident-lab",
+      "setName": "Offline Incident Lab (Synthetic)",
       "provider": "Synthetic",
       "adapter": "synthetic",
       "dataset": "delayed-deploy-leak",

@@ -8,8 +8,9 @@ export declare class PolymarketSource implements ObservationSource {
     readonly kind: "polymarket";
     private readonly fetchImpl;
     private readonly snapshotBaseUrl;
-    private readonly datasets;
+    private datasets;
     constructor(datasets: CatalogDataset[], opts?: AdapterOptions);
+    setDatasets(datasets: CatalogDataset[]): void;
     capabilities(): SourceCapabilities;
     catalog(): Promise<CatalogDataset[]>;
     forecasts(request?: ForecastQuery, signal?: AbortSignal): Promise<ForecastObservation[]>;
@@ -24,8 +25,9 @@ export declare class KalshiSource implements ObservationSource {
     readonly kind: "kalshi";
     private readonly fetchImpl;
     private readonly snapshotBaseUrl;
-    private readonly datasets;
+    private datasets;
     constructor(datasets: CatalogDataset[], opts?: AdapterOptions);
+    setDatasets(datasets: CatalogDataset[]): void;
     capabilities(): SourceCapabilities;
     catalog(): Promise<CatalogDataset[]>;
     forecasts(_request?: ForecastQuery, signal?: AbortSignal): Promise<ForecastObservation[]>;

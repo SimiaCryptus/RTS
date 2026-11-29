@@ -29,8 +29,7 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
   // Create Monitor Modal state
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('New Statistical Monitor');
-  const [newSelector, setNewSelector] = useState('http_request_duration_seconds');
-  const [newService, setNewService] = useState('checkout');
+  const [newSelector, setNewSelector] = useState(metrics[0]?.name || 'us_cpi_all_items');
   const [newDetectorKind, setNewDetectorKind] = useState<'baseline_deviation' | 'robust_zscore' | 'quantile_exceedance' | 'trend_and_quantile'>('baseline_deviation');
   const [newParam, setNewParam] = useState(2.5);
   const [newRCode, setNewRCode] = useState('');
@@ -58,7 +57,6 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
     if (createPreset) {
       setNewName(createPreset.name);
       setNewSelector(createPreset.selector);
-      setNewService(createPreset.service || 'checkout');
       setNewRCode(createPreset.rCode);
       setShowCreate(true);
       onPresetConsumed?.();
@@ -103,14 +101,7 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
   };
 
   const handleCreate = async () => {
-    let ast: Expr = { kind: 'MetricExpr', selector: newSelector, start: 'now-1h', end: 'now', step: '30s' };
-    if (newService && newService !== 'all') {
-      ast = {
-        kind: 'FilterExpr',
-        input: ast,
-        predicates: [{ field: 'service', op: '=', value: newService }],
-      };
-    }
+    let ast: Expr = { kind: 'MetricExpr', selector: newSelector };
     const metricObj = metrics.find((m) => m.name === newSelector);
     if (metricObj?.metricType === 'counter') {
       ast = { kind: 'RateExpr', input: ast, window: '1m' };
@@ -133,7 +124,7 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
 
     const rCode =
       newRCode.trim() ||
-      `metrics("${newSelector}") |>${newService !== 'all' ? `\n  where(service == "${newService}") |>` : ''}\n  since("1h") |>\n  anomaly(detector = ${newDetectorKind}(${newParam})) |>\n  monitor(name = "${newName}", cadence = "60s")`;
+      `measurements("${newSelector}") |>\n  anomaly(detector = ${newDetectorKind}(${newParam})) |>\n  monitor(name = "${newName}", cadence = "300s")`;
 
     const res = await api.createMonitor({
       name: newName,
@@ -451,31 +442,17 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
               <label style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Monitor Name</label>
               <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <div>
-                  <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                    Metric or #Tag
-                  </label>
-                  <select value={newSelector} onChange={(e) => setNewSelector(e.target.value)} style={{ width: '100%' }}>
-                    {metrics.map((m) => (
-                      <option key={m.name} value={m.name}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
-                    Service Scope
-                  </label>
-                  <select value={newService} onChange={(e) => setNewService(e.target.value)} style={{ width: '100%' }}>
-                    <option value="checkout">checkout</option>
-                    <option value="payments">payments</option>
-                    <option value="inventory">inventory</option>
-                    <option value="api-gateway">api-gateway</option>
-                    <option value="all">all</option>
-                  </select>
-                </div>
+              <div>
+                <label style={{ fontSize: 11, color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+                  Dataset / Metric Selector
+                </label>
+                <select value={newSelector} onChange={(e) => setNewSelector(e.target.value)} style={{ width: '100%' }}>
+                  {metrics.map((m) => (
+                    <option key={m.name} value={m.name}>
+                      {m.title ? `${m.title} (${m.name})` : m.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 10 }}>

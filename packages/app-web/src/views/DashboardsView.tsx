@@ -26,7 +26,6 @@ export const DashboardsView: React.FC<DashboardsViewProps> = ({
 }) => {
   const [dashboards, setDashboards] = useState<Dashboard[]>([]);
   const [activeId, setActiveId] = useState<string>('');
-  const [serviceFilter, setServiceFilter] = useState<string>('all');
   const [customInterval, setCustomInterval] = useState<{ start: string; end: string } | null>(null);
   const [panelData, setPanelData] = useState<Record<string, PanelData>>({});
   const [loading, setLoading] = useState(false);
@@ -49,14 +48,7 @@ export const DashboardsView: React.FC<DashboardsViewProps> = ({
       const end = customInterval?.end || 'now';
       const entries = await Promise.all(
         activeDashboard.panels.map(async (panel) => {
-          let expr: Expr = panel.expr;
-          if (serviceFilter !== 'all') {
-            expr = {
-              kind: 'FilterExpr',
-              input: expr,
-              predicates: [{ field: 'service', op: '=', value: serviceFilter }],
-            };
-          }
+          const expr: Expr = panel.expr;
           const res = await api.executePlan({
             ast: expr,
             start,
@@ -84,7 +76,7 @@ export const DashboardsView: React.FC<DashboardsViewProps> = ({
   useEffect(() => {
     void loadPanels();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeDashboard?.id, timeRange, serviceFilter, customInterval]);
+  }, [activeDashboard?.id, timeRange, customInterval]);
 
   const handleBrush = (panelTitle: string, exprId: string, action: 'zoom' | 'correlate' | 'monitor', interval: BrushSelection) => {
     if (action === 'zoom') {
@@ -96,8 +88,7 @@ export const DashboardsView: React.FC<DashboardsViewProps> = ({
       onPromoteMonitor({
         name: `${panelTitle} Monitor`,
         selector: exprId,
-        service: serviceFilter !== 'all' ? serviceFilter : 'checkout',
-        rCode: `# Promoted from dashboard panel "${panelTitle}"\nmetrics("${exprId}") |> since("1h") |> anomaly()`,
+        rCode: `# Promoted from dashboard panel "${panelTitle}"\nmeasurements("${exprId}") |> anomaly()`,
       });
     }
   };
@@ -134,15 +125,6 @@ export const DashboardsView: React.FC<DashboardsViewProps> = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Service filter:</span>
-          <select value={serviceFilter} onChange={(e) => setServiceFilter(e.target.value)}>
-            <option value="all">All services</option>
-            <option value="checkout">checkout</option>
-            <option value="payments">payments</option>
-            <option value="inventory">inventory</option>
-            <option value="api-gateway">api-gateway</option>
-            <option value="auth">auth</option>
-          </select>
           {customInterval && (
             <button className="btn sm warn" onClick={() => setCustomInterval(null)}>
               Reset Brushed Interval

@@ -1,6 +1,7 @@
-import { CURATED_CATALOG_DATASETS } from './curated-catalog.js';
+import { buildMetricSets, flattenEnabledMetricSets } from './metric-sets.js';
 import { DbnomicsSource } from './dbnomics.js';
 import { GdeltSource } from './gdelt.js';
+import { filterSeriesFrameByTimeRange } from './helpers.js';
 import { KalshiSource, PolymarketSource } from './markets.js';
 import { OwidSource } from './owid.js';
 import { SyntheticWorldsSource } from './synthetic-worlds.js';
@@ -8,21 +9,81 @@ import { UserUploadSource } from './upload.js';
 export class SourceRegistry {
     adapters = new Map();
     uploadSource;
+    dbnomicsSource;
+    owidSource;
+    gdeltSource;
+    polymarketSource;
+    kalshiSource;
+    syntheticSource;
+    catalogConfig;
+    metricSets;
     datasets;
+    customStaticDatasets;
     constructor(opts = {}) {
-        this.datasets = [...(opts.datasets ?? CURATED_CATALOG_DATASETS)];
+        this.catalogConfig = opts.catalogConfig ?? { sets: {}, customEntries: [] };
+        this.metricSets = buildMetricSets(this.catalogConfig);
+        this.customStaticDatasets = opts.datasets;
+        this.datasets = opts.datasets ? [...opts.datasets] : flattenEnabledMetricSets(this.metricSets);
         this.uploadSource = new UserUploadSource();
         const baseOpts = {
             fetchImpl: opts.fetchImpl,
             snapshotBaseUrl: opts.snapshotBaseUrl,
         };
-        this.register(new DbnomicsSource(this.datasets, baseOpts));
-        this.register(new OwidSource(this.datasets, opts));
-        this.register(new GdeltSource(this.datasets, baseOpts));
-        this.register(new PolymarketSource(this.datasets, baseOpts));
-        this.register(new KalshiSource(this.datasets, baseOpts));
-        this.register(new SyntheticWorldsSource(this.datasets));
+        this.dbnomicsSource = new DbnomicsSource(this.datasets, baseOpts);
+        this.owidSource = new OwidSource(this.datasets, opts);
+        this.gdeltSource = new GdeltSource(this.datasets, baseOpts);
+        this.polymarketSource = new PolymarketSource(this.datasets, baseOpts);
+        this.kalshiSource = new KalshiSource(this.datasets, baseOpts);
+        this.syntheticSource = new SyntheticWorldsSource(this.datasets);
+        this.register(this.dbnomicsSource);
+        this.register(this.owidSource);
+        this.register(this.gdeltSource);
+        this.register(this.polymarketSource);
+        this.register(this.kalshiSource);
+        this.register(this.syntheticSource);
         this.register(this.uploadSource);
+    }
+    syncAdapters() {
+        this.dbnomicsSource.setDatasets(this.datasets);
+        this.owidSource.setDatasets(this.datasets);
+        this.gdeltSource.setDatasets(this.datasets);
+        this.polymarketSource.setDatasets(this.datasets);
+        this.kalshiSource.setDatasets(this.datasets);
+        this.syntheticSource.setDatasets(this.datasets);
+    }
+    getCatalogConfig() {
+        return {
+            sets: { ...this.catalogConfig.sets },
+            customEntries: [...this.catalogConfig.customEntries],
+        };
+    }
+    getMetricSets() {
+        return this.metricSets;
+    }
+    updateCatalogConfig(nextConfig) {
+        this.catalogConfig = {
+            sets: { ...(nextConfig.sets ?? {}) },
+            customEntries: [...(nextConfig.customEntries ?? [])],
+        };
+        this.metricSets = buildMetricSets(this.catalogConfig);
+        if (!this.customStaticDatasets) {
+            this.datasets = flattenEnabledMetricSets(this.metricSets);
+            this.syncAdapters();
+        }
+        return this.metricSets;
+    }
+    addCustomEntry(entry) {
+        const existing = this.catalogConfig.customEntries.filter((e) => e.id !== entry.id);
+        return this.updateCatalogConfig({
+            ...this.catalogConfig,
+            customEntries: [...existing, entry],
+        });
+    }
+    removeCustomEntry(id) {
+        return this.updateCatalogConfig({
+            ...this.catalogConfig,
+            customEntries: this.catalogConfig.customEntries.filter((e) => e.id !== id),
+        });
     }
     register(source) {
         this.adapters.set(source.kind, source);
@@ -39,6 +100,9 @@ export class SourceRegistry {
     async listDatasets(filter) {
         const uploaded = await this.uploadSource.catalog();
         let all = [...this.datasets, ...uploaded];
+        if (filter?.setId) {
+            all = all.filter((d) => d.setId === filter.setId);
+        }
         if (filter?.worldId) {
             all = all.filter((d) => d.worldIds?.includes(filter.worldId));
         }
@@ -73,7 +137,8 @@ export class SourceRegistry {
         const adapter = this.adapters.get(ds.adapter);
         if (!adapter)
             return null;
-        return adapter.query({ ...request, datasetId: ds.id }, signal);
+        const frame = await adapter.query({ ...request, datasetId: ds.id }, signal);
+        return filterSeriesFrameByTimeRange(frame, request.start, request.end);
     }
     async queryEvents(request = {}, signal) {
         const results = await Promise.all(Array.from(this.adapters.values())

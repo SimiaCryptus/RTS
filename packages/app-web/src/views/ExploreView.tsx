@@ -1,5 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Activity, AlertTriangle, GitBranch, Play, Search, Sparkles, Tag as TagIcon } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  ChevronDown,
+  ChevronRight,
+  GitBranch,
+  Layers,
+  Play,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Tag as TagIcon,
+} from 'lucide-react';
 import type {
   BaselineResult,
   CorrelationMatch,
@@ -16,6 +28,7 @@ import { api } from '../lib/api';
 import { webrBridge, type REvalResult } from '../lib/webr-bridge';
 import { TimeSeriesChart, type BrushSelection } from '../components/TimeSeriesChart';
 import { DataframeGrid } from '../components/DataframeGrid';
+import { MonacoREditor } from '../components/MonacoREditor';
 
 interface ExploreViewProps {
   timeRange: string;
@@ -24,6 +37,7 @@ interface ExploreViewProps {
   events: Event[];
   onPromoteMonitor: (preset: { name: string; selector: string; service?: string; rCode: string }) => void;
   onOpenInWorkspace: (rCode: string) => void;
+  onOpenCatalogConfig?: () => void;
 }
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
@@ -33,14 +47,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   events,
   onPromoteMonitor,
   onOpenInWorkspace,
+  onOpenCatalogConfig,
 }) => {
   const [filterText, setFilterText] = useState('');
-  const [selectedSelector, setSelectedSelector] = useState<string>('http_request_duration_seconds');
-  const [selectedService, setSelectedService] = useState<string>('checkout');
+  const [selectedSelector, setSelectedSelector] = useState<string>('us_treasury_yield_curve');
+  const [expandedSets, setExpandedSets] = useState<Record<string, boolean>>({});
   const [applyRate, setApplyRate] = useState<boolean>(false);
   const [showBaseline, setShowBaseline] = useState<boolean>(true);
   const [showAnomalies, setShowAnomalies] = useState<boolean>(true);
-  const [showEvents, setShowEvents] = useState<boolean>(true);
+  const [showEvents, setShowEvents] = useState<boolean>(false);
   const [customRange, setCustomRange] = useState<{ start: string; end: string } | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -57,24 +72,35 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [rRunning, setRRunning] = useState(false);
   const [rResult, setRResult] = useState<REvalResult | null>(null);
 
+  // Keep selectedSelector valid when metrics catalog loads or changes
+  useEffect(() => {
+    if (metrics.length === 0) return;
+    const isTag = selectedSelector.startsWith('#');
+    if (!isTag && !metrics.some((m) => m.name === selectedSelector)) {
+      const preferred =
+        metrics.find((m) => m.name === 'us_treasury_yield_curve') ??
+        metrics.find((m) => m.name === 'us_cpi_all_items') ??
+        metrics[0];
+      if (preferred) setSelectedSelector(preferred.name);
+    }
+  }, [metrics, selectedSelector]);
+
   const activeMetricObj = metrics.find((m) => m.name === selectedSelector);
 
-  // Sync generated R snippet whenever selector/service/range changes
+  // Sync generated R snippet whenever selector/rate/range changes (uses global time_window)
   useEffect(() => {
-    const lines = [`x <- metrics("${selectedSelector}")`];
-    if (selectedService && selectedService !== 'all') {
-      lines.push(`  where(service == "${selectedService}")`);
-    }
+    const fnName = selectedSelector.startsWith('#') ? 'metrics' : 'measurements';
+    const lines = [`x <- ${fnName}("${selectedSelector}", start = time_window)`];
     if (applyRate || activeMetricObj?.metricType === 'counter') {
       lines.push(`  rate("1m")`);
     }
-    lines.push(`  since("${timeRange.replace('now-', '')}")`);
-    const piped = lines.join(' |>\n');
+    const piped = lines.length > 1 ? lines.join(' |>\n') : lines[0];
     setRSnippet(`${piped}\n\nsummary(x)\nplot(baseline(x))`);
-  }, [selectedSelector, selectedService, applyRate, activeMetricObj?.metricType, timeRange]);
+  }, [selectedSelector, applyRate, activeMetricObj?.metricType]);
 
-  // Auto-run pushdown query on selection/range change
+  // Auto-run query on selection/range change
   useEffect(() => {
+    if (!selectedSelector) return;
     let cancelled = false;
     const run = async () => {
       setLoading(true);
@@ -88,13 +114,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           end,
           step: '30s',
         };
-        if (selectedService && selectedService !== 'all') {
-          ast = {
-            kind: 'FilterExpr',
-            input: ast,
-            predicates: [{ field: 'service', op: '=', value: selectedService }],
-          };
-        }
         if (applyRate || activeMetricObj?.metricType === 'counter') {
           ast = { kind: 'RateExpr', input: ast, window: '1m' };
         }
@@ -122,15 +141,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [selectedSelector, selectedService, applyRate, timeRange, customRange, activeMetricObj?.metricType]);
+  }, [selectedSelector, applyRate, timeRange, customRange, activeMetricObj?.metricType]);
 
   const handleFindCorrelated = async (interval?: BrushSelection) => {
-    const targetMetric = activeMetricObj?.name || worldFrame?.series?.[0]?.name || 'http_request_duration_seconds';
+    const targetMetric = activeMetricObj?.name || worldFrame?.series?.[0]?.name || metrics[0]?.name || '';
+    if (!targetMetric) return;
     setCorrLoading(true);
     try {
       const res = await api.correlate({
         targetMetric,
-        service: selectedService !== 'all' ? selectedService : 'checkout',
         start: interval ? new Date(interval.startMs).toISOString() : customRange?.start || timeRange,
         end: interval ? new Date(interval.endMs).toISOString() : customRange?.end || 'now',
         maxLagMinutes: 15,
@@ -141,10 +160,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     }
   };
 
-  const handleRunR = async () => {
+  const handleRunR = async (codeOverride?: string) => {
+    const code = (codeOverride ?? rSnippet).trim();
+    if (!code) return;
     setRRunning(true);
     try {
-      const res = await webrBridge.evaluate(rSnippet, {
+      const res = await webrBridge.evaluate(code, {
         start: customRange?.start || timeRange,
         end: customRange?.end || 'now',
       });
@@ -165,37 +186,90 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       void handleFindCorrelated(interval);
     } else if (action === 'monitor') {
       onPromoteMonitor({
-        name: `${selectedSelector} (${selectedService}) Anomaly`,
+        name: `${activeMetricObj?.title || selectedSelector} Anomaly`,
         selector: selectedSelector,
-        service: selectedService !== 'all' ? selectedService : undefined,
         rCode: rSnippet,
       });
     }
   };
 
-  const filteredMetrics = metrics.filter(
-    (m) =>
-      m.name.toLowerCase().includes(filterText.toLowerCase()) ||
-      m.tags.some((t) => t.toLowerCase().includes(filterText.toLowerCase())),
+  const q = filterText.trim().toLowerCase();
+  const filteredMetrics = useMemo(
+    () =>
+      metrics.filter(
+        (m) =>
+          !q ||
+          m.name.toLowerCase().includes(q) ||
+          (m.title ?? '').toLowerCase().includes(q) ||
+          (m.setName ?? '').toLowerCase().includes(q) ||
+          (m.provider ?? '').toLowerCase().includes(q) ||
+          m.tags.some((t) => t.toLowerCase().includes(q)),
+      ),
+    [metrics, q],
   );
+
+  // Group metrics by expandable Metric Set
+  const groupedSets = useMemo(() => {
+    const map = new Map<string, { setId: string; setName: string; items: MetricCatalogEntry[] }>();
+    for (const m of filteredMetrics) {
+      const setId = m.setId || 'other';
+      const setName = m.setName || m.provider || 'General';
+      if (!map.has(setId)) {
+        map.set(setId, { setId, setName, items: [] });
+      }
+      map.get(setId)!.items.push(m);
+    }
+    return Array.from(map.values());
+  }, [filteredMetrics]);
+
+  // Expand all sets by default when first seen
+  useEffect(() => {
+    if (groupedSets.length === 0) return;
+    setExpandedSets((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const g of groupedSets) {
+        if (next[g.setId] === undefined) {
+          next[g.setId] = true;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [groupedSets]);
+
   const filteredTags = tags.filter(
     (t) =>
-      t.id.toLowerCase().includes(filterText.toLowerCase()) ||
-      t.description.toLowerCase().includes(filterText.toLowerCase()),
+      !q ||
+      t.id.toLowerCase().includes(q) ||
+      t.name.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q),
   );
 
   const primaryReg = registers[0];
-  const services = ['checkout', 'payments', 'inventory', 'api-gateway', 'auth', 'all'];
+  const totalSeriesCount = metrics.reduce((acc, m) => acc + (m.seriesCount ?? 1), 0);
 
   return (
     <div className="explore-grid">
-      {/* Left: Metric & Semantic Tag Browser */}
+      {/* Left: Expandable Metric Set & Semantic Tag Browser */}
       <div className="pane">
         <div className="pane-header">
-          <span>Telemetry Browser</span>
-          <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>
-            {metrics.length} metrics
-          </span>
+          <span>Catalog Browser</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>
+              {metrics.length} · {totalSeriesCount}s
+            </span>
+            {onOpenCatalogConfig && (
+              <button
+                className="btn sm"
+                style={{ padding: '2px 6px' }}
+                onClick={onOpenCatalogConfig}
+                title="Configure metric sets & add custom series"
+              >
+                <SlidersHorizontal size={11} />
+              </button>
+            )}
+          </div>
         </div>
         <div style={{ padding: 8, borderBottom: '1px solid var(--border-subtle)' }}>
           <div style={{ position: 'relative' }}>
@@ -207,98 +281,144 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               type="text"
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
-              placeholder="Filter metrics or #tags..."
+              placeholder="Filter sets, metrics, or #tags..."
               style={{ width: '100%', paddingLeft: 28 }}
             />
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
-            {services.map((svc) => (
-              <button
-                key={svc}
-                className={`btn sm ${selectedService === svc ? 'primary' : ''}`}
-                onClick={() => setSelectedService(svc)}
-              >
-                {svc}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 4, paddingLeft: 4 }}>
-              Metrics
-            </div>
-            {filteredMetrics.map((m) => (
-              <div
-                key={m.name}
-                className={`list-item ${selectedSelector === m.name ? 'active' : ''}`}
-                onClick={() => {
-                  setSelectedSelector(m.name);
-                  setApplyRate(m.metricType === 'counter');
-                  setCustomRange(null);
-                }}
-              >
-                <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-primary)', wordBreak: 'break-all' }}>
-                  {m.name}
-                </div>
-                <div style={{ display: 'flex', gap: 5, alignItems: 'center', fontSize: 10, color: 'var(--text-muted)' }}>
-                  <span>{m.metricType}</span>
-                  <span>·</span>
-                  <span>{m.unit}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div>
-            <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 4, paddingLeft: 4 }}>
-              Semantic Tags
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, paddingLeft: 2 }}>
-              {filteredTags.map((t) => (
+        <div style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {/* Expandable Metric Set Groups */}
+          {groupedSets.map((group) => {
+            const isOpen = q ? true : expandedSets[group.setId] !== false;
+            return (
+              <div key={group.setId}>
                 <button
-                  key={t.id}
-                  className="tag-chip"
-                  style={
-                    selectedSelector === t.id
-                      ? { background: 'rgba(56,189,248,0.2)', borderColor: 'var(--accent-cyan)', color: 'var(--accent-cyan)' }
-                      : undefined
-                  }
-                  onClick={() => {
-                    setSelectedSelector(t.id);
-                    setCustomRange(null);
+                  onClick={() => setExpandedSets((p) => ({ ...p, [group.setId]: !isOpen }))}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 4,
+                    padding: '4px 4px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    fontSize: 10.5,
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.04em',
+                    textAlign: 'left',
                   }}
-                  title={t.description}
                 >
-                  {t.id}
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+                    {isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {group.setName}
+                    </span>
+                  </span>
+                  <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>
+                    {group.items.length}
+                  </span>
                 </button>
-              ))}
+
+                {isOpen && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 2 }}>
+                    {group.items.map((m) => (
+                      <div
+                        key={m.name}
+                        className={`list-item ${selectedSelector === m.name ? 'active' : ''}`}
+                        onClick={() => {
+                          setSelectedSelector(m.name);
+                          setApplyRate(m.metricType === 'counter');
+                          setCustomRange(null);
+                        }}
+                        title={m.description}
+                      >
+                        <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--text-primary)', lineHeight: 1.3 }}>
+                          {m.title || m.name}
+                        </div>
+                        <div style={{ display: 'flex', gap: 5, alignItems: 'center', fontSize: 10, color: 'var(--text-muted)', flexWrap: 'wrap' }}>
+                          <span className="mono">{m.provider || m.datasource}</span>
+                          <span>·</span>
+                          <span>{m.frequency || m.metricType}</span>
+                          <span>·</span>
+                          <span>{m.unit}</span>
+                          {(m.seriesCount ?? 1) > 1 && (
+                            <span className="pill cyan" style={{ padding: '0 5px', fontSize: 9.5 }}>
+                              <Layers size={9} /> {m.seriesCount} series
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {onOpenCatalogConfig && (
+            <button
+              className="btn sm"
+              style={{ justifyContent: 'center', marginTop: 2 }}
+              onClick={onOpenCatalogConfig}
+            >
+              <SlidersHorizontal size={11} /> Configure Metric Sets
+            </button>
+          )}
+
+          {/* Semantic Ontology Tags */}
+          {filteredTags.length > 0 && (
+            <div style={{ marginTop: 4, paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 6, paddingLeft: 4 }}>
+                Semantic Tags
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, paddingLeft: 2 }}>
+                {filteredTags.map((t) => (
+                  <button
+                    key={t.id}
+                    className="tag-chip"
+                    style={
+                      selectedSelector === t.id
+                        ? { background: 'rgba(56,189,248,0.2)', borderColor: 'var(--accent-cyan)', color: 'var(--accent-cyan)' }
+                        : undefined
+                    }
+                    onClick={() => {
+                      setSelectedSelector(t.id);
+                      setCustomRange(null);
+                    }}
+                    title={t.description}
+                  >
+                    {t.id}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
       {/* Center: Interactive Chart + Bottom R Workbench */}
       <div className="pane" style={{ background: 'var(--bg-root)' }}>
         <div className="pane-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Activity size={14} color="var(--accent-cyan)" />
-            <span className="mono" style={{ color: 'var(--text-primary)' }}>
-              {selectedSelector}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <Activity size={14} color="var(--accent-cyan)" style={{ flexShrink: 0 }} />
+            <span style={{ color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {activeMetricObj?.title || selectedSelector}
             </span>
-            {selectedService !== 'all' && <span className="pill cyan">service={selectedService}</span>}
+            {(worldFrame?.series?.length ?? 0) > 1 && (
+              <span className="pill cyan">{worldFrame?.series?.length} series</span>
+            )}
             {customRange && (
               <button className="btn sm" onClick={() => setCustomRange(null)}>
                 Reset Zoom
               </button>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
-              <input type="checkbox" checked={applyRate} onChange={(e) => setApplyRate(e.target.checked)} />
-              rate(1m)
-            </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
               <input type="checkbox" checked={showBaseline} onChange={(e) => setShowBaseline(e.target.checked)} />
               Baseline
@@ -315,9 +435,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               className="btn sm emerald"
               onClick={() =>
                 onPromoteMonitor({
-                  name: `${selectedSelector} (${selectedService})`,
+                  name: `${activeMetricObj?.title || selectedSelector} Monitor`,
                   selector: selectedSelector,
-                  service: selectedService !== 'all' ? selectedService : undefined,
                   rCode: rSnippet,
                 })
               }
@@ -331,7 +450,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
           {loading ? (
             <div style={{ height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-              Planning &amp; querying Grafana telemetry...
+              Fetching observations...
             </div>
           ) : (
             <TimeSeriesChart
@@ -348,7 +467,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             />
           )}
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
-            Tip: Click and drag across any spike on the chart to analyze the interval, correlate signals, or create a monitor.
+            Tip: Click and drag across any interval on the chart to zoom, correlate peer series, or create a monitor.
           </div>
         </div>
 
@@ -361,7 +480,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             WorldFrame ({worldFrame?.rows.length ?? 0})
           </button>
           <button className={`tab ${bottomTab === 'plan' ? 'active' : ''}`} onClick={() => setBottomTab('plan')}>
-            Pushdown Plan &amp; PromQL
+            Query Plan &amp; Provenance
           </button>
           <button className={`tab ${bottomTab === 'webr-plot' ? 'active' : ''}`} onClick={() => setBottomTab('webr-plot')}>
             webR Plot {rResult?.plots.length ? `(${rResult.plots.length})` : ''}
@@ -370,27 +489,41 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
         <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 12 }}>
           {bottomTab === 'r-console' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, height: '100%' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                  Author legal R using the <code className="mono">observatory</code> package (runs locally in browser webR)
+                  Author R with <code className="mono">observatory</code> (Ctrl+Enter runs selection or block in webR)
                 </span>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button className="btn sm" onClick={() => onOpenInWorkspace(rSnippet)}>
                     Open in Workspace
                   </button>
-                  <button className="btn sm primary" onClick={handleRunR} disabled={rRunning}>
+                  <button className="btn sm primary" onClick={() => void handleRunR()} disabled={rRunning}>
                     <Play size={12} /> {rRunning ? 'Running in webR...' : 'Run in webR'}
                   </button>
                 </div>
               </div>
-              <textarea
-                className="mono"
-                rows={6}
-                value={rSnippet}
-                onChange={(e) => setRSnippet(e.target.value)}
-                style={{ width: '100%', resize: 'vertical', lineHeight: 1.5 }}
-              />
+              <div
+                style={{
+                  height: 175,
+                  minHeight: 140,
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 6,
+                  overflow: 'hidden',
+                  flexShrink: 0,
+                }}
+              >
+                <MonacoREditor
+                  uri="observatory:///explore/console.R"
+                  value={rSnippet}
+                  language="r"
+                  tags={tags}
+                  metrics={metrics}
+                  onChange={setRSnippet}
+                  onRunSelection={(code) => void handleRunR(code)}
+                  onSave={() => {}}
+                />
+              </div>
               {rResult && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -420,12 +553,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
                 <div className="stat-label" style={{ marginBottom: 4 }}>
-                  Grafana Pushdown Queries ({plan.mode.toUpperCase()})
+                  Observation Queries ({plan.mode.toUpperCase()})
                 </div>
-                {plan.pushedQueries.map((q, idx) => (
+                {plan.pushedQueries.map((qItem, idx) => (
                   <pre key={idx} className="code-block" style={{ marginBottom: 6 }}>
-                    {q.promql}
-                    {'\n'}# datasource={q.datasource || 'default'} range=[{q.start} → {q.end}] step={q.step}
+                    {qItem.promql}
+                    {'\n'}# datasource={qItem.datasource || 'default'} range=[{qItem.start} → {qItem.end}] step={qItem.step}
                   </pre>
                 ))}
               </div>
@@ -475,14 +608,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       </div>
 
-      {/* Right: Statistical Register, Semantic Diagnostics, Correlations & Events */}
+      {/* Right: Statistical Register, Semantic Diagnostics, Correlations & Detections */}
       <div className="pane" style={{ background: 'var(--bg-surface)' }}>
         <div className="pane-header">
           <span>Statistical Inspector</span>
           {primaryReg && <span className="pill ok">n={primaryReg.support}</span>}
         </div>
         <div style={{ flex: 1, overflow: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {/* Semantic Diagnostics (Section 46) */}
+          {/* Semantic Diagnostics */}
           {plan && plan.diagnostics.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {plan.diagnostics.map((d, i) => (
@@ -541,7 +674,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 </div>
                 <div className="stat-grid">
                   <div className="stat-box">
-                    <div className="stat-label">Slope (/min)</div>
+                    <div className="stat-label">Slope</div>
                     <div
                       className="stat-val"
                       style={{ color: primaryReg.dynamics.slope > 0 ? 'var(--accent-amber)' : 'var(--accent-emerald)' }}
@@ -583,11 +716,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           )}
 
-          {/* Lagged Correlation Discovery (Section 24) */}
+          {/* Lagged Correlation Discovery */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
               <span className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <GitBranch size={11} /> Lagged Correlations
+                <GitBranch size={11} /> Peer Correlations
               </span>
               <button className="btn sm" onClick={() => void handleFindCorrelated()} disabled={corrLoading}>
                 <Sparkles size={11} /> {corrLoading ? 'Scanning...' : 'Find Correlated'}
@@ -625,7 +758,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               </div>
             ) : (
               <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                Click <strong>Find Correlated</strong> to scan cross-lagged relationships (not labeled causal).
+                Click <strong>Find Correlated</strong> to scan cross-lagged relationships across same-cadence catalog series.
               </div>
             )}
           </div>
@@ -636,7 +769,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               Active Detections ({detections.length})
             </div>
             {detections.length === 0 ? (
-              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>No baseline deviations exceeding 2.4σ in window.</div>
+              <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>No baseline deviations exceeding 2.3σ in window.</div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {detections.slice(0, 4).map((d) => (
@@ -656,7 +789,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     </div>
                     <div style={{ color: 'var(--text-primary)', marginTop: 2 }}>{d.summary}</div>
                     <div className="mono" style={{ color: 'var(--text-muted)', fontSize: 10, marginTop: 2 }}>
-                      {new Date(d.start).toLocaleTimeString()} → {d.end ? new Date(d.end).toLocaleTimeString() : 'ongoing'}
+                      {new Date(d.start).toLocaleDateString()} → {d.end ? new Date(d.end).toLocaleDateString() : 'ongoing'}
                     </div>
                   </div>
                 ))}

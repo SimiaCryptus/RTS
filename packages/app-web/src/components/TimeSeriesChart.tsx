@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { BaselineResult, DetectionEvent, Event, MetricSeries } from '@observatory/shared';
 
 const SERIES_COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#fb923c', '#2dd4bf'];
@@ -23,9 +23,47 @@ interface TimeSeriesChartProps {
   onBrushAction?: (action: 'zoom' | 'correlate' | 'monitor', interval: BrushSelection) => void;
 }
 
-function formatTimeShort(ms: number): string {
+const DAY_MS = 86_400_000;
+const YEAR_MS = 365 * DAY_MS;
+
+function formatAxisTick(ms: number, spanMs: number): string {
   const d = new Date(ms);
+  if (spanMs >= 5 * YEAR_MS) {
+    return d.toLocaleDateString([], { year: 'numeric', timeZone: 'UTC' });
+  }
+  if (spanMs >= 180 * DAY_MS) {
+    return d.toLocaleDateString([], { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  }
+  if (spanMs >= 2 * DAY_MS) {
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+  if (spanMs >= 12 * 3_600_000) {
+    return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  if (spanMs >= 10 * 60_000) {
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function formatTooltipTime(ms: number, spanMs: number): string {
+  const d = new Date(ms);
+  if (spanMs >= 2 * DAY_MS) {
+    return d.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+  if (spanMs >= 12 * 3_600_000) {
+    return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function formatDuration(ms: number): string {
+  if (ms >= YEAR_MS) return `${(ms / YEAR_MS).toFixed(1)}y`;
+  if (ms >= 30 * DAY_MS) return `${Math.round(ms / (30 * DAY_MS))}mo`;
+  if (ms >= DAY_MS) return `${(ms / DAY_MS).toFixed(1)}d`;
+  if (ms >= 3_600_000) return `${(ms / 3_600_000).toFixed(1)}h`;
+  if (ms >= 60_000) return `${Math.round(ms / 60_000)}m`;
+  return `${Math.max(1, Math.round(ms / 1000))}s`;
 }
 
 function formatNum(v: number): string {
@@ -52,23 +90,38 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
   onHoverTs,
   onBrushAction,
 }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number>(760);
   const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const [localHoverTs, setLocalHoverTs] = useState<number | null>(null);
   const [dragStartTs, setDragStartTs] = useState<number | null>(null);
   const [dragCurrTs, setDragCurrTs] = useState<number | null>(null);
   const [brush, setBrush] = useState<BrushSelection | null>(null);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const next = Math.max(320, Math.round(el.clientWidth));
+      if (next > 0) setContainerWidth(next);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const activeHoverTs = syncHoverTs ?? localHoverTs;
   const visibleSeries = useMemo(() => series.filter((s) => !hiddenIds.has(s.id)), [series, hiddenIds]);
 
-  const width = 760;
+  const width = containerWidth;
   const padL = 56;
-  const padR = 16;
+  const padR = 24;
   const padT = 16;
   const padB = 30;
-  const plotW = width - padL - padR;
-  const plotH = height - padT - padB;
+  const plotW = Math.max(1, width - padL - padR);
+  const plotH = Math.max(1, height - padT - padB);
 
   const { minT, maxT, minV, maxV } = useMemo(() => {
     let mnT = Infinity;
@@ -106,15 +159,25 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
     };
   }, [visibleSeries, baselines, showBaseline]);
 
-  const xOf = (t: number) => padL + ((t - minT) / Math.max(1, maxT - minT)) * plotW;
+  const spanT = Math.max(1, maxT - minT);
+  const xOf = (t: number) => padL + ((t - minT) / spanT) * plotW;
   const yOf = (v: number) => padT + plotH - ((v - minV) / Math.max(1e-9, maxV - minV)) * plotH;
 
   const tsFromMouse = (e: React.MouseEvent<SVGSVGElement>): number => {
     const svg = svgRef.current;
     if (!svg) return minT;
-    const rect = svg.getBoundingClientRect();
-    const relX = ((e.clientX - rect.left) / rect.width) * width;
-    const clamped = Math.max(padL, Math.min(padL + plotW, relX));
+    let svgX: number;
+    const ctm = svg.getScreenCTM();
+    if (ctm) {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      svgX = pt.matrixTransform(ctm.inverse()).x;
+    } else {
+      const rect = svg.getBoundingClientRect();
+      svgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * width;
+    }
+    const clamped = Math.max(padL, Math.min(padL + plotW, svgX));
     return minT + ((clamped - padL) / plotW) * (maxT - minT);
   };
 
@@ -191,9 +254,11 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
       ? { startMs: Math.min(dragStartTs, dragCurrTs), endMs: Math.max(dragStartTs, dragCurrTs) }
       : brush;
 
-  if (series.length === 0) {
+  const hasSamples = series.some((s) => s.samples.length > 0);
+  if (series.length === 0 || !hasSamples) {
     return (
       <div
+        ref={containerRef}
         style={{
           height,
           display: 'flex',
@@ -203,13 +268,15 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
           fontSize: 12,
         }}
       >
-        No time-series data loaded. Select a metric or execute an R expression.
+        {series.length === 0
+          ? 'No time-series data loaded. Select a metric or execute an R expression.'
+          : 'No observations in the selected time window. Try expanding the global Window selector.'}
       </div>
     );
   }
 
   return (
-    <div style={{ position: 'relative', userSelect: 'none' }}>
+    <div ref={containerRef} style={{ position: 'relative', userSelect: 'none' }}>
       <svg
         ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
@@ -235,18 +302,19 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
         {/* X axis ticks */}
         {xTicks.map((tv, i) => {
           const x = xOf(tv);
+          const anchor = i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle';
           return (
             <g key={i}>
               <line x1={x} y1={padT} x2={x} y2={padT + plotH} stroke="#151d29" strokeWidth={1} />
               <text
                 x={x}
                 y={height - 8}
-                textAnchor="middle"
+                textAnchor={anchor}
                 fill="#73849c"
                 fontSize={10}
                 fontFamily="var(--font-mono)"
               >
-                {formatTimeShort(tv)}
+                {formatAxisTick(tv, spanT)}
               </text>
             </g>
           );
@@ -401,7 +469,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
           }}
         >
           <div className="mono" style={{ color: 'var(--text-muted)', marginBottom: 4 }}>
-            {formatTimeShort(activeHoverTs)}
+            {formatTooltipTime(activeHoverTs, spanT)}
           </div>
           {hoverRows.slice(0, 6).map((hr) => (
             <div key={hr.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
@@ -434,8 +502,8 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
           }}
         >
           <span className="mono" style={{ color: 'var(--accent-cyan)' }}>
-            Selected: {formatTimeShort(brush.startMs)} → {formatTimeShort(brush.endMs)} (
-            {Math.round((brush.endMs - brush.startMs) / 60_000)}m)
+            Selected: {formatTooltipTime(brush.startMs, spanT)} → {formatTooltipTime(brush.endMs, spanT)} (
+            {formatDuration(brush.endMs - brush.startMs)})
           </span>
           <div style={{ display: 'flex', gap: 6 }}>
             <button

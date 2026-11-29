@@ -1,13 +1,14 @@
 # World 4: Offline Incident Lab — Causal Traps in Telemetry
 # 100% offline synthetic worlds designed to reward statistical interrogation.
+# Uses the global `time_window` variable controlled by the top-bar Window selector.
 
 # 1. Simpson's Paradox: aggregate latency looks better while enterprise degrades
-simpsons <- measurements("syn_simpsons_latency") |> collect()
+simpsons <- measurements("syn_simpsons_latency", start = time_window) |> collect()
 simpsons |> by(service) |> mean()
 
 # 2. Coordinated Omission: sampled latency looks flat while queue age spikes to 18s
-sampled_lat <- measurements("syn_omission_latency") |> collect()
-queue_age <- measurements("syn_omission_queue_age") |> collect()
+sampled_lat <- measurements("syn_omission_latency", start = time_window) |> collect()
+queue_age <- measurements("syn_omission_queue_age", start = time_window) |> collect()
 
 summary(sampled_lat)
 summary(queue_age)

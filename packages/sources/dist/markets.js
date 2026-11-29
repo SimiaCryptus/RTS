@@ -25,6 +25,9 @@ export class PolymarketSource {
         this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
         this.snapshotBaseUrl = opts.snapshotBaseUrl ?? '';
     }
+    setDatasets(datasets) {
+        this.datasets = datasets.filter((d) => d.adapter === 'polymarket');
+    }
     capabilities() {
         return {
             supportsPushdownRate: false,
@@ -150,6 +153,9 @@ export class KalshiSource {
         this.datasets = datasets.filter((d) => d.adapter === 'kalshi');
         this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
         this.snapshotBaseUrl = opts.snapshotBaseUrl ?? '';
+    }
+    setDatasets(datasets) {
+        this.datasets = datasets.filter((d) => d.adapter === 'kalshi');
     }
     capabilities() {
         return {

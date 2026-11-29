@@ -14,7 +14,7 @@ export interface GrafanaSource {
     }): Promise<Event[]>;
 }
 /**
- * Parses relative time strings like "now", "now-1h", "now-30m", "now-2d", or ISO strings to Unix ms.
+ * Parses relative time strings like "now", "now-1h", "now-30m", "now-2d", "now-5y", "all", or ISO strings to Unix ms.
  */
 export declare function resolveTimeBound(input: string | undefined, nowMs?: number): number;
 export declare function parseDurationSeconds(input: string | undefined, fallback?: number): number;

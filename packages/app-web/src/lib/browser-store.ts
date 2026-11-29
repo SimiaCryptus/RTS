@@ -2,6 +2,7 @@ import type {
   AlertInboxItem,
   AppConfig,
   CachePolicy,
+  CatalogConfigState,
   DetectionEvent,
   MonitorDefinition,
   MonitorRun,
@@ -27,6 +28,7 @@ interface PersistedStoreState {
   provenance: Record<string, Provenance>;
   cache: Record<string, CacheEntry>;
   cachePolicy: CachePolicy;
+  catalogConfig?: CatalogConfigState;
 }
 
 const DB_NAME = 'observatory-runtime-v1';
@@ -133,6 +135,23 @@ export class BrowserObservatoryStore implements IObservatoryStore {
 
   setCachePolicy(policy: CachePolicy): void {
     this.state.cachePolicy = policy;
+    this.schedulePersist();
+  }
+
+  getCatalogConfig(): CatalogConfigState | null {
+    return this.state.catalogConfig
+      ? {
+          sets: { ...this.state.catalogConfig.sets },
+          customEntries: [...(this.state.catalogConfig.customEntries ?? [])],
+        }
+      : null;
+  }
+
+  saveCatalogConfig(cfg: CatalogConfigState): void {
+    this.state.catalogConfig = {
+      sets: { ...cfg.sets },
+      customEntries: [...(cfg.customEntries ?? [])],
+    };
     this.schedulePersist();
   }
 

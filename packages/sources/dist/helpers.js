@@ -25,6 +25,58 @@ export function buildSeriesFrame(series, provenance, stepSeconds = 86400) {
         provenance,
     };
 }
+export function resolveSourceTimeBound(input, defaultMs, nowMs = Date.now()) {
+    if (!input)
+        return defaultMs;
+    const trimmed = input.trim();
+    if (!trimmed)
+        return defaultMs;
+    if (trimmed === 'all' || trimmed === '*')
+        return -Infinity;
+    if (trimmed === 'now')
+        return nowMs;
+    const rel = /^(?:now-)?(\d+)(mo|[smhdwy])$/i.exec(trimmed);
+    if (rel) {
+        const qty = Number(rel[1]);
+        const unit = rel[2].toLowerCase();
+        const mult = {
+            s: 1000,
+            m: 60_000,
+            h: 3_600_000,
+            d: 86_400_000,
+            w: 604_800_000,
+            mo: 30 * 86_400_000,
+            y: 365 * 86_400_000,
+        };
+        return nowMs - qty * (mult[unit] ?? 60_000);
+    }
+    const parsed = parseIsoOrPeriodTimestamp(trimmed);
+    return parsed ?? defaultMs;
+}
+export function filterSeriesFrameByTimeRange(frame, start, end, nowMs = Date.now()) {
+    const startUnbounded = !start || start.trim() === '' || start.trim() === 'all' || start.trim() === '*';
+    const endUnbounded = !end || end.trim() === '' || end.trim() === 'now' || end.trim() === 'all' || end.trim() === '*';
+    if (startUnbounded && endUnbounded)
+        return frame;
+    const startMs = startUnbounded ? -Infinity : resolveSourceTimeBound(start, -Infinity, nowMs);
+    const endMs = endUnbounded ? nowMs : resolveSourceTimeBound(end, nowMs, nowMs);
+    const filteredSeries = frame.series.map((s) => ({
+        ...s,
+        samples: s.samples.filter((p) => p.timestamp >= startMs && p.timestamp <= endMs),
+    }));
+    const allTs = filteredSeries.flatMap((s) => s.samples.map((p) => p.timestamp));
+    const minTs = allTs.length > 0 ? Math.min(...allTs) : Number.isFinite(startMs) ? startMs : Date.parse(frame.time.start);
+    const maxTs = allTs.length > 0 ? Math.max(...allTs) : Number.isFinite(endMs) ? endMs : Date.parse(frame.time.end);
+    return {
+        ...frame,
+        series: filteredSeries,
+        time: {
+            start: new Date(Number.isFinite(minTs) ? minTs : nowMs).toISOString(),
+            end: new Date(Number.isFinite(maxTs) ? maxTs : nowMs).toISOString(),
+            stepSeconds: frame.time.stepSeconds,
+        },
+    };
+}
 export function parseIsoOrPeriodTimestamp(raw) {
     const s = raw.trim();
     if (!s)
@@ -79,11 +131,12 @@ export async function fetchSnapshotFallback(dataset, fetchImpl, snapshotBaseUrl 
         return null;
     }
 }
-export function generateDeterministicFallbackSeries(dataset, points = 60) {
+export function generateDeterministicFallbackSeries(dataset, points = 60, variantKey = '') {
     // Deterministic fallback when completely offline and no snapshot file exists
+    const seedStr = variantKey ? `${dataset.id}:${variantKey}` : dataset.id;
     let seed = 0;
-    for (let i = 0; i < dataset.id.length; i++) {
-        seed = (seed * 31 + dataset.id.charCodeAt(i)) >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+        seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
     }
     const now = Date.now();
     const stepMs = dataset.frequency === 'annual'

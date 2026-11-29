@@ -20,11 +20,13 @@ export interface GrafanaSource {
 }
 
 /**
- * Parses relative time strings like "now", "now-1h", "now-30m", "now-2d", or ISO strings to Unix ms.
+ * Parses relative time strings like "now", "now-1h", "now-30m", "now-2d", "now-5y", "all", or ISO strings to Unix ms.
  */
 export function resolveTimeBound(input: string | undefined, nowMs = Date.now()): number {
   if (!input || input === 'now') return nowMs;
-  const rel = /^now-(\d+)([smhdw])$/i.exec(input.trim());
+  const trimmed = input.trim();
+  if (trimmed === 'all' || trimmed === '*') return 0;
+  const rel = /^(?:now-)?(\d+)(mo|[smhdwy])$/i.exec(trimmed);
   if (rel) {
     const qty = Number(rel[1]);
     const unit = rel[2].toLowerCase();
@@ -34,10 +36,12 @@ export function resolveTimeBound(input: string | undefined, nowMs = Date.now()):
       h: 3_600_000,
       d: 86_400_000,
       w: 604_800_000,
+      mo: 30 * 86_400_000,
+      y: 365 * 86_400_000,
     };
     return nowMs - qty * (mult[unit] ?? 60_000);
   }
-  const parsed = Date.parse(input);
+  const parsed = Date.parse(trimmed);
   if (!Number.isNaN(parsed)) return parsed;
   return nowMs;
 }

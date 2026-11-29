@@ -12,8 +12,9 @@ export declare const SYNTHETIC_WORLDS: SyntheticWorldInfo[];
 export declare class SyntheticWorldsSource implements ObservationSource {
     readonly id = "synthetic-worlds";
     readonly kind: "synthetic";
-    private readonly datasets;
+    private datasets;
     constructor(datasets: CatalogDataset[]);
+    setDatasets(datasets: CatalogDataset[]): void;
     capabilities(): SourceCapabilities;
     catalog(): Promise<CatalogDataset[]>;
     query(request: ObservationQuery): Promise<SeriesFrame>;

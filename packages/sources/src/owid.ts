@@ -44,8 +44,7 @@ function parseSimpleCsv(text: string): Array<Record<string, string>> {
 
 /**
  * Our World in Data (OWID) source adapter.
- * Queries remote Parquet via DuckDB-WASM HTTP range requests when available,
- * or falls back to OWID Grapher CSV / static snapshots.
+ * Supports multi-country series extraction from a single OWID CSV or Parquet table.
  */
 export class OwidSource implements ObservationSource {
   readonly id = 'owid';
@@ -53,13 +52,17 @@ export class OwidSource implements ObservationSource {
   private readonly fetchImpl: typeof fetch;
   private readonly snapshotBaseUrl: string;
   private readonly parquetQueryFn?: ParquetQueryFn;
-  private readonly datasets: CatalogDataset[];
+  private datasets: CatalogDataset[];
 
   constructor(datasets: CatalogDataset[], opts: OwidAdapterOptions = {}) {
     this.datasets = datasets.filter((d) => d.adapter === 'owid');
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.snapshotBaseUrl = opts.snapshotBaseUrl ?? '';
     this.parquetQueryFn = opts.parquetQueryFn;
+  }
+
+  setDatasets(datasets: CatalogDataset[]): void {
+    this.datasets = datasets.filter((d) => d.adapter === 'owid');
   }
 
   capabilities(): SourceCapabilities {
@@ -86,23 +89,39 @@ export class OwidSource implements ObservationSource {
     if (!ds) throw new Error(`OWID dataset not found: ${request.selector}`);
 
     const countryFilter = request.filters?.find((f) => f.field === 'country' || f.field === 'entity')?.value;
-    const targetCountry = countryFilter ? String(countryFilter) : ds.geography ?? 'World';
+    const targetCountries: string[] = countryFilter
+      ? [String(countryFilter)]
+      : ds.countries && ds.countries.length > 0
+        ? ds.countries
+        : [ds.geography ?? 'World'];
 
-    let samples: TimePoint[] = [];
+    const seriesMap = new Map<string, TimePoint[]>();
+    for (const c of targetCountries) seriesMap.set(c, []);
     let usedFallback = false;
+
+    const matchCountry = (entity: string, code: string): string | null => {
+      const el = entity.toLowerCase();
+      const cl = code.toLowerCase();
+      for (const tc of targetCountries) {
+        if (tc.toLowerCase() === el || tc.toLowerCase() === cl) return tc;
+      }
+      return null;
+    };
 
     try {
       if (ds.sourceUrl.endsWith('.parquet') && this.parquetQueryFn) {
-        const res = await this.parquetQueryFn(ds.sourceUrl, { limit: 2000 });
+        const res = await this.parquetQueryFn(ds.sourceUrl, { limit: 4000 });
         for (const r of res.rows) {
           const entity = String(r.country ?? r.Entity ?? r.entity ?? 'World');
-          if (targetCountry !== 'GLOBAL' && entity.toLowerCase() !== targetCountry.toLowerCase()) continue;
+          const code = String(r.code ?? r.Code ?? '');
+          const matched = matchCountry(entity, code);
+          if (!matched) continue;
           const rawTime = r.year ?? r.Year ?? r.date ?? r.Date;
           const valKey = ds.series && r[ds.series] !== undefined ? ds.series : res.columns[res.columns.length - 1];
           const val = Number(r[valKey]);
           const ts = rawTime !== undefined ? parseIsoOrPeriodTimestamp(String(rawTime)) : null;
           if (ts !== null && Number.isFinite(val)) {
-            samples.push({ timestamp: ts, value: val });
+            seriesMap.get(matched)!.push({ timestamp: ts, value: val });
           }
         }
       } else {
@@ -110,34 +129,39 @@ export class OwidSource implements ObservationSource {
         if (!res.ok) throw new Error(`OWID HTTP ${res.status}`);
         const csv = await res.text();
         const rows = parseSimpleCsv(csv);
-        const valueCol = ds.series || (rows[0] ? Object.keys(rows[0])[Object.keys(rows[0]).length - 1] : '');
+        const valueCol =
+          ds.series && rows[0]?.[ds.series] !== undefined
+            ? ds.series
+            : rows[0]
+              ? Object.keys(rows[0])[Object.keys(rows[0]).length - 1]
+              : '';
         for (const r of rows) {
           const entity = r.Entity ?? r.country ?? r.Code ?? 'World';
-          if (
-            targetCountry !== 'GLOBAL' &&
-            entity.toLowerCase() !== targetCountry.toLowerCase() &&
-            (r.Code ?? '').toLowerCase() !== targetCountry.toLowerCase()
-          ) {
-            continue;
-          }
+          const code = r.Code ?? '';
+          const matched = matchCountry(entity, code);
+          if (!matched) continue;
           const ts = parseIsoOrPeriodTimestamp(r.Year ?? r.Day ?? r.Date ?? '');
           const val = Number(r[valueCol]);
           if (ts !== null && Number.isFinite(val)) {
-            samples.push({ timestamp: ts, value: val });
+            seriesMap.get(matched)!.push({ timestamp: ts, value: val });
           }
         }
       }
-      samples.sort((a, b) => a.timestamp - b.timestamp);
     } catch {
-      const snap = await fetchSnapshotFallback(ds, this.fetchImpl, this.snapshotBaseUrl, signal);
-      samples = snap && snap.length > 0 ? snap : generateDeterministicFallbackSeries(ds, 40);
       usedFallback = true;
     }
 
-    if (samples.length === 0) {
-      const snap = await fetchSnapshotFallback(ds, this.fetchImpl, this.snapshotBaseUrl, signal);
-      samples = snap && snap.length > 0 ? snap : generateDeterministicFallbackSeries(ds, 40);
+    const totalLoaded = Array.from(seriesMap.values()).reduce((a, arr) => a + arr.length, 0);
+    if (totalLoaded === 0) {
       usedFallback = true;
+      const snap = await fetchSnapshotFallback(ds, this.fetchImpl, this.snapshotBaseUrl, signal);
+      targetCountries.forEach((country, idx) => {
+        if (idx === 0 && snap && snap.length > 0) {
+          seriesMap.set(country, snap);
+        } else {
+          seriesMap.set(country, generateDeterministicFallbackSeries(ds, 35, country));
+        }
+      });
     }
 
     const provenance = buildProvenance(
@@ -145,34 +169,39 @@ export class OwidSource implements ObservationSource {
         {
           kind: usedFallback ? 'snapshot' : 'owid-parquet',
           datasource: 'OWID',
-          query: `${ds.dataset} (${targetCountry})`,
+          query: `${ds.dataset} (${targetCountries.join(', ')})`,
           sourceUrl: ds.sourceUrl,
         },
       ],
       ds.id,
-      { country: targetCountry, fallback: usedFallback },
+      { countries: targetCountries, fallback: usedFallback },
     );
 
-    const series: MetricSeries = {
-      id: `${ds.id}:${targetCountry}`,
-      name: ds.id,
-      samples,
-      labels: {
-        provider: 'OWID',
-        dataset: ds.dataset,
-        country: targetCountry,
-      },
-      tags: ds.tags,
-      unit: ds.unit,
-      metricType: ds.metricType ?? 'gauge',
-      scope: {
-        provider: 'OWID',
-        country: targetCountry,
-        region: targetCountry,
-      },
-      provenance,
-    };
+    const seriesList: MetricSeries[] = [];
+    for (const country of targetCountries) {
+      const pts = (seriesMap.get(country) ?? []).sort((a, b) => a.timestamp - b.timestamp);
+      if (pts.length === 0) continue;
+      seriesList.push({
+        id: `${ds.id}:${country}`,
+        name: targetCountries.length > 1 ? `${ds.id} (${country})` : ds.id,
+        samples: pts,
+        labels: {
+          provider: 'OWID',
+          dataset: ds.dataset,
+          country,
+        },
+        tags: ds.tags,
+        unit: ds.unit,
+        metricType: ds.metricType ?? 'gauge',
+        scope: {
+          provider: 'OWID',
+          country,
+          region: country,
+        },
+        provenance,
+      });
+    }
 
-    return buildSeriesFrame([series], provenance, 31_536_000);
+    return buildSeriesFrame(seriesList, provenance, 31_536_000);
   }
 }

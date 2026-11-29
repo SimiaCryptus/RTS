@@ -15,6 +15,9 @@ export class GdeltSource {
         this.fetchImpl = opts.fetchImpl ?? globalThis.fetch.bind(globalThis);
         this.snapshotBaseUrl = opts.snapshotBaseUrl ?? '';
     }
+    setDatasets(datasets) {
+        this.datasets = datasets.filter((d) => d.adapter === 'gdelt');
+    }
     capabilities() {
         return {
             supportsPushdownRate: false,

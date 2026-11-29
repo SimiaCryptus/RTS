@@ -10,9 +10,8 @@ interface EventsViewProps {
 }
 
 export const EventsView: React.FC<EventsViewProps> = ({ events, metrics }) => {
-  const [selectedMetric, setSelectedMetric] = useState('http_request_duration_seconds');
-  const [selectedService, setSelectedService] = useState('checkout');
-  const [selectedEventTag, setSelectedEventTag] = useState('#scale-up');
+  const [selectedMetric, setSelectedMetric] = useState(metrics[0]?.name || 'wti_crude_oil_price');
+  const [selectedEventTag, setSelectedEventTag] = useState('#geopolitics');
   const [beforeMin, setBeforeMin] = useState(10);
   const [afterMin, setAfterMin] = useState(20);
   const [result, setResult] = useState<EventRelativeResult | null>(null);
@@ -23,14 +22,15 @@ export const EventsView: React.FC<EventsViewProps> = ({ events, metrics }) => {
     try {
       const res = await api.eventRelative({
         metric: selectedMetric,
-        service: selectedService,
         eventTag: selectedEventTag,
         beforeMinutes: beforeMin,
         afterMinutes: afterMin,
-        start: 'now-2h',
+        start: 'now-24h',
         end: 'now',
       });
       setResult(res.result);
+    } catch {
+      setResult(null);
     } finally {
       setLoading(false);
     }
@@ -39,7 +39,7 @@ export const EventsView: React.FC<EventsViewProps> = ({ events, metrics }) => {
   useEffect(() => {
     void runAnalysis();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedMetric, selectedService, selectedEventTag]);
+  }, [selectedMetric, selectedEventTag]);
 
   return (
     <div style={{ flex: 1, overflow: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -59,20 +59,16 @@ export const EventsView: React.FC<EventsViewProps> = ({ events, metrics }) => {
             <select value={selectedMetric} onChange={(e) => setSelectedMetric(e.target.value)}>
               {metrics.map((m) => (
                 <option key={m.name} value={m.name}>
-                  {m.name}
+                  {m.title ? `${m.title} (${m.name})` : m.name}
                 </option>
               ))}
             </select>
-            <select value={selectedService} onChange={(e) => setSelectedService(e.target.value)}>
-              <option value="checkout">service=checkout</option>
-              <option value="payments">service=payments</option>
-              <option value="api-gateway">service=api-gateway</option>
-            </select>
             <select value={selectedEventTag} onChange={(e) => setSelectedEventTag(e.target.value)}>
-              <option value="#scale-up">anchor=#scale-up</option>
-              <option value="#deploy">anchor=#deploy</option>
-              <option value="#traffic-surge">anchor=#traffic-surge</option>
-              <option value="#scale-down">anchor=#scale-down</option>
+              <option value="#geopolitics">anchor=#geopolitics</option>
+              <option value="#media-attention">anchor=#media-attention</option>
+              <option value="#inflation">anchor=#inflation</option>
+              <option value="#energy">anchor=#energy</option>
+              <option value="#economy">anchor=#economy</option>
             </select>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Window:</span>
             <input
@@ -92,7 +88,7 @@ export const EventsView: React.FC<EventsViewProps> = ({ events, metrics }) => {
           </div>
 
           <pre className="code-block" style={{ fontSize: 11 }}>
-            {`events("${selectedEventTag}") -> anchor\nmetrics("${selectedMetric}") |> where(service == "${selectedService}") |> around(anchor, before = "${beforeMin}m", after = "${afterMin}m") |> summarize()`}
+            {`events("${selectedEventTag}") -> anchor\nmeasurements("${selectedMetric}") |> around(anchor, before = "${beforeMin}m", after = "${afterMin}m") |> summarize()`}
           </pre>
 
           {result && <EventRelativeChart result={result} height={240} />}

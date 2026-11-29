@@ -107,6 +107,8 @@ class ObservatoryWebRBridge {
   private initPromise: Promise<void> | null = null;
   private listeners = new Set<(status: WebRStatus, msg?: string, channel?: WebRChannelMode) => void>();
   private lastError?: string;
+  private defaultStart = 'now-5y';
+  private defaultEnd = 'now';
 
   getStatus(): { status: WebRStatus; error?: string; channelMode: WebRChannelMode } {
     return { status: this.status, error: this.lastError, channelMode: this.channelMode };
@@ -138,6 +140,9 @@ class ObservatoryWebRBridge {
         });
         await webR.init();
         await webR.evalRVoid(BUNDLED_R_PACKAGE);
+        await webR.evalRVoid(
+          `time_window <- ${rQuote(this.defaultStart)}; time_window_end <- ${rQuote(this.defaultEnd)}; .observatory_env$default_start <- ${rQuote(this.defaultStart)}; .observatory_env$default_end <- ${rQuote(this.defaultEnd)}`,
+        );
         this.webR = webR;
         this.setStatus('ready');
       } catch (err) {
@@ -152,9 +157,11 @@ class ObservatoryWebRBridge {
   }
 
   async setDefaultTimeRange(start: string, end = 'now'): Promise<void> {
+    this.defaultStart = start;
+    this.defaultEnd = end;
     if (!this.webR || this.status !== 'ready') return;
     await this.webR.evalRVoid(
-      `.observatory_env$default_start <- ${rQuote(start)}; .observatory_env$default_end <- ${rQuote(end)}; .observatory_env$cache <- list()`,
+      `time_window <- ${rQuote(start)}; time_window_end <- ${rQuote(end)}; .observatory_env$default_start <- ${rQuote(start)}; .observatory_env$default_end <- ${rQuote(end)}; .observatory_env$cache <- list()`,
     );
   }
 
@@ -163,11 +170,13 @@ class ObservatoryWebRBridge {
     await this.init();
     if (!this.webR) throw new Error('webR failed to initialize');
 
-    if (opts.start) {
-      await this.webR.evalRVoid(
-        `.observatory_env$default_start <- ${rQuote(opts.start)}; .observatory_env$default_end <- ${rQuote(opts.end ?? 'now')}`,
-      );
-    }
+    const start = opts.start ?? this.defaultStart;
+    const end = opts.end ?? this.defaultEnd;
+    this.defaultStart = start;
+    this.defaultEnd = end;
+    await this.webR.evalRVoid(
+      `time_window <- ${rQuote(start)}; time_window_end <- ${rQuote(end)}; .observatory_env$default_start <- ${rQuote(start)}; .observatory_env$default_end <- ${rQuote(end)}; .observatory_env$cache <- list(); .observatory_env$last_frame <- NULL; .observatory_env$last_expr <- NULL`,
+    );
 
     const worldFrames: WorldFrame[] = [];
     const plans: QueryPlan[] = [];
@@ -175,7 +184,7 @@ class ObservatoryWebRBridge {
     const baselines: BaselineResult[] = [];
     const detections: DetectionEvent[] = [];
 
-    const maxFetchLoops = 8;
+    const maxFetchLoops = 16;
     const fetchedKeys = new Set<string>();
 
     for (let attempt = 0; attempt <= maxFetchLoops; attempt++) {
@@ -184,7 +193,7 @@ class ObservatoryWebRBridge {
         const result = await shelter.captureR(code, {
           withAutoprint: true,
           captureStreams: true,
-          captureConditions: false,
+          captureConditions: true,
           captureGraphics: {
             width: 760,
             height: 400,
@@ -275,7 +284,7 @@ class ObservatoryWebRBridge {
         const msg = err instanceof Error ? err.message : String(err);
         const markerIdx = msg.indexOf('__OBSERVATORY_FETCH__:');
         if (markerIdx !== -1 && attempt < maxFetchLoops) {
-          const astJson = msg.slice(markerIdx + '__OBSERVATORY_FETCH__:'.length).trim();
+          const astJson = msg.slice(markerIdx + '__OBSERVATORY_FETCH__:'.length).split('\n')[0].trim();
           if (fetchedKeys.has(astJson)) {
             return {
               stdout: '',

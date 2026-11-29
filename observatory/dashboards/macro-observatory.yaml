@@ -1,0 +1,90 @@
+id: macro-observatory
+title: US Macroeconomic & Energy Pulse
+description: Live macroeconomic, yield curve, energy benchmark, and media attention series from DBnomics (BLS, FED, EIA) and GDELT.
+tags:
+  - "#economy"
+  - "#inflation"
+  - "#rates"
+  - "#energy"
+  - "#us"
+defaultRange: now-5y
+panels:
+  - id: panel-yield-curve
+    title: US Treasury Yield Curve (Fed Funds, 2Y, 10Y)
+    expressionId: us_treasury_yield_curve
+    sourceFile: analysis/us-economic-pulse.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: us_treasury_yield_curve
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: percent
+      yLabel: Yield (%)
+
+  - id: panel-us-cpi
+    title: US Consumer Price Index (CPI-U)
+    expressionId: us_cpi_all_items
+    sourceFile: analysis/us-economic-pulse.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_cpi_all_items
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: index
+      yLabel: CPI-U Index
+
+  - id: panel-us-unemployment
+    title: US Unemployment Rate (U-3)
+    expressionId: us_unemployment_rate
+    sourceFile: analysis/us-economic-pulse.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_unemployment_rate
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: percent
+      yLabel: Unemployment (%)
+
+  - id: panel-crude-benchmarks
+    title: Crude Oil Benchmarks (WTI vs Brent)
+    expressionId: crude_oil_benchmarks
+    sourceFile: analysis/us-economic-pulse.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: crude_oil_benchmarks
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: true
+      showEvents: false
+      unit: usd
+      yLabel: USD / Barrel
+
+  - id: panel-gdelt-inflation
+    title: GDELT Media Coverage Volume (Inflation & Recession)
+    expressionId: gdelt_inflation_attention
+    sourceFile: analysis/global-observatory.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: gdelt_inflation_attention
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: articles
+      yLabel: Articles / Day

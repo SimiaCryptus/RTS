@@ -18,8 +18,8 @@ metrics <- function(selector, datasource = NULL, start = NULL, end = NULL, step 
   ast <- list(
     kind = "MetricExpr",
     selector = as.character(selector)[1],
-    start = start %||% .observatory_env$default_start,
-    end = end %||% .observatory_env$default_end,
+    start = start %||% .resolve_default_start(),
+    end = end %||% .resolve_default_end(),
     step = step %||% .observatory_env$default_step
   )
   if (!is.null(datasource)) ast$datasource <- as.character(datasource)[1]
@@ -30,8 +30,8 @@ traces <- function(selector, datasource = NULL, start = NULL, end = NULL, step =
   ast <- list(
     kind = "TraceExpr",
     selector = as.character(selector)[1],
-    start = start %||% .observatory_env$default_start,
-    end = end %||% .observatory_env$default_end,
+    start = start %||% .resolve_default_start(),
+    end = end %||% .resolve_default_end(),
     step = step %||% .observatory_env$default_step
   )
   if (!is.null(datasource)) ast$datasource <- as.character(datasource)[1]
@@ -42,8 +42,8 @@ events <- function(selector = "*", start = NULL, end = NULL) {
   ast <- list(
     kind = "EventsExpr",
     selector = as.character(selector)[1],
-    start = start %||% .observatory_env$default_start,
-    end = end %||% .observatory_env$default_end
+    start = start %||% .resolve_default_start(),
+    end = end %||% .resolve_default_end()
   )
   new_observatory_expr(ast)
 }
@@ -122,9 +122,14 @@ window <- function(x, duration = "5m") {
   new_observatory_expr(list(kind = "WindowExpr", input = x$ast, duration = as.character(duration)[1]))
 }
 
-since <- function(x, duration = "1h") {
+since <- function(x, duration = .resolve_default_start()) {
   if (!inherits(x, "observatory_expr")) return(x)
-  start_str <- if (grepl("^now-", duration)) duration else paste0("now-", duration)
+  d_str <- trimws(as.character(duration)[1])
+  start_str <- if (d_str %in% c("all", "*", "now") || grepl("^now-", d_str) || grepl("^\\d{4}-\\d{2}", d_str)) {
+    d_str
+  } else {
+    paste0("now-", d_str)
+  }
   # Walk down to root source node and override start
   patch_start <- function(node) {
     if (node$kind %in% c("MetricExpr", "TraceExpr", "EventsExpr")) {

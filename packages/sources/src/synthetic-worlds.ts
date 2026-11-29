@@ -49,9 +49,13 @@ export const SYNTHETIC_WORLDS: SyntheticWorldInfo[] = [
 export class SyntheticWorldsSource implements ObservationSource {
   readonly id = 'synthetic-worlds';
   readonly kind = 'synthetic' as const;
-  private readonly datasets: CatalogDataset[];
+  private datasets: CatalogDataset[];
 
   constructor(datasets: CatalogDataset[]) {
+    this.datasets = datasets.filter((d) => d.adapter === 'synthetic');
+  }
+
+  setDatasets(datasets: CatalogDataset[]): void {
     this.datasets = datasets.filter((d) => d.adapter === 'synthetic');
   }
 

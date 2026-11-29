@@ -4,8 +4,10 @@ import {
   type AlertInboxItem,
   type AppConfig,
   type BaselineResult,
+  type CatalogConfigState,
   type CatalogDataset,
   type CorrelationMatch,
+  type CustomCatalogEntry,
   type Dashboard,
   type DataSource,
   type DependencyGraph,
@@ -19,6 +21,7 @@ import {
   type GcxStatus,
   type MetricCatalogEntry,
   type MetricSeries,
+  type MetricSetDefinition,
   type MonitorDefinition,
   type MonitorRun,
   type MonitorSummaryStats,
@@ -166,7 +169,12 @@ export interface ObservatoryRuntime {
     tag?: string;
     provider?: string;
     worldId?: string;
+    setId?: string;
   }): Promise<{ datasets: CatalogDataset[] }>;
+  listMetricSets?(): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
+  updateCatalogConfig?(config: CatalogConfigState): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
+  addCustomCatalogEntry?(entry: CustomCatalogEntry): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
+  removeCustomCatalogEntry?(id: string): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }>;
   listForecasts?(query?: ForecastQuery): Promise<{ forecasts: ForecastObservation[] }>;
   uploadDataset?(input: UploadedDatasetInput): Promise<{ dataset: CatalogDataset }>;
   exportOdpkg?(meta: { id: string; title: string; description?: string; tags?: string[] }): Promise<SerializedOdpkg>;
@@ -174,95 +182,66 @@ export interface ObservatoryRuntime {
   clearCache?(includePinned?: boolean): Promise<void>;
 }
 
+const LEGACY_DEMO_MONITOR_IDS = ['mon-checkout-latency', 'mon-capacity-pressure', 'mon-queue-surge'];
+
 function seedDefaultMonitors(store: BrowserObservatoryStore): void {
+  for (const legacyId of LEGACY_DEMO_MONITOR_IDS) {
+    if (store.getMonitor(legacyId)) {
+      store.deleteMonitor(legacyId);
+    }
+  }
   if (store.listMonitors().length > 0) return;
   const now = new Date().toISOString();
 
   const defaults: MonitorDefinition[] = [
     {
-      id: 'mon-checkout-latency',
-      name: 'Checkout Latency Tail Anomaly',
-      description: 'Detects sustained checkout ingress latency deviations above daily robust baseline.',
-      sourceFile: 'analysis/checkout-latency.R',
-      rCode: `checkout_latency <- metrics("http_request_duration_seconds") |>
-  where(service == "checkout") |>
-  since("1h")
+      id: 'mon-wti-crude-regime',
+      name: 'WTI Crude Oil Regime Deviation',
+      description: 'Detects sustained deviations in WTI crude oil spot price against its robust historical baseline.',
+      sourceFile: 'monitor/macro-regime-watch.R',
+      rCode: `oil <- measurements("wti_crude_oil_price")
 
 monitor(
-  checkout_latency |>
-    anomaly(detector = baseline_deviation(2.4) & quantile_exceedance(0.90)),
-  name = "Checkout Latency Tail Anomaly",
-  cadence = "60s"
+  oil |> anomaly(detector = baseline_deviation(2.3)),
+  name = "WTI Crude Oil Regime Deviation",
+  cadence = "300s"
 )`,
       expressionAst: {
-        kind: 'FilterExpr',
-        predicates: [{ field: 'service', op: '=', value: 'checkout' }],
-        input: {
-          kind: 'MetricExpr',
-          selector: 'http_request_duration_seconds',
-          start: 'now-1h',
-          end: 'now',
-          step: '30s',
-        },
+        kind: 'MetricExpr',
+        selector: 'wti_crude_oil_price',
       },
-      detector: {
-        kind: 'and',
-        detectors: [
-          { kind: 'baseline_deviation', sigma: 2.4 },
-          { kind: 'quantile_exceedance', q: 0.9 },
-        ],
-      },
-      cadenceSeconds: 60,
-      lookback: 'now-1h',
+      detector: { kind: 'baseline_deviation', sigma: 2.3 },
+      cadenceSeconds: 300,
+      lookback: 'now-90d',
       enabled: true,
-      alertPolicy: { minSeverity: 0.65, debounceMinutes: 10, route: 'inbox' },
-      tags: ['#latency', '#checkout', '#service-health'],
+      alertPolicy: { minSeverity: 0.65, debounceMinutes: 30, route: 'inbox' },
+      tags: ['#energy', '#oil', '#economy'],
       lastState: 'never_run',
       createdAt: now,
       updatedAt: now,
     },
     {
-      id: 'mon-capacity-pressure',
-      name: 'Checkout Capacity Pressure',
-      description: 'Composed trend + quantile exceedance detector over container CPU rate.',
-      sourceFile: 'monitor/capacity-pressure.R',
-      rCode: `capacity_cpu <- metrics("container_cpu_usage_seconds_total") |>
-  where(service == "checkout") |>
-  rate("1m") |>
-  since("1h")
+      id: 'mon-gdelt-inflation-surge',
+      name: 'GDELT Inflation Media Attention Surge',
+      description: 'Monitors global news coverage volume around inflation and recession for robust z-score spikes.',
+      sourceFile: 'monitor/macro-regime-watch.R',
+      rCode: `media <- measurements("gdelt_inflation_attention")
 
 monitor(
-  capacity_cpu |> anomaly(detector = trend() & quantile_exceedance(0.90)),
-  name = "Checkout Capacity Pressure",
-  cadence = "60s"
+  media |> anomaly(detector = zscore(2.5)),
+  name = "GDELT Inflation Media Attention Surge",
+  cadence = "300s"
 )`,
       expressionAst: {
-        kind: 'RateExpr',
-        window: '1m',
-        input: {
-          kind: 'FilterExpr',
-          predicates: [{ field: 'service', op: '=', value: 'checkout' }],
-          input: {
-            kind: 'MetricExpr',
-            selector: 'container_cpu_usage_seconds_total',
-            start: 'now-1h',
-            end: 'now',
-            step: '30s',
-          },
-        },
+        kind: 'MetricExpr',
+        selector: 'gdelt_inflation_attention',
       },
-      detector: {
-        kind: 'and',
-        detectors: [
-          { kind: 'trend', minSlope: 0.004 },
-          { kind: 'quantile_exceedance', q: 0.9 },
-        ],
-      },
-      cadenceSeconds: 60,
-      lookback: 'now-1h',
+      detector: { kind: 'robust_zscore', threshold: 2.5 },
+      cadenceSeconds: 300,
+      lookback: 'now-90d',
       enabled: true,
-      alertPolicy: { minSeverity: 0.6, debounceMinutes: 10, route: 'inbox' },
-      tags: ['#cpu', '#capacity-pressure', '#checkout'],
+      alertPolicy: { minSeverity: 0.6, debounceMinutes: 30, route: 'inbox' },
+      tags: ['#media-attention', '#inflation', '#recession'],
       lastState: 'never_run',
       createdAt: now,
       updatedAt: now,
@@ -297,7 +276,12 @@ export class BrowserRuntime implements ObservatoryRuntime {
     this.sourceRegistry = new SourceRegistry({
       parquetQueryFn: (url, opts) => duckdbBridge.queryParquetUrl(url, opts),
     });
-    this.monitorEngine = new MonitorEngine(this.demoSource, this.store, () => this.workspace.loadTags());
+    this.monitorEngine = new MonitorEngine(
+      this.demoSource,
+      this.store,
+      () => this.workspace.loadTags(),
+      this.sourceRegistry,
+    );
   }
 
   private async ensureReady(): Promise<void> {
@@ -307,6 +291,10 @@ export class BrowserRuntime implements ObservatoryRuntime {
       const savedCfg = this.store.getConfig();
       if (savedCfg) {
         this.config = { ...this.config, ...savedCfg, mode: 'demo' };
+      }
+      const savedCatalogCfg = this.store.getCatalogConfig();
+      if (savedCatalogCfg) {
+        this.sourceRegistry.updateCatalogConfig(savedCatalogCfg);
       }
       seedDefaultMonitors(this.store);
       // Run an initial pass on any never-run monitors so the Alert Inbox & Monitors view have live calibration data
@@ -369,36 +357,45 @@ export class BrowserRuntime implements ObservatoryRuntime {
 
   async listDatasources(): Promise<{ mode: string; datasources: DataSource[] }> {
     await this.ensureReady();
-    return { mode: 'browser', datasources: await this.demoSource.inspectDatasources() };
+    const sets = this.sourceRegistry.getMetricSets();
+    const enabledAdapters = new Set(sets.filter((s) => s.enabled).map((s) => s.adapter));
+    const datasources: DataSource[] = [
+      { uid: 'dbnomics', name: 'DBnomics (BLS / FED / WB / EIA)', type: 'http-json', url: 'https://api.db.nomics.world/v22', isDefault: true },
+      { uid: 'owid', name: 'Our World in Data (Grapher / Parquet)', type: 'owid-csv', url: 'https://ourworldindata.org/grapher', isDefault: false },
+      { uid: 'gdelt', name: 'GDELT 2.0 DOC API', type: 'gdelt-doc', url: 'https://api.gdeltproject.org/api/v2/doc/doc', isDefault: false },
+      { uid: 'polymarket', name: 'Polymarket Gamma API', type: 'prediction-market', url: 'https://gamma-api.polymarket.com', isDefault: false },
+      { uid: 'kalshi', name: 'Kalshi Public Markets API', type: 'prediction-market', url: 'https://api.elections.kalshi.com', isDefault: false },
+    ].filter((d) => enabledAdapters.has(d.uid as 'dbnomics'));
+    return { mode: 'browser', datasources };
   }
 
   async listMetrics(): Promise<{ mode: string; metrics: MetricCatalogEntry[] }> {
     await this.ensureReady();
-    const [demoMetrics, datasets] = await Promise.all([
-      this.demoSource.listMetricCatalog(),
-      this.sourceRegistry.listDatasets(),
-    ]);
+    const datasets = await this.sourceRegistry.listDatasets();
     const datasetMetrics: MetricCatalogEntry[] = datasets.map((ds) => ({
       name: ds.id,
-      description: `${ds.title} — ${ds.description}`,
+      title: ds.title,
+      description: ds.description,
       metricType: ds.metricType ?? 'gauge',
       unit: ds.unit,
       tags: ds.tags,
       labels: ds.dimensions,
-      services: ds.geography ? [ds.geography] : [ds.provider],
+      services: ds.countries ?? (ds.geography ? [ds.geography] : [ds.provider]),
       datasource: ds.adapter,
+      provider: ds.provider,
+      setId: ds.setId ?? 'custom-catalog',
+      setName: ds.setName ?? ds.provider,
+      seriesCount: ds.seriesMembers?.length ?? ds.countries?.length ?? 1,
+      frequency: ds.frequency,
     }));
-    return { mode: 'browser', metrics: [...datasetMetrics, ...demoMetrics] };
+    return { mode: 'browser', metrics: datasetMetrics };
   }
 
   async listEvents(selector = '*', start = 'now-6h', end = 'now'): Promise<{ events: Event[] }> {
     await this.ensureReady();
-    const [demoEvents, worldEvents] = await Promise.all([
-      this.demoSource.queryEvents({ selector, start, end }),
-      this.sourceRegistry.queryEvents({ selector, start, end }),
-    ]);
+    const worldEvents = await this.sourceRegistry.queryEvents({ selector, start, end });
     return {
-      events: [...worldEvents, ...demoEvents].sort((a, b) => b.start.localeCompare(a.start)),
+      events: worldEvents.sort((a, b) => b.start.localeCompare(a.start)),
     };
   }
 
@@ -536,8 +533,10 @@ export class BrowserRuntime implements ObservatoryRuntime {
     const tg = this.getTagGraph();
     const tag = tg.get(id);
     if (!tag) throw new Error(`Tag not found: ${id}`);
-    const catalog = await this.demoSource.listMetricCatalog();
-    const events = await this.demoSource.queryEvents({ selector: id, start: 'now-6h', end: 'now' });
+    const [{ metrics: catalog }, { events }] = await Promise.all([
+      this.listMetrics(),
+      this.listEvents(id, 'now-24h', 'now'),
+    ]);
     const normId = id.toLowerCase();
     return {
       tag,
@@ -586,32 +585,29 @@ export class BrowserRuntime implements ObservatoryRuntime {
     maxLagMinutes?: number;
   }): Promise<{ target: string; matches: CorrelationMatch[] }> {
     await this.ensureReady();
-    const start = body.start ?? 'now-1h';
-    const end = body.end ?? 'now';
-    const filter = body.service ? `{service="${body.service}"}` : '';
-    const catalog = await this.demoSource.listMetricCatalog();
-    const targetFrame = await this.demoSource.queryMetrics({
-      expr: `${body.targetMetric}${filter}`,
-      start,
-      end,
-      step: '30s',
+    const datasets = await this.sourceRegistry.listDatasets();
+    const targetDs = datasets.find((d) => d.id === body.targetMetric) ?? datasets[0];
+    if (!targetDs) return { target: body.targetMetric, matches: [] };
+    const targetFrame = await this.sourceRegistry.queryDataset({
+      selector: targetDs.id,
+      datasetId: targetDs.id,
+      start: body.start,
+      end: body.end,
     });
-    const targetSeries = targetFrame.series[0];
+    const targetSeries = targetFrame?.series[0];
     if (!targetSeries) return { target: body.targetMetric, matches: [] };
 
+    const peers = datasets
+      .filter((d) => d.id !== targetDs.id && d.frequency === targetDs.frequency)
+      .slice(0, 8);
     const candidateFrames = await Promise.all(
-      catalog
-        .filter((m) => m.name !== body.targetMetric)
-        .map((m) =>
-          this.demoSource.queryMetrics({
-            expr: m.metricType === 'counter' ? `rate(${m.name}${filter}[1m])` : `${m.name}${filter}`,
-            start,
-            end,
-            step: '30s',
-          }),
-        ),
+      peers.map((d) =>
+        this.sourceRegistry
+          .queryDataset({ selector: d.id, datasetId: d.id, start: body.start, end: body.end })
+          .catch(() => null),
+      ),
     );
-    const candidates = candidateFrames.flatMap((f) => f.series);
+    const candidates = candidateFrames.flatMap((f) => f?.series ?? []);
     const matches = correlateSeries(targetSeries, candidates, { maxLagMinutes: body.maxLagMinutes ?? 10 });
     return { target: body.targetMetric, matches };
   }
@@ -626,14 +622,13 @@ export class BrowserRuntime implements ObservatoryRuntime {
     end?: string;
   }): Promise<{ result: EventRelativeResult }> {
     await this.ensureReady();
-    const start = body.start ?? 'now-2h';
+    const start = body.start ?? 'now-24h';
     const end = body.end ?? 'now';
-    const filter = body.service ? `{service="${body.service}"}` : '';
     const [frame, events] = await Promise.all([
-      this.demoSource.queryMetrics({ expr: `${body.metric}${filter}`, start, end, step: '30s' }),
-      this.demoSource.queryEvents({ selector: body.eventTag, start, end }),
+      this.sourceRegistry.queryDataset({ selector: body.metric, datasetId: body.metric, start, end }),
+      this.sourceRegistry.queryEvents({ selector: body.eventTag, start, end }),
     ]);
-    const series = frame.series[0];
+    const series = frame?.series[0];
     if (!series) throw new Error(`No series found for ${body.metric}`);
     const result = computeEventRelative(series, events, {
       eventTag: body.eventTag,
@@ -675,10 +670,7 @@ export class BrowserRuntime implements ObservatoryRuntime {
       rCode: payload.rCode || '',
       expressionAst: payload.expressionAst ?? {
         kind: 'MetricExpr',
-        selector: 'http_request_duration_seconds',
-        start: 'now-1h',
-        end: 'now',
-        step: '30s',
+        selector: 'us_cpi_all_items',
       },
       detector: payload.detector ?? { kind: 'baseline_deviation', sigma: 2.5 },
       cadenceSeconds: payload.cadenceSeconds ?? 60,
@@ -760,9 +752,49 @@ export class BrowserRuntime implements ObservatoryRuntime {
     tag?: string;
     provider?: string;
     worldId?: string;
+    setId?: string;
   }): Promise<{ datasets: CatalogDataset[] }> {
     await this.ensureReady();
     return { datasets: await this.sourceRegistry.listDatasets(filter) };
+  }
+
+  async listMetricSets(): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }> {
+    await this.ensureReady();
+    return {
+      sets: this.sourceRegistry.getMetricSets(),
+      config: this.sourceRegistry.getCatalogConfig(),
+    };
+  }
+
+  async updateCatalogConfig(
+    config: CatalogConfigState,
+  ): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }> {
+    await this.ensureReady();
+    const sets = this.sourceRegistry.updateCatalogConfig(config);
+    const saved = this.sourceRegistry.getCatalogConfig();
+    this.store.saveCatalogConfig(saved);
+    this.store.clearCache(false);
+    return { sets, config: saved };
+  }
+
+  async addCustomCatalogEntry(
+    entry: CustomCatalogEntry,
+  ): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }> {
+    await this.ensureReady();
+    const sets = this.sourceRegistry.addCustomEntry(entry);
+    const saved = this.sourceRegistry.getCatalogConfig();
+    this.store.saveCatalogConfig(saved);
+    return { sets, config: saved };
+  }
+
+  async removeCustomCatalogEntry(
+    id: string,
+  ): Promise<{ sets: MetricSetDefinition[]; config: CatalogConfigState }> {
+    await this.ensureReady();
+    const sets = this.sourceRegistry.removeCustomEntry(id);
+    const saved = this.sourceRegistry.getCatalogConfig();
+    this.store.saveCatalogConfig(saved);
+    return { sets, config: saved };
   }
 
   async listForecasts(query?: ForecastQuery): Promise<{ forecasts: ForecastObservation[] }> {

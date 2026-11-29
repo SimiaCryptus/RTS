@@ -66,6 +66,7 @@ export const COMPOSED_WORLDS: WorldCardDef[] = [
 ];
 
 interface WorldsViewProps {
+  timeRange: string;
   activeWorldId: string;
   onSelectWorld: (worldId: string) => void;
   onOpenInWorkspace: (rCode: string) => void;
@@ -74,6 +75,7 @@ interface WorldsViewProps {
 }
 
 export const WorldsView: React.FC<WorldsViewProps> = ({
+  timeRange,
   activeWorldId,
   onSelectWorld,
   onOpenInWorkspace,
@@ -122,7 +124,9 @@ export const WorldsView: React.FC<WorldsViewProps> = ({
     setLoadingChart(true);
     void api
       .executePlan({
-        ast: { kind: 'MetricExpr', selector: selectedDatasetId },
+        ast: { kind: 'MetricExpr', selector: selectedDatasetId, start: timeRange, end: 'now' },
+        start: timeRange,
+        end: 'now',
         includeBaseline: true,
         includeDetections: true,
       })
@@ -142,7 +146,7 @@ export const WorldsView: React.FC<WorldsViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [selectedDatasetId]);
+  }, [selectedDatasetId, timeRange]);
 
   const handleFileUpload = async (ev: React.ChangeEvent<HTMLInputElement>) => {
     const file = ev.target.files?.[0];
@@ -308,7 +312,7 @@ export const WorldsView: React.FC<WorldsViewProps> = ({
                     className="btn sm primary"
                     onClick={() =>
                       onOpenInWorkspace(
-                        `# Interrogate ${selectedDataset.title}\nx <- measurements("${selectedDataset.id}") |> collect()\nsummary(x)\nplot(x, main = "${selectedDataset.title}")\n`,
+                        `# Interrogate ${selectedDataset.title}\nx <- measurements("${selectedDataset.id}", start = time_window) |> collect()\nsummary(x)\nplot(x, main = "${selectedDataset.title}")\n`,
                       )
                     }
                   >

@@ -5,5 +5,6 @@ export * from './gdelt.js';
 export * from './markets.js';
 export * from './synthetic-worlds.js';
 export * from './upload.js';
+export * from './metric-sets.js';
 export * from './curated-catalog.js';
 export * from './registry.js';

@@ -1,0 +1,89 @@
+id: global-signals
+title: Global Country & Confidence Observatory
+description: Multi-country World Bank macro indicators, Our World in Data trajectories, and Polymarket/Kalshi confidence signals.
+tags:
+  - "#global"
+  - "#gdp"
+  - "#climate"
+  - "#confidence"
+defaultRange: now-5y
+panels:
+  - id: panel-wb-gdp-multi
+    title: World Bank Real GDP Growth (Multi-Country)
+    expressionId: wb_gdp_growth_multi
+    sourceFile: analysis/global-observatory.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: wb_gdp_growth_multi
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: percent
+      yLabel: Real GDP Growth (%)
+
+  - id: panel-owid-co2
+    title: OWID CO₂ Emissions per Capita (Multi-Region)
+    expressionId: owid_co2_per_capita
+    sourceFile: analysis/global-observatory.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: owid_co2_per_capita
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: tonnes
+      yLabel: Tonnes / Capita
+
+  - id: panel-owid-life-exp
+    title: OWID Period Life Expectancy (Multi-Region)
+    expressionId: owid_life_expectancy
+    sourceFile: analysis/global-observatory.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: owid_life_expectancy
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: count
+      yLabel: Years
+
+  - id: panel-poly-recession
+    title: Polymarket US Recession Implied Probability
+    expressionId: polymarket_us_recession
+    sourceFile: analysis/confidence-calibration.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: polymarket_us_recession
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: probability
+      yLabel: Probability
+
+  - id: panel-kalshi-recession
+    title: Kalshi US Recession Implied Probability
+    expressionId: kalshi_us_recession
+    sourceFile: analysis/confidence-calibration.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: kalshi_us_recession
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: probability
+      yLabel: Probability

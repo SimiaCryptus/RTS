@@ -31,7 +31,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
 }) => {
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [dag, setDag] = useState<DependencyGraph>({ nodes: [], edges: [], topologicalOrder: [] });
-  const [activePath, setActivePath] = useState<string>(initialFilePath || 'analysis/checkout-latency.R');
+  const [activePath, setActivePath] = useState<string>(initialFilePath || 'analysis/us-economic-pulse.R');
   const [editorContent, setEditorContent] = useState<string>('');
   const [dirty, setDirty] = useState(false);
   const [jumpLine, setJumpLine] = useState<number | undefined>(undefined);
@@ -124,7 +124,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const handleCreateFile = async () => {
     const clean = newFileName.trim();
     if (!clean) return;
-    const starter = `# ${clean}\n\nsignal <- metrics("#latency") |>\n  where(service == "checkout") |>\n  since("1h")\n\nsummary(signal)\nplot(baseline(signal))\n`;
+    const starter = `# ${clean}\n# Uses global time_window (controlled by the top bar Window selector)\n\nsignal <- measurements("us_cpi_all_items", start = time_window) |>\n  collect()\n\nsummary(signal)\nplot(baseline(signal))\n`;
     const { file, dag: nextDag } = await api.saveWorkspaceFile(clean, starter);
     setFiles((prev) => [...prev.filter((f) => f.path !== file.path), file].sort((a, b) => a.path.localeCompare(b.path)));
     setDag(nextDag);
@@ -245,7 +245,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   onClick={() =>
                     onPromoteMonitor({
                       name: activePath.split('/').pop()?.replace('.R', '') || 'Workspace Monitor',
-                      selector: result?.plans[0]?.resolvedMetrics[0] || 'http_request_duration_seconds',
+                      selector: result?.plans[0]?.resolvedMetrics[0] || 'us_cpi_all_items',
                       rCode: editorContent,
                     })
                   }
@@ -292,8 +292,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           }}
         >
           <span>
-            <code className="mono">Ctrl+Enter</code> Run expression · <code className="mono">Shift+Enter</code> Run &amp; step ·{' '}
-            <code className="mono">Ctrl+S</code> Save · Hover <code className="mono">#tags</code> for TagGraph docs
+            <code className="mono">Ctrl+Enter</code> Run · <code className="mono">Ctrl+S</code> Save ·{' '}
+            <code className="mono">time_window = "{timeRange}"</code>
           </span>
           {result && <span className="mono">Last run: {result.durationMs}ms</span>}
         </div>

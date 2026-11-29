@@ -5,12 +5,14 @@ export class MonitorEngine {
     grafana;
     store;
     getTags;
+    datasetBackend;
     timer = null;
     lastAlertTime = new Map();
-    constructor(grafana, store, getTags) {
+    constructor(grafana, store, getTags, datasetBackend) {
         this.grafana = grafana;
         this.store = store;
         this.getTags = getTags;
+        this.datasetBackend = datasetBackend;
     }
     start(intervalMs = 30_000) {
         if (this.timer)
@@ -47,30 +49,47 @@ export class MonitorEngine {
         if (!mon)
             throw new Error(`Monitor not found: ${monitorId}`);
         const startedMs = Date.now();
-        const catalog = await this.grafana.listMetricCatalog();
+        const [catalog, datasets] = await Promise.all([
+            this.grafana.listMetricCatalog(),
+            this.datasetBackend ? this.datasetBackend.listDatasets() : Promise.resolve([]),
+        ]);
         const plan = planExpression(mon.expressionAst, {
             catalog,
+            datasets,
             tags: this.getTags(),
             defaultStart: mon.lookback || 'now-1h',
             defaultEnd: 'now',
             defaultStep: '30s',
         });
         try {
-            const frames = await Promise.all(plan.pushedQueries.map((q) => plan.mode === 'traceql'
-                ? this.grafana.queryTraceMetrics({
-                    expr: q.promql,
-                    datasource: q.datasource,
-                    start: q.start,
-                    end: q.end,
-                    step: q.step,
-                })
-                : this.grafana.queryMetrics({
-                    expr: q.promql,
-                    datasource: q.datasource,
-                    start: q.start,
-                    end: q.end,
-                    step: q.step,
-                })));
+            const frames = await Promise.all(plan.pushedQueries.map(async (q) => {
+                if (q.datasetId && this.datasetBackend) {
+                    const dsFrame = await this.datasetBackend.queryDataset({
+                        selector: q.metricName,
+                        datasetId: q.datasetId,
+                        start: q.start,
+                        end: q.end,
+                        step: q.step,
+                    });
+                    if (dsFrame)
+                        return dsFrame;
+                }
+                return plan.mode === 'traceql'
+                    ? this.grafana.queryTraceMetrics({
+                        expr: q.promql,
+                        datasource: q.datasource,
+                        start: q.start,
+                        end: q.end,
+                        step: q.step,
+                    })
+                    : this.grafana.queryMetrics({
+                        expr: q.promql,
+                        datasource: q.datasource,
+                        start: q.start,
+                        end: q.end,
+                        step: q.step,
+                    });
+            }));
             const allSeries = frames.flatMap((f) => f.series);
             const registers = [];
             const baselines = [];

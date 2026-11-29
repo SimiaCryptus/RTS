@@ -19,124 +19,53 @@ function seedDefaultMonitors(store) {
     const now = new Date().toISOString();
     const defaults = [
         {
-            id: 'mon-checkout-latency',
-            name: 'Checkout Latency Tail Anomaly',
-            description: 'Detects sustained checkout ingress latency deviations above daily robust baseline.',
-            sourceFile: 'analysis/checkout-latency.R',
-            rCode: `checkout_latency <- metrics("http_request_duration_seconds") |>
-  where(service == "checkout") |>
-  since("1h")
+            id: 'mon-wti-crude-regime',
+            name: 'WTI Crude Oil Regime Deviation',
+            description: 'Detects sustained deviations in WTI crude oil spot price against its robust historical baseline.',
+            sourceFile: 'monitor/macro-regime-watch.R',
+            rCode: `oil <- measurements("wti_crude_oil_price")
 
 monitor(
-  checkout_latency |>
-    anomaly(detector = baseline_deviation(2.4) & quantile_exceedance(0.90)),
-  name = "Checkout Latency Tail Anomaly",
-  cadence = "60s"
+  oil |> anomaly(detector = baseline_deviation(2.3)),
+  name = "WTI Crude Oil Regime Deviation",
+  cadence = "300s"
 )`,
             expressionAst: {
-                kind: 'FilterExpr',
-                predicates: [{ field: 'service', op: '=', value: 'checkout' }],
-                input: {
-                    kind: 'MetricExpr',
-                    selector: 'http_request_duration_seconds',
-                    start: 'now-1h',
-                    end: 'now',
-                    step: '30s',
-                },
+                kind: 'MetricExpr',
+                selector: 'wti_crude_oil_price',
             },
-            detector: {
-                kind: 'and',
-                detectors: [
-                    { kind: 'baseline_deviation', sigma: 2.4 },
-                    { kind: 'quantile_exceedance', q: 0.9 },
-                ],
-            },
-            cadenceSeconds: 60,
-            lookback: 'now-1h',
+            detector: { kind: 'baseline_deviation', sigma: 2.3 },
+            cadenceSeconds: 300,
+            lookback: 'now-24h',
             enabled: true,
-            alertPolicy: { minSeverity: 0.65, debounceMinutes: 10, route: 'inbox' },
-            tags: ['#latency', '#checkout', '#service-health'],
+            alertPolicy: { minSeverity: 0.65, debounceMinutes: 30, route: 'inbox' },
+            tags: ['#energy', '#oil', '#economy'],
             lastState: 'never_run',
             createdAt: now,
             updatedAt: now,
         },
         {
-            id: 'mon-capacity-pressure',
-            name: 'Checkout Capacity Pressure',
-            description: 'Composed trend + quantile exceedance detector over container CPU rate.',
-            sourceFile: 'monitor/capacity-pressure.R',
-            rCode: `capacity_cpu <- metrics("container_cpu_usage_seconds_total") |>
-  where(service == "checkout") |>
-  rate("1m") |>
-  since("1h")
+            id: 'mon-gdelt-inflation-surge',
+            name: 'GDELT Inflation Media Attention Surge',
+            description: 'Monitors global news coverage volume around inflation and recession for robust z-score spikes.',
+            sourceFile: 'monitor/macro-regime-watch.R',
+            rCode: `media <- measurements("gdelt_inflation_attention")
 
 monitor(
-  capacity_cpu |> anomaly(detector = trend() & quantile_exceedance(0.90)),
-  name = "Checkout Capacity Pressure",
-  cadence = "60s"
+  media |> anomaly(detector = zscore(2.5)),
+  name = "GDELT Inflation Media Attention Surge",
+  cadence = "300s"
 )`,
             expressionAst: {
-                kind: 'RateExpr',
-                window: '1m',
-                input: {
-                    kind: 'FilterExpr',
-                    predicates: [{ field: 'service', op: '=', value: 'checkout' }],
-                    input: {
-                        kind: 'MetricExpr',
-                        selector: 'container_cpu_usage_seconds_total',
-                        start: 'now-1h',
-                        end: 'now',
-                        step: '30s',
-                    },
-                },
+                kind: 'MetricExpr',
+                selector: 'gdelt_inflation_attention',
             },
-            detector: {
-                kind: 'and',
-                detectors: [
-                    { kind: 'trend', minSlope: 0.0005, windowPoints: 6 },
-                    { kind: 'quantile_exceedance', q: 0.88 },
-                ],
-            },
-            cadenceSeconds: 60,
-            lookback: 'now-1h',
+            detector: { kind: 'robust_zscore', threshold: 2.5 },
+            cadenceSeconds: 300,
+            lookback: 'now-24h',
             enabled: true,
-            alertPolicy: { minSeverity: 0.6, debounceMinutes: 10, route: 'inbox' },
-            tags: ['#cpu', '#capacity-pressure', '#autoscaling-signal', '#checkout'],
-            lastState: 'never_run',
-            createdAt: now,
-            updatedAt: now,
-        },
-        {
-            id: 'mon-queue-surge',
-            name: 'Checkout Queue Depth Surge',
-            description: 'Alerts when request queue depth exhibits robust z-score > 2.8.',
-            sourceFile: 'analysis/checkout-latency.R',
-            rCode: `checkout_queue <- metrics("service_queue_depth") |>
-  where(service == "checkout") |>
-  since("1h")
-
-monitor(
-  checkout_queue |> anomaly(detector = zscore(2.8)),
-  name = "Checkout Queue Depth Surge",
-  cadence = "90s"
-)`,
-            expressionAst: {
-                kind: 'FilterExpr',
-                predicates: [{ field: 'service', op: '=', value: 'checkout' }],
-                input: {
-                    kind: 'MetricExpr',
-                    selector: 'service_queue_depth',
-                    start: 'now-1h',
-                    end: 'now',
-                    step: '30s',
-                },
-            },
-            detector: { kind: 'robust_zscore', threshold: 2.8 },
-            cadenceSeconds: 90,
-            lookback: 'now-1h',
-            enabled: true,
-            alertPolicy: { minSeverity: 0.7, debounceMinutes: 15, route: 'inbox' },
-            tags: ['#queue-depth', '#capacity-pressure', '#checkout'],
+            alertPolicy: { minSeverity: 0.6, debounceMinutes: 30, route: 'inbox' },
+            tags: ['#media-attention', '#inflation', '#recession'],
             lastState: 'never_run',
             createdAt: now,
             updatedAt: now,
