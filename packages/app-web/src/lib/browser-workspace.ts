@@ -8,6 +8,10 @@ import type {
 import type { IWorkspaceFiles } from '@observatory/workspace';
 
 // Bundle durable starter workspace files directly into the static PWA
+import starterUsPulse from '../../../../observatory/analysis/us-economic-pulse.R?raw';
+import starterGlobalObs from '../../../../observatory/analysis/global-observatory.R?raw';
+import starterConfidenceCal from '../../../../observatory/analysis/confidence-calibration.R?raw';
+import starterIncidentLab from '../../../../observatory/analysis/incident-lab.R?raw';
 import starterCheckoutLatency from '../../../../observatory/analysis/checkout-latency.R?raw';
 import starterServiceHealth from '../../../../observatory/analysis/service-health.R?raw';
 import starterCapacity from '../../../../observatory/analysis/capacity.R?raw';
@@ -20,6 +24,10 @@ const DB_NAME = 'observatory-workspace-v1';
 const STORE_NAME = 'files';
 
 const STARTER_FILES: Record<string, string> = {
+  'analysis/us-economic-pulse.R': starterUsPulse,
+  'analysis/global-observatory.R': starterGlobalObs,
+  'analysis/confidence-calibration.R': starterConfidenceCal,
+  'analysis/incident-lab.R': starterIncidentLab,
   'analysis/checkout-latency.R': starterCheckoutLatency,
   'analysis/service-health.R': starterServiceHealth,
   'analysis/capacity.R': starterCapacity,

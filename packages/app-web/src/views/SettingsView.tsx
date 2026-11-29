@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Cpu, Database, RefreshCw, ShieldCheck, Terminal, XCircle } from 'lucide-react';
+import { CheckCircle2, Cpu, Database, Download, Link2, RefreshCw, ShieldCheck, Terminal, Trash2, Upload, XCircle } from 'lucide-react';
 import type { AppConfig, DataSource, GcxStatus, Provenance } from '@observatory/shared';
-import { api } from '../lib/api';
+import { api, setBridgeUrl } from '../lib/api';
+import type { SerializedOdpkg } from '../lib/browser-workspace';
 
 interface SettingsViewProps {
   onConfigUpdated: () => void;
@@ -13,6 +14,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onConfigUpdated }) =
   const [datasources, setDatasources] = useState<DataSource[]>([]);
   const [storeStats, setStoreStats] = useState<Record<string, number>>({});
   const [provenance, setProvenance] = useState<Provenance[]>([]);
+  const [bridgeInput, setBridgeInput] = useState<string>(
+    () => (typeof localStorage !== 'undefined' ? localStorage.getItem('observatory:bridge-url') || '' : ''),
+  );
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -59,10 +63,118 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onConfigUpdated }) =
     setGcxStatus(status);
   };
 
+  const handleExportOdpkg = async () => {
+    if (!api.exportOdpkg) return;
+    const pkg = await api.exportOdpkg({
+      id: `observatory-workspace-${new Date().toISOString().slice(0, 10)}`,
+      title: 'Observatory Workspace Export',
+      description: 'Portable Observatory Data Package (.odpkg.json)',
+      tags: ['#observatory', '#workspace'],
+    });
+    const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${pkg.manifest.id}.odpkg.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setMessage('Exported portable .odpkg.json workspace bundle.');
+  };
+
+  const handleImportOdpkg = async (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    if (!file || !api.importOdpkg) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as SerializedOdpkg;
+      const res = await api.importOdpkg(parsed);
+      setMessage(`Imported ${res.importedFiles} workspace files from ${file.name}.`);
+      onConfigUpdated();
+    } catch (err) {
+      setMessage(`Import failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      ev.target.value = '';
+    }
+  };
+
+  const handleClearCache = async () => {
+    await api.clearCache?.(false);
+    await load();
+    setMessage('Cleared browser query cache (pinned datasets preserved).');
+  };
+
+  const handleApplyBridge = async (url: string | null) => {
+    setBridgeUrl(url);
+    setBridgeInput(url ?? '');
+    setMessage(url ? `Connected to companion bridge at ${url}.` : 'Switched to 100% in-browser static PWA runtime.');
+    onConfigUpdated();
+    await load();
+  };
+
   if (!config) return <div style={{ padding: 20, color: 'var(--text-muted)' }}>Loading configuration...</div>;
 
   return (
     <div style={{ flex: 1, overflow: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 1020 }}>
+      {/* Browser PWA Storage, Cache & .odpkg Portability */}
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">
+            <Database size={14} color="var(--accent-cyan)" /> Browser PWA Persistence &amp; .odpkg Portability
+          </span>
+          <span className="pill ok">IndexedDB Active</span>
+        </div>
+        <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            Workspaces, registers, monitors, provenance logs, and query caches live locally in your browser (IndexedDB). Export or import portable <code>.odpkg.json</code> bundles to share investigations with zero server storage.
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn primary" onClick={() => void handleExportOdpkg()}>
+              <Download size={12} /> Export .odpkg Bundle
+            </button>
+            <label className="btn" style={{ cursor: 'pointer' }}>
+              <Upload size={12} /> Import .odpkg Bundle
+              <input type="file" accept=".json,.odpkg.json" style={{ display: 'none' }} onChange={(e) => void handleImportOdpkg(e)} />
+            </label>
+            <button className="btn" onClick={() => void handleClearCache()}>
+              <Trash2 size={12} /> Clear Query Cache
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Optional Local Companion Bridge */}
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">
+            <Link2 size={14} color="var(--accent-emerald)" /> Optional Local Companion Bridge (gcx / Private Grafana)
+          </span>
+          <span className={`pill ${api.runtimeMode === 'bridge' ? 'ok' : 'cyan'}`}>
+            {api.runtimeMode === 'bridge' ? 'Bridge Connected' : 'Standalone Browser Mode'}
+          </span>
+        </div>
+        <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            Public datasets run directly in your browser without a server. Optionally point to a local <code>app-node</code> companion (e.g. <code>http://127.0.0.1:4173</code>) or private CORS gateway for authenticated Grafana/<code>gcx</code> access.
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              type="text"
+              placeholder="http://127.0.0.1:4173"
+              value={bridgeInput}
+              onChange={(e) => setBridgeInput(e.target.value)}
+              style={{ flex: 1 }}
+            />
+            <button className="btn primary" onClick={() => void handleApplyBridge(bridgeInput || null)}>
+              Connect Bridge
+            </button>
+            {api.runtimeMode === 'bridge' && (
+              <button className="btn" onClick={() => void handleApplyBridge(null)}>
+                Disconnect
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
       {/* Grafana / gcx Configuration */}
       <div className="card">
         <div className="card-header">

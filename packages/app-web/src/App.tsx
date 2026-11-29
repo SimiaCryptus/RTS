@@ -5,14 +5,19 @@ import {
   CalendarClock,
   Code2,
   Compass,
+  Globe2,
   LayoutDashboard,
   RefreshCw,
   Settings,
   ShieldAlert,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 import type { Event, MetricCatalogEntry, Tag } from '@observatory/shared';
 import { api } from './lib/api';
+import { duckdbBridge, type DuckDBStatus } from './lib/duckdb-bridge';
 import { webrBridge, type WebRChannelMode, type WebRStatus } from './lib/webr-bridge';
+import { WorldsView } from './views/WorldsView';
 import { ExploreView } from './views/ExploreView';
 import { WorkspaceView } from './views/WorkspaceView';
 import { DashboardsView } from './views/DashboardsView';
@@ -20,16 +25,19 @@ import { MonitorsView } from './views/MonitorsView';
 import { EventsView } from './views/EventsView';
 import { SettingsView } from './views/SettingsView';
 
-type NavTab = 'explore' | 'workspace' | 'dashboards' | 'monitors' | 'events' | 'settings';
+type NavTab = 'worlds' | 'explore' | 'workspace' | 'dashboards' | 'monitors' | 'events' | 'settings';
 
 export const App: React.FC = () => {
-  const [nav, setNav] = useState<NavTab>('explore');
+  const [nav, setNav] = useState<NavTab>('worlds');
+  const [activeWorldId, setActiveWorldId] = useState<string>('us-economic-pulse');
   const [timeRange, setTimeRange] = useState<string>('now-1h');
   const [mode, setMode] = useState<'demo' | 'gcx'>('demo');
   const [runtimeMode, setRuntimeMode] = useState<'browser' | 'bridge'>('browser');
   const [webrStatus, setWebrStatus] = useState<WebRStatus>('idle');
   const [webrChannel, setWebrChannel] = useState<WebRChannelMode>('postmessage');
   const [webrError, setWebrError] = useState<string | undefined>(undefined);
+  const [duckdbStatus, setDuckdbStatus] = useState<DuckDBStatus>('idle');
+  const [online, setOnline] = useState<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
 
   const [metrics, setMetrics] = useState<MetricCatalogEntry[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
@@ -77,7 +85,17 @@ export const App: React.FC = () => {
     });
     // Warm up webR in background so first R execution is instant
     void webrBridge.init().catch(() => {});
-    return unsub;
+    const unsubDuck = duckdbBridge.subscribe((s) => setDuckdbStatus(s));
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      unsub();
+      unsubDuck();
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
   }, []);
 
   useEffect(() => {
@@ -126,6 +144,15 @@ export const App: React.FC = () => {
             webR: {webrStatus}
             {webrStatus === 'ready' ? ` (${webrChannel === 'sab' ? 'SAB' : 'PM'})` : ''}
           </span>
+          {duckdbStatus !== 'idle' && (
+            <span className={`pill ${duckdbStatus === 'ready' ? 'ok' : duckdbStatus === 'loading' ? 'warn' : 'alert'}`}>
+              DuckDB: {duckdbStatus}
+            </span>
+          )}
+          <span className={`pill ${online ? 'ok' : 'warn'}`} title={online ? 'Connected to live public APIs' : 'Offline PWA mode (cached & synthetic worlds active)'}>
+            {online ? <Wifi size={11} /> : <WifiOff size={11} />}
+            {online ? 'Online' : 'Offline'}
+          </span>
         </div>
 
         <div className="topbar-right">
@@ -150,6 +177,9 @@ export const App: React.FC = () => {
       <div className="app-body">
         {/* Left Navigation Sidebar (Section 31) */}
         <nav className="sidebar">
+          <button className={`nav-btn ${nav === 'worlds' ? 'active' : ''}`} onClick={() => setNav('worlds')}>
+            <Globe2 size={15} /> Worlds
+          </button>
           <button className={`nav-btn ${nav === 'explore' ? 'active' : ''}`} onClick={() => setNav('explore')}>
             <Compass size={15} /> Explore
           </button>
@@ -176,6 +206,15 @@ export const App: React.FC = () => {
 
         {/* Active View */}
         <main className="main-content">
+          {nav === 'worlds' && (
+            <WorldsView
+              activeWorldId={activeWorldId}
+              onSelectWorld={setActiveWorldId}
+              onOpenInWorkspace={handleOpenInWorkspace}
+              onOpenSourceFile={handleOpenSourceFile}
+              onDatasetsChanged={() => void refreshGlobal()}
+            />
+          )}
           {nav === 'explore' && (
             <ExploreView
               timeRange={timeRange}

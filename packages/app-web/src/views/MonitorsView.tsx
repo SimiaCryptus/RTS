@@ -157,6 +157,19 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+      {api.runtimeMode === 'browser' && (
+        <div
+          style={{
+            padding: '6px 14px',
+            fontSize: 11,
+            color: 'var(--text-secondary)',
+            background: 'rgba(56, 189, 248, 0.08)',
+            borderBottom: '1px solid var(--border-subtle)',
+          }}
+        >
+          <strong>Browser PWA Monitor Mode:</strong> Monitors execute foreground / on-demand in your browser tab (no background server daemon). Calibration history is stored locally in IndexedDB.
+        </div>
+      )}
       <div className="tabs" style={{ justifyContent: 'space-between', alignItems: 'center', paddingRight: 12 }}>
         <div style={{ display: 'flex', gap: 4 }}>
           <button className={`tab ${subTab === 'monitors' ? 'active' : ''}`} onClick={() => setSubTab('monitors')}>
