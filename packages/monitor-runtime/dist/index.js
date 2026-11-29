@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import { randomId, } from '@observatory/shared';
 import { planExpression } from '@observatory/query-planner';
 import { computeBaseline, computeStatisticalRegister, runDetector } from '@observatory/register-runtime';
 export class MonitorEngine {
@@ -96,7 +96,7 @@ export class MonitorEngine {
             if (prov)
                 this.store.recordProvenance(prov);
             const run = {
-                id: `run_${crypto.randomUUID().slice(0, 12)}`,
+                id: `run_${randomId().slice(0, 12)}`,
                 monitorId: mon.id,
                 ranAt: new Date().toISOString(),
                 durationMs: Date.now() - startedMs,
@@ -114,7 +114,7 @@ export class MonitorEngine {
             if (detections.length > 0 && maxSeverity >= mon.alertPolicy.minSeverity && Date.now() - lastAlerted >= debounceMs) {
                 const topDet = detections.reduce((a, b) => (b.severity > a.severity ? b : a), detections[0]);
                 const alertItem = {
-                    id: `alrt_${crypto.randomUUID().slice(0, 10)}`,
+                    id: `alrt_${randomId().slice(0, 10)}`,
                     monitorId: mon.id,
                     monitorName: mon.name,
                     eventId: topDet.id,
@@ -151,7 +151,7 @@ export class MonitorEngine {
         }
         catch (err) {
             const run = {
-                id: `run_${crypto.randomUUID().slice(0, 12)}`,
+                id: `run_${randomId().slice(0, 12)}`,
                 monitorId: mon.id,
                 ranAt: new Date().toISOString(),
                 durationMs: Date.now() - startedMs,

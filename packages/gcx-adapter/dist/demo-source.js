@@ -1,5 +1,4 @@
-import crypto from 'node:crypto';
-import { OBSERVATORY_RUNTIME_VERSION, SEMANTIC_SCHEMA_VERSION, } from '@observatory/shared';
+import { OBSERVATORY_RUNTIME_VERSION, randomId, SEMANTIC_SCHEMA_VERSION, } from '@observatory/shared';
 import { parseDurationSeconds, resolveTimeBound } from './types.js';
 const SERVICES = ['checkout', 'payments', 'inventory', 'api-gateway', 'auth'];
 export const DEMO_METRIC_CATALOG = [
@@ -263,7 +262,7 @@ export class DemoGrafanaSource {
                 services = [pattern];
         }
         const provenance = {
-            id: crypto.randomUUID(),
+            id: randomId(),
             source: [
                 {
                     kind: 'demo-synthetic',

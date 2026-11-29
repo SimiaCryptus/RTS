@@ -1,3 +1,6 @@
+export * from './crypto.js';
+export * from './protocol.js';
+
 export const OBSERVATORY_RUNTIME_VERSION = '0.1.0';
 export const SEMANTIC_SCHEMA_VERSION = '1.0.0';
 export const R_PACKAGE_VERSION = '0.1.0';
@@ -5,12 +8,25 @@ export const R_PACKAGE_VERSION = '0.1.0';
 // --- Provenance & Epistemic Core (Section 4) ---
 
 export interface SourceRef {
-  kind: 'grafana-promql' | 'grafana-traceql' | 'grafana-events' | 'demo-synthetic' | 'workspace-expr';
+  kind:
+    | 'grafana-promql'
+    | 'grafana-traceql'
+    | 'grafana-events'
+    | 'demo-synthetic'
+    | 'workspace-expr'
+    | 'dbnomics'
+    | 'owid-parquet'
+    | 'gdelt-doc'
+    | 'kalshi'
+    | 'polymarket'
+    | 'snapshot'
+    | 'upload';
   datasource?: string;
   query: string;
   start?: string;
   end?: string;
   step?: string;
+  sourceUrl?: string;
 }
 
 export interface Provenance {
@@ -40,6 +56,15 @@ export type Unit =
   | 'requests_per_second'
   | 'count'
   | 'cores'
+  | 'usd'
+  | 'probability'
+  | 'index'
+  | 'bps'
+  | 'tonnes'
+  | 'mwh'
+  | 'barrels'
+  | 'articles'
+  | 'tone'
   | 'unknown';
 
 export interface EntityScope {
@@ -48,6 +73,10 @@ export interface EntityScope {
   region?: string;
   cluster?: string;
   instance?: string;
+  country?: string;
+  sector?: string;
+  market?: string;
+  provider?: string;
   labels?: Record<string, string>;
 }
 
@@ -123,6 +152,9 @@ export type SemanticType =
   | 'event_frame'
   | 'event_relative'
   | 'register'
+  | 'forecast'
+  | 'calibration'
+  | 'revision'
   | 'table';
 
 export interface TimePoint {
@@ -334,7 +366,7 @@ export interface PlotExpr {
 
 export interface QueryPlan {
   cacheKey: string;
-  mode: 'promql' | 'traceql' | 'events';
+  mode: 'promql' | 'traceql' | 'events' | 'local' | 'duckdb' | 'http';
   pushedQueries: Array<{
     metricName: string;
     promql: string;
@@ -342,10 +374,13 @@ export interface QueryPlan {
     end: string;
     step: string;
     datasource?: string;
+    datasetId?: string;
+    adapter?: string;
   }>;
   localSteps: string[];
   resolvedMetrics: string[];
   resolvedTags: TagRef[];
+  resolvedDatasets?: string[];
   diagnostics: SemanticDiagnostic[];
   originalAst: Expr;
 }

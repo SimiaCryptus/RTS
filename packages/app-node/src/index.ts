@@ -20,7 +20,7 @@ import {
   correlateSeries,
   runDetector,
 } from '@observatory/register-runtime';
-import { buildDependencyGraph, ObservatoryStore, TagGraph, WorkspaceFiles } from '@observatory/workspace';
+import { buildDependencyGraph, ObservatoryStore, TagGraph, WorkspaceFiles } from '@observatory/workspace/node';
 import { MonitorEngine } from '@observatory/monitor-runtime';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

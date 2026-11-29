@@ -1,6 +1,6 @@
-import type { AlertInboxItem, BaselineResult, DetectionEvent, MetricSeries, MonitorDefinition, MonitorRun, MonitorSummaryStats, QueryPlan, StatisticalRegister, Tag } from '@observatory/shared';
+import { type AlertInboxItem, type BaselineResult, type DetectionEvent, type MetricSeries, type MonitorDefinition, type MonitorRun, type MonitorSummaryStats, type QueryPlan, type StatisticalRegister, type Tag } from '@observatory/shared';
 import type { GrafanaSource } from '@observatory/gcx-adapter';
-import type { ObservatoryStore } from '@observatory/workspace';
+import type { IObservatoryStore } from '@observatory/workspace';
 export interface MonitorEvaluationResult {
     monitor: MonitorDefinition;
     run: MonitorRun;
@@ -17,7 +17,7 @@ export declare class MonitorEngine {
     private readonly getTags;
     private timer;
     private lastAlertTime;
-    constructor(grafana: GrafanaSource, store: ObservatoryStore, getTags: () => Tag[]);
+    constructor(grafana: GrafanaSource, store: IObservatoryStore, getTags: () => Tag[]);
     start(intervalMs?: number): void;
     stop(): void;
     tickDueMonitors(): Promise<void>;

@@ -1,5 +1,6 @@
 import type { Dashboard, Tag, WorkspaceFile } from '@observatory/shared';
-export declare class WorkspaceFiles {
+import type { IWorkspaceFiles } from './interfaces.js';
+export declare class WorkspaceFiles implements IWorkspaceFiles {
     readonly rootDir: string;
     constructor(rootDir: string);
     private resolveSafe;
@@ -12,4 +13,5 @@ export declare class WorkspaceFiles {
     loadDashboards(): Dashboard[];
     saveDashboard(dashboard: Dashboard): Dashboard;
 }
+export declare const NodeWorkspaceFiles: typeof WorkspaceFiles;
 //# sourceMappingURL=files.d.ts.map

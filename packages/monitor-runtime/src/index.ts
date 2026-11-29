@@ -1,20 +1,20 @@
-import crypto from 'node:crypto';
-import type {
-  AlertInboxItem,
-  BaselineResult,
-  DetectionEvent,
-  MetricSeries,
-  MonitorDefinition,
-  MonitorRun,
-  MonitorSummaryStats,
-  QueryPlan,
-  StatisticalRegister,
-  Tag,
+import {
+  randomId,
+  type AlertInboxItem,
+  type BaselineResult,
+  type DetectionEvent,
+  type MetricSeries,
+  type MonitorDefinition,
+  type MonitorRun,
+  type MonitorSummaryStats,
+  type QueryPlan,
+  type StatisticalRegister,
+  type Tag,
 } from '@observatory/shared';
 import type { GrafanaSource } from '@observatory/gcx-adapter';
 import { planExpression } from '@observatory/query-planner';
 import { computeBaseline, computeStatisticalRegister, runDetector } from '@observatory/register-runtime';
-import type { ObservatoryStore } from '@observatory/workspace';
+import type { IObservatoryStore } from '@observatory/workspace';
 
 export interface MonitorEvaluationResult {
   monitor: MonitorDefinition;
@@ -28,12 +28,12 @@ export interface MonitorEvaluationResult {
 }
 
 export class MonitorEngine {
-  private timer: NodeJS.Timeout | null = null;
+  private timer: ReturnType<typeof setInterval> | null = null;
   private lastAlertTime = new Map<string, number>();
 
   constructor(
     private readonly grafana: GrafanaSource,
-    private readonly store: ObservatoryStore,
+    private readonly store: IObservatoryStore,
     private readonly getTags: () => Tag[],
   ) {}
 
@@ -130,7 +130,7 @@ export class MonitorEngine {
       if (prov) this.store.recordProvenance(prov);
 
       const run: MonitorRun = {
-        id: `run_${crypto.randomUUID().slice(0, 12)}`,
+        id: `run_${randomId().slice(0, 12)}`,
         monitorId: mon.id,
         ranAt: new Date().toISOString(),
         durationMs: Date.now() - startedMs,
@@ -150,7 +150,7 @@ export class MonitorEngine {
       if (detections.length > 0 && maxSeverity >= mon.alertPolicy.minSeverity && Date.now() - lastAlerted >= debounceMs) {
         const topDet = detections.reduce((a, b) => (b.severity > a.severity ? b : a), detections[0]);
         const alertItem: AlertInboxItem = {
-          id: `alrt_${crypto.randomUUID().slice(0, 10)}`,
+          id: `alrt_${randomId().slice(0, 10)}`,
           monitorId: mon.id,
           monitorName: mon.name,
           eventId: topDet.id,
@@ -188,7 +188,7 @@ export class MonitorEngine {
       };
     } catch (err) {
       const run: MonitorRun = {
-        id: `run_${crypto.randomUUID().slice(0, 12)}`,
+        id: `run_${randomId().slice(0, 12)}`,
         monitorId: mon.id,
         ranAt: new Date().toISOString(),
         durationMs: Date.now() - startedMs,

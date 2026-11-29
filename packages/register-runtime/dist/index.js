@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import { randomId, shortHash, } from '@observatory/shared';
 function round(v, digits = 5) {
     if (!Number.isFinite(v))
         return 0;
@@ -146,7 +146,7 @@ export function computeStatisticalRegister(series, window = '1h') {
     const vals = series.samples.map((s) => s.value);
     const primaryTag = series.tags[0] ?? `#${series.name}`;
     return {
-        id: `reg_${crypto.createHash('sha1').update(`${series.id}:${primaryTag}:${window}`).digest('hex').slice(0, 14)}`,
+        id: `reg_${shortHash(`${series.id}:${primaryTag}:${window}`, 14)}`,
         metric: series.name,
         seriesId: series.id,
         tag: primaryTag,
@@ -409,7 +409,7 @@ export function runDetector(series, detector, opts = {}) {
         const severity = Math.min(1, Math.max(0.2, round(1 - Math.exp(-maxScore / 3), 2)));
         const peakPoint = span.reduce((a, b) => (b.score > a.score ? b : a), span[0]);
         events.push({
-            id: `det_${crypto.randomUUID().slice(0, 12)}`,
+            id: `det_${randomId().slice(0, 12)}`,
             monitorId: opts.monitorId ?? 'ad-hoc',
             monitorName: opts.monitorName,
             start: new Date(startTs).toISOString(),

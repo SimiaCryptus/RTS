@@ -11,7 +11,9 @@ import type {
   StatisticalRegister,
 } from '@observatory/shared';
 
-export class ObservatoryStore {
+import type { IObservatoryStore, StoreStats } from './interfaces.js';
+
+export class ObservatoryStore implements IObservatoryStore {
   private db: DatabaseSync;
 
   constructor(dbPath: string) {
@@ -342,15 +344,7 @@ export class ObservatoryStore {
       .run(cacheKey, new Date(now).toISOString(), new Date(now + ttlSeconds * 1000).toISOString(), JSON.stringify(value));
   }
 
-  getStats(): {
-    registers: number;
-    monitors: number;
-    monitorRuns: number;
-    detections: number;
-    unackedAlerts: number;
-    provenanceRecords: number;
-    cachedQueries: number;
-  } {
+  getStats(): StoreStats {
     const count = (sql: string) => Number((this.db.prepare(sql).get() as { c: number }).c);
     return {
       registers: count('SELECT COUNT(*) as c FROM register_state'),
@@ -367,3 +361,5 @@ export class ObservatoryStore {
     this.db.close();
   }
 }
+
+export const NodeObservatoryStore = ObservatoryStore;

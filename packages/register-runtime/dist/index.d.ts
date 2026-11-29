@@ -1,4 +1,4 @@
-import type { BaselineResult, CorrelationMatch, DetectionEvent, DetectorSpec, Event, EventRelativeResult, MetricSeries, Moments, QuantileSketch, RegisterDynamics, StatisticalRegister, TimePoint } from '@observatory/shared';
+import { type BaselineResult, type CorrelationMatch, type DetectionEvent, type DetectorSpec, type Event, type EventRelativeResult, type MetricSeries, type Moments, type QuantileSketch, type RegisterDynamics, type StatisticalRegister, type TimePoint } from '@observatory/shared';
 export declare function quantileSorted(sorted: number[], p: number): number;
 export declare function computeMoments(values: number[]): Moments;
 export declare function computeQuantiles(values: number[]): QuantileSketch;

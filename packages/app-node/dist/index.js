@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { detectGcx, HybridGrafanaSource } from '@observatory/gcx-adapter';
 import { planExpression, seriesFramesToWorldFrame } from '@observatory/query-planner';
 import { computeBaseline, computeEventRelative, computeStatisticalRegister, correlateSeries, runDetector, } from '@observatory/register-runtime';
-import { buildDependencyGraph, ObservatoryStore, TagGraph, WorkspaceFiles } from '@observatory/workspace';
+import { buildDependencyGraph, ObservatoryStore, TagGraph, WorkspaceFiles } from '@observatory/workspace/node';
 import { MonitorEngine } from '@observatory/monitor-runtime';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..', '..', '..');

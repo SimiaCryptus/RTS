@@ -270,4 +270,5 @@ export class ObservatoryStore {
         this.db.close();
     }
 }
+export const NodeObservatoryStore = ObservatoryStore;
 //# sourceMappingURL=store.js.map

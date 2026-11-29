@@ -1,5 +1,6 @@
 import type { AlertInboxItem, AppConfig, DetectionEvent, MonitorDefinition, MonitorRun, Provenance, StatisticalRegister } from '@observatory/shared';
-export declare class ObservatoryStore {
+import type { IObservatoryStore, StoreStats } from './interfaces.js';
+export declare class ObservatoryStore implements IObservatoryStore {
     private db;
     constructor(dbPath: string);
     private initSchema;
@@ -24,15 +25,8 @@ export declare class ObservatoryStore {
     listRecentProvenance(limit?: number): Provenance[];
     getCached<T>(cacheKey: string): T | null;
     setCached(cacheKey: string, value: unknown, ttlSeconds?: number): void;
-    getStats(): {
-        registers: number;
-        monitors: number;
-        monitorRuns: number;
-        detections: number;
-        unackedAlerts: number;
-        provenanceRecords: number;
-        cachedQueries: number;
-    };
+    getStats(): StoreStats;
     close(): void;
 }
+export declare const NodeObservatoryStore: typeof ObservatoryStore;
 //# sourceMappingURL=store.d.ts.map

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
+import nodeCrypto from 'node:crypto';
 import { buildWhitelistedArgs, DemoGrafanaSource } from '@observatory/gcx-adapter';
 import { planExpression, seriesFramesToWorldFrame } from '@observatory/query-planner';
 import {
@@ -12,9 +13,17 @@ import {
   correlateSeries,
   runDetector,
 } from '@observatory/register-runtime';
-import { buildDependencyGraph, ObservatoryStore, TagGraph } from '@observatory/workspace';
+import { buildDependencyGraph, ObservatoryStore, TagGraph } from '@observatory/workspace/node';
 import { MonitorEngine } from '@observatory/monitor-runtime';
-import type { Expr, Tag, WorkspaceFile } from '@observatory/shared';
+import {
+  DEFAULT_LOCAL_CAPABILITIES,
+  randomId,
+  sha256Hex,
+  type CatalogDataset,
+  type Expr,
+  type Tag,
+  type WorkspaceFile,
+} from '@observatory/shared';
 
 const SAMPLE_TAGS: Tag[] = [
   { id: '#resource', name: 'Resource', description: 'infra', parents: [], relations: [], roles: ['infra'] },
@@ -243,5 +252,86 @@ cpu_warn <- cpu |> anomaly(detector = trend())
       store.close();
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('Phase 1: isomorphic crypto & capability-driven query planner', () => {
+  it('computes pure-TS SHA-256 identical to Node crypto and generates valid UUIDs', () => {
+    const samples = ['', 'observatory', 'metrics("#inflation & #us") |> correlate(yield_curve)', 'a'.repeat(1000)];
+    for (const s of samples) {
+      const expected = nodeCrypto.createHash('sha256').update(s).digest('hex');
+      assert.equal(sha256Hex(s), expected);
+    }
+    assert.match(randomId(), /^[0-9a-f-]{36}$/i);
+  });
+
+  it('keeps filter and rate local when source capabilities do not support pushdown', () => {
+    const ast: Expr = {
+      kind: 'RateExpr',
+      window: '5m',
+      input: {
+        kind: 'FilterExpr',
+        predicates: [{ field: 'country', op: '=', value: 'USA' }],
+        input: { kind: 'MetricExpr', selector: 'us_cpi_yoy' },
+      },
+    };
+    const plan = planExpression(ast, {
+      catalog: [],
+      tags: [],
+      capabilities: DEFAULT_LOCAL_CAPABILITIES,
+    });
+    assert.equal(plan.mode, 'local');
+    assert.ok(plan.localSteps.some((s) => s.includes('where(country = USA)')));
+    assert.ok(plan.localSteps.some((s) => s.includes('rate(5m)')));
+    assert.equal(plan.pushedQueries[0].promql, 'us_cpi_yoy');
+  });
+
+  it('resolves compound #tag intersections and emits semantic honesty diagnostics for GDELT & markets', () => {
+    const datasets: CatalogDataset[] = [
+      {
+        id: 'gdelt_ukraine_tone',
+        provider: 'GDELT',
+        adapter: 'gdelt',
+        dataset: 'doc-v2',
+        title: 'Ukraine Media Attention & Tone',
+        description: 'GDELT DOC 2.0 tone timeline',
+        tags: ['#geopolitics', '#ukraine', '#tone'],
+        dimensions: ['country'],
+        unit: 'tone',
+        frequency: 'daily',
+        geography: 'UKR',
+        timeSemantics: 'event-time',
+        sourceUrl: 'https://api.gdeltproject.org',
+        updatedAt: '2026-11-29T00:00:00Z',
+      },
+      {
+        id: 'kalshi_us_recession',
+        provider: 'Kalshi',
+        adapter: 'kalshi',
+        dataset: 'economics',
+        title: 'US Recession Probability',
+        description: 'Prediction market contract',
+        tags: ['#geopolitics', '#ukraine', '#confidence'],
+        dimensions: ['market'],
+        unit: 'probability',
+        frequency: 'hourly',
+        geography: 'USA',
+        timeSemantics: 'market-observation-time',
+        sourceUrl: 'https://api.elections.kalshi.com',
+        updatedAt: '2026-11-29T00:00:00Z',
+      },
+    ];
+
+    const plan = planExpression(
+      { kind: 'MetricExpr', selector: '#geopolitics & #ukraine' },
+      { catalog: [], tags: [], datasets, capabilities: DEFAULT_LOCAL_CAPABILITIES },
+    );
+
+    assert.equal(plan.mode, 'http');
+    assert.deepEqual(plan.resolvedDatasets, ['gdelt_ukraine_tone', 'kalshi_us_recession']);
+    assert.ok(plan.diagnostics.some((d) => d.code === 'GDELT_COVERAGE_NOT_FREQUENCY'));
+    assert.ok(plan.diagnostics.some((d) => d.code === 'GDELT_TONE_NOT_SENTIMENT'));
+    assert.ok(plan.diagnostics.some((d) => d.code === 'MARKET_PRICE_NOT_TRUE_PROB'));
+    assert.ok(plan.diagnostics.some((d) => d.code === 'MIXED_FREQUENCY_JOIN'));
   });
 });

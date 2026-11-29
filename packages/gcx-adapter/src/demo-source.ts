@@ -1,6 +1,6 @@
-import crypto from 'node:crypto';
 import {
   OBSERVATORY_RUNTIME_VERSION,
+  randomId,
   SEMANTIC_SCHEMA_VERSION,
   type AlertDefinition,
   type DataSource,
@@ -311,7 +311,7 @@ export class DemoGrafanaSource implements GrafanaSource {
     }
 
     const provenance = {
-      id: crypto.randomUUID(),
+      id: randomId(),
       source: [
         {
           kind: 'demo-synthetic' as const,

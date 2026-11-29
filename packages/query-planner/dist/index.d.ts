@@ -1,7 +1,9 @@
-import { type Expr, type MetricCatalogEntry, type QueryPlan, type SeriesFrame, type Tag, type TagRef, type WorldFrame } from '@observatory/shared';
+import { type CatalogDataset, type Expr, type MetricCatalogEntry, type QueryPlan, type SeriesFrame, type SourceCapabilities, type Tag, type TagRef, type WorldFrame } from '@observatory/shared';
 export interface PlannerContext {
     catalog: MetricCatalogEntry[];
     tags: Tag[];
+    datasets?: CatalogDataset[];
+    capabilities?: SourceCapabilities;
     grafanaContext?: string;
     defaultDatasource?: string;
     defaultStart?: string;
@@ -9,11 +11,11 @@ export interface PlannerContext {
     defaultStep?: string;
 }
 /**
- * Pushdown Planner (Section 12):
+ * Capability-Driven Pushdown Planner:
  * Splits an analytical R Expression AST into:
- *   1. Grafana-compatible PromQL / TraceQL pushdown queries (filtering, rate, delta, label grouping, basic aggregations)
- *   2. Local webR / RegisterRuntime steps (quantiles, registers, baselines, detectors, event-relative, arbitrary R)
- * Also runs Semantic Statistical Typing diagnostics (Section 46).
+ *   1. Source-native pushed queries (when advertised by SourceCapabilities: PromQL/TraceQL/DuckDB/HTTP)
+ *   2. Local webR / DuckDB-WASM / RegisterRuntime steps (filters/rate when not pushable, quantiles, registers, baselines, detectors)
+ * Also runs Semantic Statistical Typing & Public-Data Honesty Diagnostics.
  */
 export declare function planExpression(ast: Expr, ctx: PlannerContext): QueryPlan;
 export declare function computeCacheKey(ast: Expr, ctx: Pick<PlannerContext, 'grafanaContext' | 'defaultDatasource'>, start: string, end: string, step: string): string;

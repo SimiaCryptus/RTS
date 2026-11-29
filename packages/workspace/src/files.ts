@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import type { Dashboard, Tag, WorkspaceFile } from '@observatory/shared';
+import type { IWorkspaceFiles } from './interfaces.js';
 
 const SUBDIRS: Array<{ dir: string; kind: WorkspaceFile['kind'] }> = [
   { dir: 'analysis', kind: 'analysis' },
@@ -11,7 +12,7 @@ const SUBDIRS: Array<{ dir: string; kind: WorkspaceFile['kind'] }> = [
   { dir: 'config', kind: 'config' },
 ];
 
-export class WorkspaceFiles {
+export class WorkspaceFiles implements IWorkspaceFiles {
   constructor(public readonly rootDir: string) {
     fs.mkdirSync(rootDir, { recursive: true });
     for (const sub of SUBDIRS) {
@@ -133,3 +134,5 @@ export class WorkspaceFiles {
     return { ...dashboard, sourceFile: filename };
   }
 }
+
+export const NodeWorkspaceFiles = WorkspaceFiles;

@@ -137,4 +137,5 @@ export class WorkspaceFiles {
         return { ...dashboard, sourceFile: filename };
     }
 }
+export const NodeWorkspaceFiles = WorkspaceFiles;
 //# sourceMappingURL=files.js.map

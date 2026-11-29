@@ -1,13 +1,16 @@
+export * from './crypto.js';
+export * from './protocol.js';
 export declare const OBSERVATORY_RUNTIME_VERSION = "0.1.0";
 export declare const SEMANTIC_SCHEMA_VERSION = "1.0.0";
 export declare const R_PACKAGE_VERSION = "0.1.0";
 export interface SourceRef {
-    kind: 'grafana-promql' | 'grafana-traceql' | 'grafana-events' | 'demo-synthetic' | 'workspace-expr';
+    kind: 'grafana-promql' | 'grafana-traceql' | 'grafana-events' | 'demo-synthetic' | 'workspace-expr' | 'dbnomics' | 'owid-parquet' | 'gdelt-doc' | 'kalshi' | 'polymarket' | 'snapshot' | 'upload';
     datasource?: string;
     query: string;
     start?: string;
     end?: string;
     step?: string;
+    sourceUrl?: string;
 }
 export interface Provenance {
     id: string;
@@ -22,13 +25,17 @@ export interface Provenance {
 }
 export type EpistemicStatus = 'observed' | 'derived' | 'detected' | 'expected' | 'disconfirmed';
 export type MetricType = 'counter' | 'gauge' | 'histogram' | 'summary' | 'unknown';
-export type Unit = 'seconds' | 'milliseconds' | 'ratio' | 'percent' | 'bytes' | 'requests_per_second' | 'count' | 'cores' | 'unknown';
+export type Unit = 'seconds' | 'milliseconds' | 'ratio' | 'percent' | 'bytes' | 'requests_per_second' | 'count' | 'cores' | 'usd' | 'probability' | 'index' | 'bps' | 'tonnes' | 'mwh' | 'barrels' | 'articles' | 'tone' | 'unknown';
 export interface EntityScope {
     env?: string;
     service?: string;
     region?: string;
     cluster?: string;
     instance?: string;
+    country?: string;
+    sector?: string;
+    market?: string;
+    provider?: string;
     labels?: Record<string, string>;
 }
 export type Scope = EntityScope;
@@ -85,7 +92,7 @@ export interface ColumnSchema {
     tags?: TagRef[];
 }
 export type WorldFrameRow = Record<string, string | number | boolean | null>;
-export type SemanticType = 'timeseries' | 'distribution' | 'summary' | 'correlation' | 'event_frame' | 'event_relative' | 'register' | 'table';
+export type SemanticType = 'timeseries' | 'distribution' | 'summary' | 'correlation' | 'event_frame' | 'event_relative' | 'register' | 'forecast' | 'calibration' | 'revision' | 'table';
 export interface TimePoint {
     timestamp: number;
     value: number;
@@ -249,7 +256,7 @@ export interface PlotExpr {
 }
 export interface QueryPlan {
     cacheKey: string;
-    mode: 'promql' | 'traceql' | 'events';
+    mode: 'promql' | 'traceql' | 'events' | 'local' | 'duckdb' | 'http';
     pushedQueries: Array<{
         metricName: string;
         promql: string;
@@ -257,10 +264,13 @@ export interface QueryPlan {
         end: string;
         step: string;
         datasource?: string;
+        datasetId?: string;
+        adapter?: string;
     }>;
     localSteps: string[];
     resolvedMetrics: string[];
     resolvedTags: TagRef[];
+    resolvedDatasets?: string[];
     diagnostics: SemanticDiagnostic[];
     originalAst: Expr;
 }

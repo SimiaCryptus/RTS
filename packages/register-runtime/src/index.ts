@@ -1,19 +1,20 @@
-import crypto from 'node:crypto';
-import type {
-  BaselinePoint,
-  BaselineResult,
-  CorrelationMatch,
-  DetectionEvent,
-  DetectorSpec,
-  Event,
-  EventRelativePoint,
-  EventRelativeResult,
-  MetricSeries,
-  Moments,
-  QuantileSketch,
-  RegisterDynamics,
-  StatisticalRegister,
-  TimePoint,
+import {
+  randomId,
+  shortHash,
+  type BaselinePoint,
+  type BaselineResult,
+  type CorrelationMatch,
+  type DetectionEvent,
+  type DetectorSpec,
+  type Event,
+  type EventRelativePoint,
+  type EventRelativeResult,
+  type MetricSeries,
+  type Moments,
+  type QuantileSketch,
+  type RegisterDynamics,
+  type StatisticalRegister,
+  type TimePoint,
 } from '@observatory/shared';
 
 function round(v: number, digits = 5): number {
@@ -167,7 +168,7 @@ export function computeStatisticalRegister(series: MetricSeries, window = '1h'):
   const vals = series.samples.map((s) => s.value);
   const primaryTag = series.tags[0] ?? `#${series.name}`;
   return {
-    id: `reg_${crypto.createHash('sha1').update(`${series.id}:${primaryTag}:${window}`).digest('hex').slice(0, 14)}`,
+    id: `reg_${shortHash(`${series.id}:${primaryTag}:${window}`, 14)}`,
     metric: series.name,
     seriesId: series.id,
     tag: primaryTag,
@@ -460,7 +461,7 @@ export function runDetector(
     const peakPoint = span.reduce((a, b) => (b.score > a.score ? b : a), span[0]);
 
     events.push({
-      id: `det_${crypto.randomUUID().slice(0, 12)}`,
+      id: `det_${randomId().slice(0, 12)}`,
       monitorId: opts.monitorId ?? 'ad-hoc',
       monitorName: opts.monitorName,
       start: new Date(startTs).toISOString(),

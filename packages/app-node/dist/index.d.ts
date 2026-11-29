@@ -1,7 +1,7 @@
 import http from 'node:http';
 import type { AppConfig } from '@observatory/shared';
 import { HybridGrafanaSource } from '@observatory/gcx-adapter';
-import { ObservatoryStore, TagGraph, WorkspaceFiles } from '@observatory/workspace';
+import { ObservatoryStore, TagGraph, WorkspaceFiles } from '@observatory/workspace/node';
 import { MonitorEngine } from '@observatory/monitor-runtime';
 export interface ServerContext {
     config: AppConfig;
