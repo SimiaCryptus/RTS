@@ -12,6 +12,16 @@ import starterUsPulse from '../../../../observatory/analysis/us-economic-pulse.R
 import starterGlobalObs from '../../../../observatory/analysis/global-observatory.R?raw';
 import starterConfidenceCal from '../../../../observatory/analysis/confidence-calibration.R?raw';
 import starterIncidentLab from '../../../../observatory/analysis/incident-lab.R?raw';
+import starterInflationRates from '../../../../observatory/analysis/inflation-and-rates.R?raw';
+import starterLaborIndustrial from '../../../../observatory/analysis/labor-and-industrial.R?raw';
+import starterEnergyOil from '../../../../observatory/analysis/energy-and-oil-spread.R?raw';
+import starterEquitiesVol from '../../../../observatory/analysis/equities-and-volatility.R?raw';
+import starterCrossAsset from '../../../../observatory/analysis/cross-asset-hedges.R?raw';
+import starterGlobalMacro from '../../../../observatory/analysis/global-macro-comparison.R?raw';
+import starterClimateEnergy from '../../../../observatory/analysis/climate-and-energy-transition.R?raw';
+import starterMediaMarkets from '../../../../observatory/analysis/media-attention-vs-markets.R?raw';
+import starterPredictionMarkets from '../../../../observatory/analysis/prediction-markets-overview.R?raw';
+import starterMemoryForensics from '../../../../observatory/analysis/memory-leak-forensics.R?raw';
 import starterMacroMonitor from '../../../../observatory/monitor/macro-regime-watch.R?raw';
 import starterMacroDashboard from '../../../../observatory/dashboards/macro-observatory.yaml?raw';
 import starterGlobalDashboard from '../../../../observatory/dashboards/global-signals.yaml?raw';
@@ -34,6 +44,16 @@ const STARTER_FILES: Record<string, string> = {
   'analysis/global-observatory.R': starterGlobalObs,
   'analysis/confidence-calibration.R': starterConfidenceCal,
   'analysis/incident-lab.R': starterIncidentLab,
+  'analysis/inflation-and-rates.R': starterInflationRates,
+  'analysis/labor-and-industrial.R': starterLaborIndustrial,
+  'analysis/energy-and-oil-spread.R': starterEnergyOil,
+  'analysis/equities-and-volatility.R': starterEquitiesVol,
+  'analysis/cross-asset-hedges.R': starterCrossAsset,
+  'analysis/global-macro-comparison.R': starterGlobalMacro,
+  'analysis/climate-and-energy-transition.R': starterClimateEnergy,
+  'analysis/media-attention-vs-markets.R': starterMediaMarkets,
+  'analysis/prediction-markets-overview.R': starterPredictionMarkets,
+  'analysis/memory-leak-forensics.R': starterMemoryForensics,
   'monitor/macro-regime-watch.R': starterMacroMonitor,
   'dashboards/macro-observatory.yaml': starterMacroDashboard,
   'dashboards/global-signals.yaml': starterGlobalDashboard,
