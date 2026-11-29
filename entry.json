@@ -1,0 +1,13 @@
+{
+    "id": "observatory",
+    "title": "Observatory",
+    "pitch": "WebR-based data monitoring",
+    "tags": [
+    ],
+    "category": "tool",
+    "href": "https://rts.cognotik.com/",
+    "readme": "TOOL_README.md",
+    "section": "tools",
+    "icon": "RTS",
+    "launchLabel": "Open Observatory"
+}
