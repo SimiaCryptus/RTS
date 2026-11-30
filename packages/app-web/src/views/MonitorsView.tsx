@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bell, CheckCircle2, Play, Plus, ShieldAlert, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react';
 import type { AlertInboxItem, DetectorSpec, Event, Expr, MetricCatalogEntry } from '@observatory/shared';
 import { api, type MonitorDetailResponse, type MonitorWithSummary } from '../lib/api';
+import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
 import { TimeSeriesChart } from '../components/TimeSeriesChart';
 
 interface MonitorsViewProps {
@@ -19,9 +20,16 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
   onPresetConsumed,
   onInboxChanged,
 }) => {
-  const [subTab, setSubTab] = useState<'monitors' | 'inbox'>('monitors');
+  useUrlSearch();
+  const subTab: 'monitors' | 'inbox' = getUrlParam('sub') === 'inbox' ? 'inbox' : 'monitors';
+  const selectedId = getUrlParam('monitor') ?? '';
+
+  const setSubTab = (next: 'monitors' | 'inbox') =>
+    updateUrlParams({ sub: next === 'monitors' ? null : next }, { push: true });
+  const setSelectedId = (id: string, push = true) =>
+    updateUrlParams({ monitor: id || null }, { push });
+
   const [monitors, setMonitors] = useState<MonitorWithSummary[]>([]);
-  const [selectedId, setSelectedId] = useState<string>('');
   const [detail, setDetail] = useState<MonitorDetailResponse | null>(null);
   const [inbox, setInbox] = useState<AlertInboxItem[]>([]);
   const [runningId, setRunningId] = useState<string | null>(null);
@@ -38,8 +46,9 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
     const [mRes, aRes] = await Promise.all([api.listMonitors(), api.listAlertInbox()]);
     setMonitors(mRes.monitors);
     setInbox(aRes.alerts);
-    if (!selectedId && mRes.monitors[0]) {
-      setSelectedId(mRes.monitors[0].id);
+    const currentId = getUrlParam('monitor') ?? '';
+    if ((!currentId || !mRes.monitors.some((m) => m.id === currentId)) && mRes.monitors[0]) {
+      setSelectedId(mRes.monitors[0].id, false);
     }
   };
 

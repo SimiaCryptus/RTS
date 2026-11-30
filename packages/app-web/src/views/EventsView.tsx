@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CalendarClock, Play } from 'lucide-react';
 import type { Event, EventRelativeResult, MetricCatalogEntry } from '@observatory/shared';
 import { api } from '../lib/api';
+import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
 import { EventRelativeChart } from '../components/EventRelativeChart';
 
 interface EventsViewProps {
@@ -10,12 +11,29 @@ interface EventsViewProps {
 }
 
 export const EventsView: React.FC<EventsViewProps> = ({ events, metrics }) => {
-  const [selectedMetric, setSelectedMetric] = useState(metrics[0]?.name || 'wti_crude_oil_price');
-  const [selectedEventTag, setSelectedEventTag] = useState('#geopolitics');
-  const [beforeMin, setBeforeMin] = useState(10);
-  const [afterMin, setAfterMin] = useState(20);
+  useUrlSearch();
+  const selectedMetric = getUrlParam('metric') || metrics[0]?.name || 'wti_crude_oil_price';
+  const selectedEventTag = getUrlParam('tag') || '#geopolitics';
+  const rawBefore = Number(getUrlParam('before'));
+  const beforeMin = Number.isFinite(rawBefore) && rawBefore > 0 ? rawBefore : 10;
+  const rawAfter = Number(getUrlParam('after'));
+  const afterMin = Number.isFinite(rawAfter) && rawAfter > 0 ? rawAfter : 20;
+
+  const setSelectedMetric = (val: string) => updateUrlParams({ metric: val }, { push: false });
+  const setSelectedEventTag = (val: string) => updateUrlParams({ tag: val }, { push: false });
+  const setBeforeMin = (val: number) =>
+    updateUrlParams({ before: val === 10 || !Number.isFinite(val) ? null : val }, { push: false });
+  const setAfterMin = (val: number) =>
+    updateUrlParams({ after: val === 20 || !Number.isFinite(val) ? null : val }, { push: false });
+
   const [result, setResult] = useState<EventRelativeResult | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!getUrlParam('metric') && selectedMetric) {
+      updateUrlParams({ metric: selectedMetric, tag: selectedEventTag }, { push: false });
+    }
+  }, [selectedMetric, selectedEventTag]);
 
   const runAnalysis = async () => {
     setLoading(true);

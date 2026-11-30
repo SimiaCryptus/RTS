@@ -1,22 +1,32 @@
-import React, { useEffect, useState } from 'react';
-import { FileCode2, FolderTree, GitFork, Play, Plus, Save } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { FileCode2, FolderTree, GitFork, Play, Plus, Save, X } from 'lucide-react';
 import type { DependencyGraph, Event, ExpressionNodeMeta, MetricCatalogEntry, Tag, WorkspaceFile } from '@observatory/shared';
 import { api } from '../lib/api';
 import { webrBridge, type REvalResult } from '../lib/webr-bridge';
+import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
 import { MonacoREditor } from '../components/MonacoREditor';
 import { TimeSeriesChart } from '../components/TimeSeriesChart';
 import { DataframeGrid } from '../components/DataframeGrid';
 import { DagView } from '../components/DagView';
+
+export interface InjectedWorkspaceDraft {
+  id: number;
+  code: string;
+  suggestedName?: string;
+}
+
+type ResultTab = 'chart' | 'plot' | 'dataframe' | 'console' | 'registers' | 'provenance';
+const VALID_RESULT_TABS: readonly ResultTab[] = ['chart', 'plot', 'dataframe', 'console', 'registers', 'provenance'];
+const UNTITLED_URI = 'observatory:///__untitled__.R';
 
 interface WorkspaceViewProps {
   timeRange: string;
   tags: Tag[];
   metrics: MetricCatalogEntry[];
   events: Event[];
-  initialFilePath?: string;
-  injectedSnippet?: string | null;
-  onSnippetConsumed?: () => void;
-  onPromoteMonitor: (preset: { name: string; selector: string; rCode: string }) => void;
+  injectedDraft?: InjectedWorkspaceDraft | null;
+  onDraftConsumed?: () => void;
+  onPromoteMonitor: (preset: { name: string; selector: string; service?: string; rCode: string }) => void;
 }
 
 export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
@@ -24,87 +34,196 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   tags,
   metrics,
   events,
-  initialFilePath,
-  injectedSnippet,
-  onSnippetConsumed,
+  injectedDraft,
+  onDraftConsumed,
   onPromoteMonitor,
 }) => {
+  useUrlSearch();
+
+  const urlFile = getUrlParam('file') ?? '';
+  const urlUntitled = getUrlParam('untitled') === '1';
+  const centerMode: 'editor' | 'dag' = getUrlParam('mode') === 'dag' ? 'dag' : 'editor';
+  const rawOut = getUrlParam('out');
+  const resultTab: ResultTab =
+    rawOut && (VALID_RESULT_TABS as readonly string[]).includes(rawOut)
+      ? (rawOut as ResultTab)
+      : 'chart';
+  const rawLine = Number(getUrlParam('line'));
+  const jumpLine = Number.isFinite(rawLine) && rawLine > 0 ? rawLine : undefined;
+
+  const setCenterMode = (mode: 'editor' | 'dag') =>
+    updateUrlParams({ mode: mode === 'editor' ? null : mode }, { push: true });
+  const setResultTab = (tab: ResultTab) =>
+    updateUrlParams({ out: tab === 'chart' ? null : tab }, { push: false });
+
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [dag, setDag] = useState<DependencyGraph>({ nodes: [], edges: [], topologicalOrder: [] });
-  const [activePath, setActivePath] = useState<string>(initialFilePath || 'analysis/us-economic-pulse.R');
-  const [editorContent, setEditorContent] = useState<string>('');
-  const [dirty, setDirty] = useState(false);
-  const [jumpLine, setJumpLine] = useState<number | undefined>(undefined);
-  const [centerMode, setCenterMode] = useState<'editor' | 'dag'>('editor');
+
+  // In-memory untitled script draft — never persisted until named and explicitly saved
+  const [untitledDraft, setUntitledDraft] = useState<{ content: string; suggestedName: string } | null>(() =>
+    injectedDraft
+      ? {
+          content: injectedDraft.code,
+          suggestedName: injectedDraft.suggestedName || 'analysis/untitled-analysis.R',
+        }
+      : null,
+  );
+  const lastConsumedDraftIdRef = useRef<number | null>(injectedDraft?.id ?? null);
+
+  const isViewingUntitled = Boolean(untitledDraft) && (urlUntitled || !urlFile);
+  const activePath = isViewingUntitled ? '' : urlFile;
+
+  const [editorContent, setEditorContent] = useState<string>(() =>
+    injectedDraft ? injectedDraft.code : '',
+  );
+  const [dirty, setDirty] = useState<boolean>(() => Boolean(injectedDraft));
 
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<REvalResult | null>(null);
-  const [resultTab, setResultTab] = useState<'chart' | 'plot' | 'dataframe' | 'console' | 'registers' | 'provenance'>('chart');
 
   const [newFileModal, setNewFileModal] = useState(false);
   const [newFileName, setNewFileName] = useState('analysis/custom-investigation.R');
 
-  const loadWorkspace = async () => {
-    const [filesRes, dagRes] = await Promise.all([api.listWorkspaceFiles(), api.getDag()]);
-    setFiles(filesRes.files);
-    setDag(dagRes.dag);
-    const target =
-      filesRes.files.find((f) => f.path === activePath) ??
-      filesRes.files.find((f) => f.path.endsWith('.R')) ??
-      filesRes.files[0];
-    if (target) {
-      setActivePath(target.path);
-      setEditorContent(target.content);
-      setDirty(false);
-    }
-  };
+  const [saveAsModal, setSaveAsModal] = useState(false);
+  const [saveAsName, setSaveAsName] = useState('analysis/untitled-analysis.R');
+  const [saveAsError, setSaveAsError] = useState<string | null>(null);
 
+  // Consume initial injectedDraft on mount
   useEffect(() => {
-    void loadWorkspace();
+    if (injectedDraft && lastConsumedDraftIdRef.current === injectedDraft.id) {
+      onDraftConsumed?.();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Handle subsequent injectedDraft updates while WorkspaceView is mounted
   useEffect(() => {
-    if (initialFilePath && files.some((f) => f.path === initialFilePath)) {
-      const f = files.find((item) => item.path === initialFilePath)!;
-      setActivePath(f.path);
-      setEditorContent(f.content);
+    if (!injectedDraft || injectedDraft.id === lastConsumedDraftIdRef.current) return;
+    lastConsumedDraftIdRef.current = injectedDraft.id;
+    const suggested = injectedDraft.suggestedName || 'analysis/untitled-analysis.R';
+    setUntitledDraft({ content: injectedDraft.code, suggestedName: suggested });
+    setEditorContent(injectedDraft.code);
+    setDirty(true);
+    setResult(null);
+    updateUrlParams({ file: null, untitled: '1', mode: null, line: null }, { push: false });
+    onDraftConsumed?.();
+  }, [injectedDraft, onDraftConsumed]);
+
+  // Load workspace files and DAG on mount
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all([api.listWorkspaceFiles(), api.getDag()]).then(([filesRes, dagRes]) => {
+      if (cancelled) return;
+      setFiles(filesRes.files);
+      setDag(dagRes.dag);
+
+      // Do not clobber an active untitled draft when files finish loading
+      if (getUrlParam('untitled') === '1' && lastConsumedDraftIdRef.current !== null) {
+        return;
+      }
+
+      const requestedFile = getUrlParam('file');
+      const target =
+        (requestedFile ? filesRes.files.find((f) => f.path === requestedFile) : undefined) ??
+        filesRes.files.find((f) => f.path === 'analysis/us-economic-pulse.R') ??
+        filesRes.files.find((f) => f.path.endsWith('.R')) ??
+        filesRes.files[0];
+
+      if (target) {
+        setEditorContent(target.content);
+        setDirty(false);
+        if (requestedFile !== target.path) {
+          updateUrlParams({ file: target.path, untitled: null }, { push: false });
+        }
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Sync editor content when URL `file` or `untitled` changes (e.g. Back/Forward or external file link)
+  useEffect(() => {
+    if (isViewingUntitled && untitledDraft) {
+      setEditorContent(untitledDraft.content);
+      setDirty(true);
+      return;
+    }
+    if (!urlFile || files.length === 0) return;
+    const match = files.find((f) => f.path === urlFile);
+    if (match) {
+      setEditorContent(match.content);
       setDirty(false);
     }
-  }, [initialFilePath, files]);
-
-  useEffect(() => {
-    if (injectedSnippet) {
-      const targetPath = 'analysis/explore-scratch.R';
-      const content = `# Exported from Observatory Explore\n${injectedSnippet}\n`;
-      void api.saveWorkspaceFile(targetPath, content).then(({ file, dag: nextDag }) => {
-        setFiles((prev) => {
-          const exists = prev.some((f) => f.path === file.path);
-          return exists ? prev.map((f) => (f.path === file.path ? file : f)) : [...prev, file];
-        });
-        setDag(nextDag);
-        setActivePath(file.path);
-        setEditorContent(file.content);
-        setDirty(false);
-        onSnippetConsumed?.();
-      });
-    }
-  }, [injectedSnippet, onSnippetConsumed]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlFile, isViewingUntitled, files]);
 
   const handleSelectFile = (f: WorkspaceFile) => {
-    setActivePath(f.path);
     setEditorContent(f.content);
     setDirty(false);
-    setJumpLine(undefined);
-    setCenterMode('editor');
+    updateUrlParams({ file: f.path, untitled: null, line: null, mode: null }, { push: true });
+  };
+
+  const handleSelectUntitled = () => {
+    if (!untitledDraft) return;
+    setEditorContent(untitledDraft.content);
+    setDirty(true);
+    updateUrlParams({ file: null, untitled: '1', line: null, mode: null }, { push: true });
+  };
+
+  const handleDiscardUntitled = () => {
+    setUntitledDraft(null);
+    lastConsumedDraftIdRef.current = null;
+    if (isViewingUntitled) {
+      const fallback =
+        files.find((f) => f.path === 'analysis/us-economic-pulse.R') ??
+        files.find((f) => f.path.endsWith('.R')) ??
+        files[0];
+      if (fallback) {
+        setEditorContent(fallback.content);
+        setDirty(false);
+        updateUrlParams({ file: fallback.path, untitled: null, line: null }, { push: false });
+      } else {
+        setEditorContent('');
+        setDirty(false);
+        updateUrlParams({ file: null, untitled: null, line: null }, { push: false });
+      }
+    }
   };
 
   const handleSave = async () => {
+    if (isViewingUntitled) {
+      setSaveAsName(untitledDraft?.suggestedName || 'analysis/untitled-analysis.R');
+      setSaveAsError(null);
+      setSaveAsModal(true);
+      return;
+    }
     if (!activePath) return;
     const { file, dag: nextDag } = await api.saveWorkspaceFile(activePath, editorContent);
     setFiles((prev) => prev.map((f) => (f.path === file.path ? file : f)));
     setDag(nextDag);
     setDirty(false);
+  };
+
+  const handleConfirmSaveAs = async () => {
+    const clean = saveAsName.trim().replace(/^\/+/, '');
+    if (!clean) {
+      setSaveAsError('Please enter a file path (e.g. analysis/my-script.R).');
+      return;
+    }
+    const contentToSave = untitledDraft?.content ?? editorContent;
+    const { file, dag: nextDag } = await api.saveWorkspaceFile(clean, contentToSave);
+    setFiles((prev) =>
+      [...prev.filter((f) => f.path !== file.path), file].sort((a, b) => a.path.localeCompare(b.path)),
+    );
+    setDag(nextDag);
+    setUntitledDraft(null);
+    lastConsumedDraftIdRef.current = null;
+    setEditorContent(file.content);
+    setDirty(false);
+    setSaveAsModal(false);
+    setSaveAsError(null);
+    updateUrlParams({ file: file.path, untitled: null, line: null }, { push: true });
   };
 
   const handleRunCode = async (code: string) => {
@@ -128,20 +247,21 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     const { file, dag: nextDag } = await api.saveWorkspaceFile(clean, starter);
     setFiles((prev) => [...prev.filter((f) => f.path !== file.path), file].sort((a, b) => a.path.localeCompare(b.path)));
     setDag(nextDag);
-    setActivePath(file.path);
     setEditorContent(file.content);
     setDirty(false);
     setNewFileModal(false);
+    updateUrlParams({ file: file.path, untitled: null, line: null, mode: null }, { push: true });
   };
 
   const handleJumpDagNode = (node: ExpressionNodeMeta) => {
     const target = files.find((f) => f.path === node.filePath);
     if (target) {
-      setActivePath(target.path);
       setEditorContent(target.content);
       setDirty(false);
-      setJumpLine(node.line);
-      setCenterMode('editor');
+      updateUrlParams(
+        { file: target.path, untitled: null, line: node.line, mode: null },
+        { push: true },
+      );
     }
   };
 
@@ -152,8 +272,13 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
     return acc;
   }, {});
 
-  const activeFileObj = files.find((f) => f.path === activePath);
-  const lang = activePath.endsWith('.yaml') || activePath.endsWith('.yml') ? 'yaml' : 'r';
+  const activeFileObj = !isViewingUntitled ? files.find((f) => f.path === activePath) : undefined;
+  const lang = !isViewingUntitled && (activePath.endsWith('.yaml') || activePath.endsWith('.yml')) ? 'yaml' : 'r';
+  const editorUri = isViewingUntitled ? UNTITLED_URI : `observatory:///${activePath || 'analysis/us-economic-pulse.R'}`;
+  const displayLabel = isViewingUntitled
+    ? 'untitled.R'
+    : activeFileObj?.uri || `observatory:///${activePath}`;
+  const runButtonLabel = isViewingUntitled ? 'untitled.R' : activePath.split('/').pop() || 'script.R';
 
   return (
     <div className="workspace-grid">
@@ -169,6 +294,47 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </div>
 
         <div style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {/* Unsaved untitled draft section */}
+          {untitledDraft && (
+            <div>
+              <div
+                style={{
+                  fontSize: 10,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  color: 'var(--accent-amber)',
+                  marginBottom: 4,
+                  paddingLeft: 6,
+                }}
+              >
+                Unsaved Draft
+              </div>
+              <div
+                className={`list-item ${isViewingUntitled ? 'active' : ''}`}
+                onClick={handleSelectUntitled}
+                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, padding: '5px 8px' }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                  <FileCode2 size={13} color="var(--accent-amber)" style={{ flexShrink: 0 }} />
+                  <span className="mono" style={{ fontSize: 11.5, fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    untitled.R
+                  </span>
+                </span>
+                <button
+                  className="btn sm"
+                  style={{ padding: '1px 4px', border: 'none', background: 'transparent' }}
+                  title="Discard unsaved draft"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDiscardUntitled();
+                  }}
+                >
+                  <X size={11} />
+                </button>
+              </div>
+            </div>
+          )}
+
           {Object.entries(grouped).map(([dir, items]) => (
             <div key={dir}>
               <div
@@ -186,7 +352,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               {items.map((f) => (
                 <div
                   key={f.path}
-                  className={`list-item ${activePath === f.path ? 'active' : ''}`}
+                  className={`list-item ${!isViewingUntitled && activePath === f.path ? 'active' : ''}`}
                   onClick={() => handleSelectFile(f)}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 6, padding: '5px 8px' }}
                 >
@@ -222,14 +388,31 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
       <div className="pane">
         <div className="pane-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-            <span className="mono" style={{ fontSize: 11.5, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {activeFileObj?.uri || `observatory:///${activePath}`}
+            <span
+              className="mono"
+              style={{
+                fontSize: 11.5,
+                color: 'var(--text-primary)',
+                fontStyle: isViewingUntitled ? 'italic' : 'normal',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {displayLabel}
             </span>
-            {dirty && <span className="pill warn">unsaved</span>}
+            {isViewingUntitled ? (
+              <span className="pill warn">unsaved · not stored</span>
+            ) : (
+              dirty && <span className="pill warn">unsaved</span>
+            )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button className="btn sm" onClick={() => void handleSave()} disabled={!dirty}>
-              <Save size={12} /> Save
+            <button
+              className={`btn sm ${isViewingUntitled ? 'primary' : ''}`}
+              onClick={() => void handleSave()}
+              disabled={!isViewingUntitled && !dirty}
+            >
+              <Save size={12} /> {isViewingUntitled ? 'Save As...' : 'Save'}
             </button>
             {lang === 'r' && (
               <>
@@ -244,7 +427,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   className="btn sm emerald"
                   onClick={() =>
                     onPromoteMonitor({
-                      name: activePath.split('/').pop()?.replace('.R', '') || 'Workspace Monitor',
+                      name: isViewingUntitled
+                        ? 'Untitled Monitor'
+                        : activePath.split('/').pop()?.replace('.R', '') || 'Workspace Monitor',
                       selector: result?.plans[0]?.resolvedMetrics[0] || 'us_cpi_all_items',
                       rCode: editorContent,
                     })
@@ -262,7 +447,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <DagView dag={dag} onSelectNode={handleJumpDagNode} />
           ) : (
             <MonacoREditor
-              uri={`observatory:///${activePath}`}
+              uri={editorUri}
               value={editorContent}
               language={lang}
               tags={tags}
@@ -270,6 +455,11 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               jumpToLine={jumpLine}
               onChange={(val) => {
                 setEditorContent(val);
+                if (isViewingUntitled) {
+                  setUntitledDraft((prev) =>
+                    prev ? { ...prev, content: val } : { content: val, suggestedName: 'analysis/untitled-analysis.R' },
+                  );
+                }
                 setDirty(true);
               }}
               onRunSelection={(code) => void handleRunCode(code)}
@@ -292,8 +482,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           }}
         >
           <span>
-            <code className="mono">Ctrl+Enter</code> Run · <code className="mono">Ctrl+S</code> Save ·{' '}
-            <code className="mono">time_window = "{timeRange}"</code>
+            <code className="mono">Ctrl+Enter</code> Run · <code className="mono">Ctrl+S</code>{' '}
+            {isViewingUntitled ? 'Save As' : 'Save'} · <code className="mono">time_window = "{timeRange}"</code>
           </span>
           {result && <span className="mono">Last run: {result.durationMs}ms</span>}
         </div>
@@ -330,7 +520,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 in browser <strong>webR</strong> with automatic Grafana PromQL pushdown.
               </p>
               <button className="btn primary" onClick={() => void handleRunCode(editorContent)} disabled={running}>
-                <Play size={13} /> Run {activePath.split('/').pop()}
+                <Play size={13} /> Run {runButtonLabel}
               </button>
             </div>
           ) : (
@@ -463,6 +653,46 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           )}
         </div>
       </div>
+
+      {/* Save Untitled Script As Modal */}
+      {saveAsModal && (
+        <div className="modal-backdrop" onClick={() => setSaveAsModal(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="card-header">
+              <span className="card-title">Save Untitled Script</span>
+            </div>
+            <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <label style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                Name this script to save it to the workspace (e.g.{' '}
+                <code className="mono">analysis/my-investigation.R</code>)
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={saveAsName}
+                onChange={(e) => {
+                  setSaveAsName(e.target.value);
+                  if (saveAsError) setSaveAsError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void handleConfirmSaveAs();
+                }}
+              />
+              {saveAsError && (
+                <div style={{ fontSize: 11.5, color: 'var(--accent-rose)' }}>{saveAsError}</div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
+                <button className="btn" onClick={() => setSaveAsModal(false)}>
+                  Cancel
+                </button>
+                <button className="btn primary" onClick={() => void handleConfirmSaveAs()}>
+                  <Save size={12} /> Save Script
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* New File Modal */}
       {newFileModal && (

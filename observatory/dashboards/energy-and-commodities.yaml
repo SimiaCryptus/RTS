@@ -1,0 +1,73 @@
+id: energy-and-commodities
+title: Energy & Commodity Benchmarks
+description: Crude oil benchmarks (WTI vs Brent), Henry Hub natural gas, US retail gasoline, and global energy media tone from EIA and GDELT.
+tags:
+  - "#energy"
+  - "#oil"
+  - "#economy"
+  - "#global"
+defaultRange: now-5y
+panels:
+  - id: panel-crude-spread
+    title: Crude Oil Benchmarks (WTI Cushing vs Europe Brent)
+    expressionId: crude_oil_benchmarks
+    sourceFile: analysis/energy-and-oil-spread.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: crude_oil_benchmarks
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: true
+      showEvents: false
+      unit: usd
+      yLabel: USD / Barrel
+
+  - id: panel-henry-hub
+    title: Henry Hub Natural Gas Spot Price
+    expressionId: us_natural_gas_henry_hub
+    sourceFile: analysis/energy-and-oil-spread.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_natural_gas_henry_hub
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: usd
+      yLabel: USD / MMBtu
+
+  - id: panel-retail-gasoline
+    title: US Regular Retail Gasoline Price
+    expressionId: us_retail_gasoline
+    sourceFile: analysis/energy-and-oil-spread.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_retail_gasoline
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: usd
+      yLabel: USD / Gallon
+
+  - id: panel-gdelt-energy-tone
+    title: GDELT Media Tone (Oil & Shipping)
+    expressionId: gdelt_energy_tone
+    sourceFile: analysis/media-attention-vs-markets.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: gdelt_energy_tone
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: tone
+      yLabel: Avg Tone

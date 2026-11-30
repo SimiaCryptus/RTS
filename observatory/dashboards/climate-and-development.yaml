@@ -1,0 +1,89 @@
+id: climate-and-development
+title: Climate, Energy Transition & Development
+description: Multi-region Our World in Data indicators tracking renewable energy adoption, per-capita CO2 emissions, electricity generation, GDP per capita, and life expectancy.
+tags:
+  - "#climate"
+  - "#energy"
+  - "#demographics"
+  - "#global"
+defaultRange: all
+panels:
+  - id: panel-owid-renewables
+    title: Renewable Energy Share (% Primary Energy)
+    expressionId: owid_renewable_energy_share
+    sourceFile: analysis/climate-and-energy-transition.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: owid_renewable_energy_share
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: percent
+      yLabel: Renewables (%)
+
+  - id: panel-owid-co2
+    title: Annual CO2 Emissions per Capita
+    expressionId: owid_co2_per_capita
+    sourceFile: analysis/climate-and-energy-transition.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: owid_co2_per_capita
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: tonnes
+      yLabel: Tonnes / Capita
+
+  - id: panel-owid-electricity
+    title: Electricity Generation per Capita
+    expressionId: owid_electricity_per_capita
+    sourceFile: analysis/climate-and-energy-transition.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: owid_electricity_per_capita
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: mwh
+      yLabel: kWh / Capita
+
+  - id: panel-owid-gdp-pc
+    title: GDP per Capita (PPP, Constant 2021 $)
+    expressionId: owid_gdp_per_capita
+    sourceFile: analysis/climate-and-energy-transition.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: owid_gdp_per_capita
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: usd
+      yLabel: Int'l $ / Capita
+
+  - id: panel-owid-life-exp
+    title: Period Life Expectancy at Birth
+    expressionId: owid_life_expectancy
+    sourceFile: analysis/global-observatory.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: owid_life_expectancy
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: count
+      yLabel: Years

@@ -1,0 +1,105 @@
+id: prediction-and-media-signals
+title: Prediction Markets & Media Attention
+description: Cross-venue crowd probabilities from Polymarket, Kalshi, and Manifold Markets alongside GDELT media attention spikes.
+tags:
+  - "#confidence"
+  - "#prediction-market"
+  - "#media-attention"
+  - "#forecast"
+defaultRange: now-90d
+panels:
+  - id: panel-poly-recession
+    title: Polymarket US Recession Implied Probability
+    expressionId: polymarket_us_recession
+    sourceFile: analysis/prediction-markets-overview.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: polymarket_us_recession
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: probability
+      yLabel: Probability
+
+  - id: panel-kalshi-recession
+    title: Kalshi US Recession Implied Probability
+    expressionId: kalshi_us_recession
+    sourceFile: analysis/prediction-markets-overview.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: kalshi_us_recession
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: probability
+      yLabel: Probability
+
+  - id: panel-poly-fomc
+    title: Polymarket Next FOMC Rate Cut Probability
+    expressionId: polymarket_fed_rate_cut
+    sourceFile: analysis/prediction-markets-overview.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: polymarket_fed_rate_cut
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: probability
+      yLabel: Probability
+
+  - id: panel-kalshi-cpi
+    title: Kalshi US CPI YoY > 3.0% Probability
+    expressionId: kalshi_cpi_above_3
+    sourceFile: analysis/prediction-markets-overview.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: kalshi_cpi_above_3
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: probability
+      yLabel: Probability
+
+  - id: panel-manifold-agi
+    title: Manifold AGI Before 2030 Probability
+    expressionId: manifold_ai_agi_2030
+    sourceFile: analysis/confidence-calibration.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: manifold_ai_agi_2030
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: false
+      showEvents: false
+      unit: probability
+      yLabel: Probability
+
+  - id: panel-gdelt-inflation
+    title: GDELT Media Volume (Inflation & Recession)
+    expressionId: gdelt_inflation_attention
+    sourceFile: analysis/media-attention-vs-markets.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: gdelt_inflation_attention
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: articles
+      yLabel: Articles / Day

@@ -27,10 +27,12 @@ import type {
   Provenance,
 } from '@observatory/shared';
 import { api, setBridgeUrl } from '../lib/api';
+import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
 import type { SerializedOdpkg } from '../lib/browser-workspace';
 import { CustomSeriesPanel } from '../components/CustomSeriesPanel';
 
 export type SettingsTabId = 'catalog' | 'storage' | 'connections' | 'provenance';
+const VALID_SETTINGS_TABS: readonly SettingsTabId[] = ['catalog', 'storage', 'connections', 'provenance'];
 
 interface SettingsViewProps {
   initialTab?: SettingsTabId;
@@ -38,7 +40,15 @@ interface SettingsViewProps {
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalog', onConfigUpdated }) => {
-  const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab);
+  useUrlSearch();
+  const rawSub = getUrlParam('sub');
+  const activeTab: SettingsTabId =
+    rawSub && (VALID_SETTINGS_TABS as readonly string[]).includes(rawSub)
+      ? (rawSub as SettingsTabId)
+      : initialTab;
+  const setActiveTab = (tab: SettingsTabId) =>
+    updateUrlParams({ sub: tab === 'catalog' ? null : tab }, { push: true });
+
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [gcxStatus, setGcxStatus] = useState<GcxStatus | null>(null);
   const [datasources, setDatasources] = useState<DataSource[]>([]);
@@ -56,10 +66,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
   );
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
 
   const load = async () => {
     const [cfg, health, ds, prov, setsRes] = await Promise.all([
@@ -278,7 +284,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
                 <div>
                   <h2 style={{ margin: 0, fontSize: 16 }}>Expandable Metric Catalog &amp; Configurable Sets</h2>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>
-                    Enable, disable, or customize metric sets (countries, indicators, GDELT topics, or custom DBnomics/OWID series). Changes apply immediately across Explore, Worlds, Dashboards, and Monitors.
+                    Enable, disable, or customize metric sets (countries, indicators, GDELT topics, or custom DBnomics/OWID series). Changes apply immediately across Explore, Dashboards, Workspace, and Monitors.
                   </div>
                 </div>
                 <span className="pill cyan">

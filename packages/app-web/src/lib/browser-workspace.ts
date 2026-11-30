@@ -25,6 +25,12 @@ import starterMemoryForensics from '../../../../observatory/analysis/memory-leak
 import starterMacroMonitor from '../../../../observatory/monitor/macro-regime-watch.R?raw';
 import starterMacroDashboard from '../../../../observatory/dashboards/macro-observatory.yaml?raw';
 import starterGlobalDashboard from '../../../../observatory/dashboards/global-signals.yaml?raw';
+import starterEquitiesDashboard from '../../../../observatory/dashboards/equities-and-risk.yaml?raw';
+import starterEnergyDashboard from '../../../../observatory/dashboards/energy-and-commodities.yaml?raw';
+import starterClimateDashboard from '../../../../observatory/dashboards/climate-and-development.yaml?raw';
+import starterPredictionDashboard from '../../../../observatory/dashboards/prediction-and-media-signals.yaml?raw';
+import starterLaborInflationDashboard from '../../../../observatory/dashboards/labor-and-inflation.yaml?raw';
+import starterIncidentLabDashboard from '../../../../observatory/dashboards/incident-lab-forensics.yaml?raw';
 import starterWorldTags from '../../../../observatory/tags/world-ontology.yaml?raw';
 
 const DB_NAME = 'observatory-workspace-v1';
@@ -57,6 +63,12 @@ const STARTER_FILES: Record<string, string> = {
   'monitor/macro-regime-watch.R': starterMacroMonitor,
   'dashboards/macro-observatory.yaml': starterMacroDashboard,
   'dashboards/global-signals.yaml': starterGlobalDashboard,
+  'dashboards/equities-and-risk.yaml': starterEquitiesDashboard,
+  'dashboards/energy-and-commodities.yaml': starterEnergyDashboard,
+  'dashboards/climate-and-development.yaml': starterClimateDashboard,
+  'dashboards/prediction-and-media-signals.yaml': starterPredictionDashboard,
+  'dashboards/labor-and-inflation.yaml': starterLaborInflationDashboard,
+  'dashboards/incident-lab-forensics.yaml': starterIncidentLabDashboard,
   'tags/world-ontology.yaml': starterWorldTags,
 };
 

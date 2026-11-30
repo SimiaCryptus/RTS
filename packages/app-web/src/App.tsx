@@ -5,7 +5,6 @@ import {
   CalendarClock,
   Code2,
   Compass,
-  Globe2,
   LayoutDashboard,
   RefreshCw,
   Settings,
@@ -17,21 +16,29 @@ import type { Event, MetricCatalogEntry, Tag } from '@observatory/shared';
 import { api } from './lib/api';
 import { duckdbBridge, type DuckDBStatus } from './lib/duckdb-bridge';
 import { webrBridge, type WebRChannelMode, type WebRStatus } from './lib/webr-bridge';
-import { WorldsView } from './views/WorldsView';
+import {
+  DEFAULT_TIME_RANGE,
+  getNavTabFromUrl,
+  getTimeRangeFromUrl,
+  getUrlParam,
+  navigateToView,
+  updateUrlParams,
+  useUrlSearch,
+  type NavTab,
+} from './lib/url-state';
 import { ExploreView } from './views/ExploreView';
-import { WorkspaceView } from './views/WorkspaceView';
+import { WorkspaceView, type InjectedWorkspaceDraft } from './views/WorkspaceView';
 import { DashboardsView } from './views/DashboardsView';
 import { MonitorsView } from './views/MonitorsView';
 import { EventsView } from './views/EventsView';
-import { SettingsView, type SettingsTabId } from './views/SettingsView';
-
-type NavTab = 'worlds' | 'explore' | 'workspace' | 'dashboards' | 'monitors' | 'events' | 'settings';
+import { SettingsView } from './views/SettingsView';
 
 export const App: React.FC = () => {
-  const [nav, setNav] = useState<NavTab>('worlds');
-  const [settingsTab, setSettingsTab] = useState<SettingsTabId>('catalog');
-  const [activeWorldId, setActiveWorldId] = useState<string>('us-economic-pulse');
-  const [timeRange, setTimeRange] = useState<string>('now-5y');
+  // Subscribe to URL search param changes (including browser Back/Forward)
+  useUrlSearch();
+  const nav: NavTab = getNavTabFromUrl();
+  const timeRange: string = getTimeRangeFromUrl();
+
   const [mode, setMode] = useState<'demo' | 'gcx'>('demo');
   const [runtimeMode, setRuntimeMode] = useState<'browser' | 'bridge'>('browser');
   const [webrStatus, setWebrStatus] = useState<WebRStatus>('idle');
@@ -45,14 +52,32 @@ export const App: React.FC = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [unackedAlerts, setUnackedAlerts] = useState<number>(0);
 
-  const [workspaceFileToOpen, setWorkspaceFileToOpen] = useState<string | undefined>(undefined);
-  const [workspaceSnippet, setWorkspaceSnippet] = useState<string | null>(null);
+  const [workspaceDraft, setWorkspaceDraft] = useState<InjectedWorkspaceDraft | null>(null);
   const [monitorPreset, setMonitorPreset] = useState<{
     name: string;
     selector: string;
     service?: string;
     rCode: string;
   } | null>(null);
+
+  // Ensure canonical `view` param is present in the URL on initial load
+  useEffect(() => {
+    const rawView = getUrlParam('view');
+    if (rawView !== nav) {
+      updateUrlParams({ view: nav }, { push: false });
+    }
+  }, [nav]);
+
+  const setNav = useCallback((nextNav: NavTab) => {
+    navigateToView(nextNav, {}, { push: true });
+  }, []);
+
+  const setTimeRange = useCallback((nextRange: string) => {
+    updateUrlParams(
+      { range: nextRange === DEFAULT_TIME_RANGE ? null : nextRange },
+      { push: false },
+    );
+  }, []);
 
   const refreshGlobal = useCallback(async () => {
     try {
@@ -108,20 +133,26 @@ export const App: React.FC = () => {
     void webrBridge.setDefaultTimeRange(timeRange, 'now');
   }, [timeRange]);
 
-  const handlePromoteMonitor = (preset: { name: string; selector: string; service?: string; rCode: string }) => {
-    setMonitorPreset(preset);
-    setNav('monitors');
-  };
+  const handlePromoteMonitor = useCallback(
+    (preset: { name: string; selector: string; service?: string; rCode: string }) => {
+      setMonitorPreset(preset);
+      navigateToView('monitors', { sub: 'monitors' }, { push: true });
+    },
+    [],
+  );
 
-  const handleOpenInWorkspace = (rCode: string) => {
-    setWorkspaceSnippet(rCode);
-    setNav('workspace');
-  };
+  const handleOpenInWorkspace = useCallback((rCode: string, suggestedName?: string) => {
+    setWorkspaceDraft({
+      id: Date.now(),
+      code: rCode,
+      suggestedName,
+    });
+    navigateToView('workspace', { untitled: '1' }, { push: true });
+  }, []);
 
-  const handleOpenSourceFile = (path: string) => {
-    setWorkspaceFileToOpen(path);
-    setNav('workspace');
-  };
+  const handleOpenSourceFile = useCallback((path: string) => {
+    navigateToView('workspace', { file: path }, { push: true });
+  }, []);
 
   return (
     <div className="app-shell">
@@ -155,7 +186,7 @@ export const App: React.FC = () => {
               DuckDB: {duckdbStatus}
             </span>
           )}
-          <span className={`pill ${online ? 'ok' : 'warn'}`} title={online ? 'Connected to live public APIs' : 'Offline PWA mode (cached & synthetic worlds active)'}>
+          <span className={`pill ${online ? 'ok' : 'warn'}`} title={online ? 'Connected to live public APIs' : 'Offline PWA mode (cached & synthetic datasets active)'}>
             {online ? <Wifi size={11} /> : <WifiOff size={11} />}
             {online ? 'Online' : 'Offline'}
           </span>
@@ -186,7 +217,11 @@ export const App: React.FC = () => {
             <option value="now-1h">Last 1h</option>
             <option value="now-30m">Last 30m</option>
           </select>
-          <button className="btn sm" onClick={() => setNav('monitors')} title="Alert Inbox">
+          <button
+            className="btn sm"
+            onClick={() => navigateToView('monitors', { sub: 'inbox' }, { push: true })}
+            title="Alert Inbox"
+          >
             <Bell size={13} color={unackedAlerts > 0 ? 'var(--accent-rose)' : undefined} />
             {unackedAlerts > 0 && <span style={{ color: 'var(--accent-rose)', fontWeight: 600 }}>{unackedAlerts}</span>}
           </button>
@@ -197,11 +232,8 @@ export const App: React.FC = () => {
       </header>
 
       <div className="app-body">
-        {/* Left Navigation Sidebar (Section 31) */}
+        {/* Left Navigation Sidebar */}
         <nav className="sidebar">
-          <button className={`nav-btn ${nav === 'worlds' ? 'active' : ''}`} onClick={() => setNav('worlds')}>
-            <Globe2 size={15} /> Worlds
-          </button>
           <button className={`nav-btn ${nav === 'explore' ? 'active' : ''}`} onClick={() => setNav('explore')}>
             <Compass size={15} /> Explore
           </button>
@@ -228,16 +260,6 @@ export const App: React.FC = () => {
 
         {/* Active View */}
         <main className="main-content">
-          {nav === 'worlds' && (
-            <WorldsView
-              timeRange={timeRange}
-              activeWorldId={activeWorldId}
-              onSelectWorld={setActiveWorldId}
-              onOpenInWorkspace={handleOpenInWorkspace}
-              onOpenSourceFile={handleOpenSourceFile}
-              onDatasetsChanged={() => void refreshGlobal()}
-            />
-          )}
           {nav === 'explore' && (
             <ExploreView
               timeRange={timeRange}
@@ -246,10 +268,8 @@ export const App: React.FC = () => {
               events={events}
               onPromoteMonitor={handlePromoteMonitor}
               onOpenInWorkspace={handleOpenInWorkspace}
-              onOpenCatalogConfig={() => {
-                setSettingsTab('catalog');
-                setNav('settings');
-              }}
+              onOpenCatalogConfig={() => navigateToView('settings', { sub: 'catalog' }, { push: true })}
+              onDatasetsChanged={() => void refreshGlobal()}
             />
           )}
           {nav === 'workspace' && (
@@ -258,9 +278,8 @@ export const App: React.FC = () => {
               tags={tags}
               metrics={metrics}
               events={events}
-              initialFilePath={workspaceFileToOpen}
-              injectedSnippet={workspaceSnippet}
-              onSnippetConsumed={() => setWorkspaceSnippet(null)}
+              injectedDraft={workspaceDraft}
+              onDraftConsumed={() => setWorkspaceDraft(null)}
               onPromoteMonitor={handlePromoteMonitor}
             />
           )}
@@ -282,9 +301,7 @@ export const App: React.FC = () => {
             />
           )}
           {nav === 'events' && <EventsView events={events} metrics={metrics} />}
-          {nav === 'settings' && (
-            <SettingsView initialTab={settingsTab} onConfigUpdated={() => void refreshGlobal()} />
-          )}
+          {nav === 'settings' && <SettingsView onConfigUpdated={() => void refreshGlobal()} />}
         </main>
       </div>
     </div>

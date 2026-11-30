@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Tag as TagIcon,
+  Upload,
 } from 'lucide-react';
 import type {
   BaselineResult,
@@ -26,9 +27,13 @@ import type {
 } from '@observatory/shared';
 import { api } from '../lib/api';
 import { webrBridge, type REvalResult } from '../lib/webr-bridge';
+import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
 import { TimeSeriesChart, type BrushSelection } from '../components/TimeSeriesChart';
 import { DataframeGrid } from '../components/DataframeGrid';
 import { MonacoREditor } from '../components/MonacoREditor';
+
+type ExploreBottomTab = 'r-console' | 'dataframe' | 'plan' | 'webr-plot';
+const VALID_BOTTOM_TABS: readonly ExploreBottomTab[] = ['r-console', 'dataframe', 'plan', 'webr-plot'];
 
 interface ExploreViewProps {
   timeRange: string;
@@ -36,8 +41,9 @@ interface ExploreViewProps {
   tags: Tag[];
   events: Event[];
   onPromoteMonitor: (preset: { name: string; selector: string; service?: string; rCode: string }) => void;
-  onOpenInWorkspace: (rCode: string) => void;
+  onOpenInWorkspace: (rCode: string, suggestedName?: string) => void;
   onOpenCatalogConfig?: () => void;
+  onDatasetsChanged?: () => void;
 }
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
@@ -48,15 +54,42 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   onPromoteMonitor,
   onOpenInWorkspace,
   onOpenCatalogConfig,
+  onDatasetsChanged,
 }) => {
-  const [filterText, setFilterText] = useState('');
-  const [selectedSelector, setSelectedSelector] = useState<string>('us_treasury_yield_curve');
+  // React to URL param changes (including browser Back/Forward)
+  useUrlSearch();
+
+  const filterText = getUrlParam('q') ?? '';
+  const selectedSelector = getUrlParam('metric') || 'us_treasury_yield_curve';
+  const applyRate = getUrlParam('rate') === '1';
+  const showBaseline = getUrlParam('baseline') !== '0';
+  const showAnomalies = getUrlParam('anomalies') !== '0';
+  const showEvents = getUrlParam('events') === '1';
+  const urlStart = getUrlParam('start');
+  const urlEnd = getUrlParam('end');
+  const customRange = useMemo(
+    () => (urlStart && urlEnd ? { start: urlStart, end: urlEnd } : null),
+    [urlStart, urlEnd],
+  );
+  const rawPanel = getUrlParam('panel');
+  const bottomTab: ExploreBottomTab =
+    rawPanel && (VALID_BOTTOM_TABS as readonly string[]).includes(rawPanel)
+      ? (rawPanel as ExploreBottomTab)
+      : 'r-console';
+
+  const setFilterText = (val: string) => updateUrlParams({ q: val || null }, { push: false });
+  const setSelectedSelector = (selector: string, push = true) =>
+    updateUrlParams({ metric: selector }, { push });
+  const setShowBaseline = (val: boolean) => updateUrlParams({ baseline: val ? null : '0' }, { push: false });
+  const setShowAnomalies = (val: boolean) => updateUrlParams({ anomalies: val ? null : '0' }, { push: false });
+  const setShowEvents = (val: boolean) => updateUrlParams({ events: val ? '1' : null }, { push: false });
+  const setCustomRange = (range: { start: string; end: string } | null) =>
+    updateUrlParams({ start: range?.start ?? null, end: range?.end ?? null }, { push: false });
+  const setBottomTab = (tab: ExploreBottomTab) =>
+    updateUrlParams({ panel: tab === 'r-console' ? null : tab }, { push: false });
+
   const [expandedSets, setExpandedSets] = useState<Record<string, boolean>>({});
-  const [applyRate, setApplyRate] = useState<boolean>(false);
-  const [showBaseline, setShowBaseline] = useState<boolean>(true);
-  const [showAnomalies, setShowAnomalies] = useState<boolean>(true);
-  const [showEvents, setShowEvents] = useState<boolean>(false);
-  const [customRange, setCustomRange] = useState<{ start: string; end: string } | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState<QueryPlan | null>(null);
@@ -67,7 +100,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [correlations, setCorrelations] = useState<CorrelationMatch[]>([]);
   const [corrLoading, setCorrLoading] = useState(false);
 
-  const [bottomTab, setBottomTab] = useState<'r-console' | 'dataframe' | 'plan' | 'webr-plot'>('r-console');
   const [rSnippet, setRSnippet] = useState('');
   const [rRunning, setRRunning] = useState(false);
   const [rResult, setRResult] = useState<REvalResult | null>(null);
@@ -81,9 +113,32 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         metrics.find((m) => m.name === 'us_treasury_yield_curve') ??
         metrics.find((m) => m.name === 'us_cpi_all_items') ??
         metrics[0];
-      if (preferred) setSelectedSelector(preferred.name);
+      if (preferred) updateUrlParams({ metric: preferred.name }, { push: false });
+    } else if (!getUrlParam('metric')) {
+      updateUrlParams({ metric: selectedSelector }, { push: false });
     }
   }, [metrics, selectedSelector]);
+
+  const handleFileUpload = async (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const file = ev.target.files?.[0];
+    if (!file || !api.uploadDataset) return;
+    try {
+      const text = await file.text();
+      const res = await api.uploadDataset({
+        title: file.name,
+        filename: file.name,
+        text,
+        tags: ['#uploaded'],
+      });
+      setUploadStatus(`Loaded "${res.dataset.title}"`);
+      onDatasetsChanged?.();
+      updateUrlParams({ metric: res.dataset.id, start: null, end: null }, { push: true });
+    } catch (err) {
+      setUploadStatus(`Upload error: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      ev.target.value = '';
+    }
+  };
 
   const activeMetricObj = metrics.find((m) => m.name === selectedSelector);
 
@@ -331,9 +386,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         key={m.name}
                         className={`list-item ${selectedSelector === m.name ? 'active' : ''}`}
                         onClick={() => {
-                          setSelectedSelector(m.name);
-                          setApplyRate(m.metricType === 'counter');
-                          setCustomRange(null);
+                          updateUrlParams(
+                            {
+                              metric: m.name,
+                              rate: m.metricType === 'counter' ? '1' : null,
+                              start: null,
+                              end: null,
+                            },
+                            { push: true },
+                          );
                         }}
                         title={m.description}
                       >
@@ -360,15 +421,33 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             );
           })}
 
-          {onOpenCatalogConfig && (
-            <button
-              className="btn sm"
-              style={{ justifyContent: 'center', marginTop: 2 }}
-              onClick={onOpenCatalogConfig}
-            >
-              <SlidersHorizontal size={11} /> Configure Metric Sets
-            </button>
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 2 }}>
+            {onOpenCatalogConfig && (
+              <button
+                className="btn sm"
+                style={{ justifyContent: 'center' }}
+                onClick={onOpenCatalogConfig}
+              >
+                <SlidersHorizontal size={11} /> Configure Metric Sets
+              </button>
+            )}
+            {api.uploadDataset && (
+              <label className="btn sm" style={{ justifyContent: 'center', cursor: 'pointer' }}>
+                <Upload size={11} /> Upload CSV / JSON
+                <input
+                  type="file"
+                  accept=".csv,.tsv,.json,.ndjson,.jsonl"
+                  style={{ display: 'none' }}
+                  onChange={(e) => void handleFileUpload(e)}
+                />
+              </label>
+            )}
+            {uploadStatus && (
+              <div className="pill ok" style={{ fontSize: 10.5, justifyContent: 'center' }}>
+                {uploadStatus}
+              </div>
+            )}
+          </div>
 
           {/* Semantic Ontology Tags */}
           {filteredTags.length > 0 && (
@@ -387,8 +466,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         : undefined
                     }
                     onClick={() => {
-                      setSelectedSelector(t.id);
-                      setCustomRange(null);
+                      updateUrlParams({ metric: t.id, start: null, end: null }, { push: true });
                     }}
                     title={t.description}
                   >
@@ -449,8 +527,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         {/* Chart Area */}
         <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
           {loading ? (
-            <div style={{ height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-              Fetching observations...
+            <div className="loading-state" style={{ height: 260 }}>
+              <div className="spinner-ring" />
+              <span>Fetching observations...</span>
             </div>
           ) : (
             <TimeSeriesChart
@@ -495,7 +574,20 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   Author R with <code className="mono">observatory</code> (Ctrl+Enter runs selection or block in webR)
                 </span>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button className="btn sm" onClick={() => onOpenInWorkspace(rSnippet)}>
+                  <button
+                    className="btn sm"
+                    onClick={() => {
+                      const slug = selectedSelector
+                        .replace(/^#/, '')
+                        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+                        .toLowerCase();
+                      const header = `# ${activeMetricObj?.title || selectedSelector}\n# Opened from Observatory Explore\n\n`;
+                      onOpenInWorkspace(
+                        rSnippet.trim() ? `${header}${rSnippet}` : header,
+                        `analysis/${slug || 'explore-analysis'}.R`,
+                      );
+                    }}
+                  >
                     Open in Workspace
                   </button>
                   <button className="btn sm primary" onClick={() => void handleRunR()} disabled={rRunning}>

@@ -1,0 +1,73 @@
+id: incident-lab-forensics
+title: Operational Incident Lab (Offline Forensics)
+description: 100% offline synthetic telemetry scenarios illustrating Simpson's paradox, coordinated omission, and delayed deploy memory leaks.
+tags:
+  - "#incident-lab"
+  - "#telemetry"
+  - "#latency"
+  - "#memory"
+defaultRange: now-6h
+panels:
+  - id: panel-simpsons
+    title: Cohort Latency Breakdown (Simpson's Paradox)
+    expressionId: syn_simpsons_latency
+    sourceFile: analysis/incident-lab.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: syn_simpsons_latency
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: true
+      showEvents: false
+      unit: seconds
+      yLabel: Latency (s)
+
+  - id: panel-omission-latency
+    title: Sampled Server Latency (Coordinated Omission)
+    expressionId: syn_omission_latency
+    sourceFile: analysis/incident-lab.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: syn_omission_latency
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: seconds
+      yLabel: Latency (s)
+
+  - id: panel-omission-queue
+    title: Request Queue Age (True Saturation Signal)
+    expressionId: syn_omission_queue_age
+    sourceFile: analysis/incident-lab.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: syn_omission_queue_age
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: seconds
+      yLabel: Queue Age (s)
+
+  - id: panel-deploy-leak
+    title: Worker Heap Footprint (Delayed Deploy Leak)
+    expressionId: syn_deploy_memory_leak
+    sourceFile: analysis/memory-leak-forensics.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: syn_deploy_memory_leak
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: bytes
+      yLabel: Heap Bytes

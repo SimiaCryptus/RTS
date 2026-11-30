@@ -1,0 +1,105 @@
+id: equities-and-risk
+title: Equities, Volatility & Cross-Asset Hedges
+description: Daily US equity benchmarks (SPY, QQQ, NVDA), implied volatility (VIX), gold (GLD), and long-duration Treasury bonds (TLT).
+tags:
+  - "#equities"
+  - "#markets"
+  - "#volatility"
+  - "#risk"
+defaultRange: now-1y
+panels:
+  - id: panel-spy
+    title: S&P 500 ETF (SPY)
+    expressionId: stock_spy
+    sourceFile: analysis/equities-and-volatility.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: stock_spy
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: usd
+      yLabel: USD
+
+  - id: panel-qqq
+    title: Nasdaq-100 ETF (QQQ)
+    expressionId: stock_qqq
+    sourceFile: analysis/equities-and-volatility.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: stock_qqq
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: usd
+      yLabel: USD
+
+  - id: panel-vix
+    title: CBOE Volatility Index (VIX)
+    expressionId: stock_vix
+    sourceFile: analysis/equities-and-volatility.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: stock_vix
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: index
+      yLabel: VIX Index
+
+  - id: panel-gld
+    title: SPDR Gold Shares (GLD)
+    expressionId: stock_gld
+    sourceFile: analysis/cross-asset-hedges.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: stock_gld
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: false
+      showEvents: false
+      unit: usd
+      yLabel: USD
+
+  - id: panel-tlt
+    title: 20+ Year Treasury Bond ETF (TLT)
+    expressionId: stock_tlt
+    sourceFile: analysis/cross-asset-hedges.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: stock_tlt
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: false
+      showEvents: false
+      unit: usd
+      yLabel: USD
+
+  - id: panel-nvda
+    title: NVIDIA Corp. (NVDA)
+    expressionId: stock_nvda
+    sourceFile: analysis/equities-and-volatility.R
+    colSpan: 2
+    expr:
+      kind: MetricExpr
+      selector: stock_nvda
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: usd
+      yLabel: USD

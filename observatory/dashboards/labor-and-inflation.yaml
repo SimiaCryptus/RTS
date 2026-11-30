@@ -1,0 +1,105 @@
+id: labor-and-inflation
+title: Inflation, Labor Market & Global Macro
+description: Headline vs Core CPI, US unemployment, labor force participation, industrial production, and multi-country World Bank inflation & unemployment.
+tags:
+  - "#economy"
+  - "#inflation"
+  - "#labor"
+  - "#global"
+defaultRange: now-5y
+panels:
+  - id: panel-cpi-headline
+    title: US Headline CPI-U (Seasonally Adjusted)
+    expressionId: us_cpi_all_items
+    sourceFile: analysis/inflation-and-rates.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_cpi_all_items
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: index
+      yLabel: CPI-U Index
+
+  - id: panel-cpi-core
+    title: US Core CPI (Less Food & Energy)
+    expressionId: us_cpi_core
+    sourceFile: analysis/inflation-and-rates.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_cpi_core
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: index
+      yLabel: Core CPI Index
+
+  - id: panel-unemployment
+    title: US Unemployment Rate (U-3)
+    expressionId: us_unemployment_rate
+    sourceFile: analysis/labor-and-industrial.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_unemployment_rate
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: percent
+      yLabel: Unemployment (%)
+
+  - id: panel-participation
+    title: US Labor Force Participation Rate
+    expressionId: us_labor_participation
+    sourceFile: analysis/labor-and-industrial.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_labor_participation
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: false
+      showEvents: false
+      unit: percent
+      yLabel: Participation (%)
+
+  - id: panel-industrial
+    title: US Industrial Production Index (G.17)
+    expressionId: us_industrial_production
+    sourceFile: analysis/labor-and-industrial.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: us_industrial_production
+    visualization:
+      type: timeseries
+      showBaseline: true
+      showAnomalies: true
+      showEvents: false
+      unit: index
+      yLabel: IP Index
+
+  - id: panel-wb-inflation
+    title: World Bank Consumer Inflation (Multi-Country)
+    expressionId: wb_inflation_multi
+    sourceFile: analysis/global-macro-comparison.R
+    colSpan: 1
+    expr:
+      kind: MetricExpr
+      selector: wb_inflation_multi
+    visualization:
+      type: timeseries
+      showBaseline: false
+      showAnomalies: false
+      showEvents: false
+      unit: percent
+      yLabel: CPI Inflation (%)
