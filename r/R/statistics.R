@@ -184,8 +184,19 @@ correlate <- function(x, target = NULL, lag = c(-15, 15)) {
       stringsAsFactors = FALSE
     )
   }
-  out <- do.call(rbind, rows)
-  out <- out[order(-abs(out$correlation)), , drop = FALSE]
-  rownames(out) <- NULL
+  if (length(rows) == 0) {
+    out <- data.frame(
+      series = character(),
+      metric = character(),
+      service = character(),
+      correlation = numeric(),
+      support = integer(),
+      stringsAsFactors = FALSE
+    )
+  } else {
+    out <- do.call(rbind, rows)
+    out <- out[order(-abs(out$correlation)), , drop = FALSE]
+    rownames(out) <- NULL
+  }
   new_world_frame(out, tags = c(attr(wf, "tags"), "#correlation"), provenance = attr(wf, "provenance"), semantic_type = "correlation")
 }

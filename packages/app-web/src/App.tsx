@@ -56,22 +56,27 @@ export const App: React.FC = () => {
 
   const refreshGlobal = useCallback(async () => {
     try {
-      const [health, metricsRes, tagsRes, eventsRes, inboxRes] = await Promise.all([
+      const [health, metricsRes, tagsRes, inboxRes] = await Promise.all([
         api.health(),
         api.listMetrics(),
         api.listTags(),
-        api.listEvents('*', 'now-6h', 'now'),
         api.listAlertInbox(),
       ]);
       setMode(health.mode);
       setRuntimeMode(health.runtimeMode);
       setMetrics(metricsRes.metrics);
       setTags(tagsRes.tags);
-      setEvents(eventsRes.events);
       setUnackedAlerts(inboxRes.alerts.filter((a) => !a.acknowledged).length);
     } catch (err) {
       console.error('Failed to refresh Observatory runtime:', err);
     }
+    // Events may hit external news/API endpoints (e.g. GDELT); load independently so local UI is instant.
+    void api
+      .listEvents('*', 'now-6h', 'now')
+      .then((eventsRes) => setEvents(eventsRes.events))
+      .catch((err) => {
+        console.warn('Failed to refresh Observatory events:', err);
+      });
   }, []);
 
   useEffect(() => {

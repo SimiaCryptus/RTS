@@ -1,5 +1,5 @@
 /* Observatory Static PWA Service Worker */
-const CACHE_SHELL = 'observatory-shell-v1';
+const CACHE_SHELL = 'observatory-shell-v2';
 const CACHE_DATA = 'observatory-data-v1';
 
 const PRECACHE_URLS = [
@@ -35,6 +35,11 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // Never intercept same-origin API reverse proxy requests or fall back to index.html for them
+  if (url.origin === self.location.origin && url.pathname.startsWith('/proxy/')) {
+    return;
+  }
 
   // 1. Immutable hashed assets (/assets/*) & WASM: CacheFirst
   if (url.origin === self.location.origin && (url.pathname.startsWith('/assets/') || url.pathname.endsWith('.wasm'))) {

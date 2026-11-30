@@ -30,6 +30,18 @@ register <- function(x, windows = c("5m", "1h")) {
 
 baseline <- function(x, seasonal = "none") {
   wf <- .ensure_frame(x)
+  if (nrow(wf) == 0) {
+    wf$expected <- numeric(0)
+    wf$upper95 <- numeric(0)
+    wf$lower95 <- numeric(0)
+    wf$zscore <- numeric(0)
+    return(new_world_frame(
+      wf,
+      tags = c(attr(wf, "tags"), "#baseline"),
+      provenance = attr(wf, "provenance"),
+      semantic_type = "timeseries"
+    ))
+  }
   vals <- as.numeric(wf$value)
   med <- stats::median(vals, na.rm = TRUE)
   mad_val <- stats::mad(vals, constant = 1.4826, na.rm = TRUE)

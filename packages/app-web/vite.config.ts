@@ -1,5 +1,8 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const here = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
 
 const ISOLATION_HEADERS = {
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -66,5 +69,11 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    rollupOptions: {
+      input: {
+        main: here('./index.html'),
+        embed: here('./embed.html'),
+      },
+    },
   },
 });

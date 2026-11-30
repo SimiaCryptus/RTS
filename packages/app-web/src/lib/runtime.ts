@@ -289,10 +289,41 @@ const BROWSER_PROXY_HOSTS: Array<{ origin: string; prefix: string }> = [
   { origin: 'https://stooq.com', prefix: '/proxy/stooq' },
 ];
 
+const DEFAULT_BROWSER_FETCH_TIMEOUT_MS = 8_000;
+
+async function fetchWithTimeout(
+  baseFetch: typeof fetch,
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+  timeoutMs: number,
+): Promise<Response> {
+  if (typeof AbortController === 'undefined' || timeoutMs <= 0) {
+    return baseFetch(input, init);
+  }
+  const controller = new AbortController();
+  const upstreamSignal = init?.signal;
+  if (upstreamSignal) {
+    if (upstreamSignal.aborted) {
+      controller.abort(upstreamSignal.reason);
+    } else {
+      upstreamSignal.addEventListener('abort', () => controller.abort(upstreamSignal.reason), { once: true });
+    }
+  }
+  const timer = setTimeout(() => {
+    controller.abort(new Error(`Request timed out after ${timeoutMs}ms`));
+  }, timeoutMs);
+  try {
+    return await baseFetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Browser fetch wrapper that routes non-CORS public data APIs (GDELT, Polymarket,
  * Kalshi, Yahoo Finance, Stooq) through same-origin `/proxy/<service>/*` behaviors
- * served by CloudFront (terraform/cloudfront.tf) and Vite dev server (vite.config.ts).
+ * served by CloudFront (terraform/cloudfront.tf) and Vite dev server (vite.config.ts),
+ * and enforces a bounded timeout so hung upstream APIs fall back cleanly to snapshots.
  */
 function createProxiedBrowserFetch(): typeof fetch {
   const baseFetch = globalThis.fetch.bind(globalThis);
@@ -304,7 +335,7 @@ function createProxiedBrowserFetch(): typeof fetch {
       const rule = BROWSER_PROXY_HOSTS.find((r) => rawUrl.startsWith(r.origin));
       if (rule) {
         const proxiedUrl = `${rule.prefix}${rawUrl.slice(rule.origin.length)}`;
-        const res = await baseFetch(proxiedUrl, init);
+        const res = await fetchWithTimeout(baseFetch, proxiedUrl, init, DEFAULT_BROWSER_FETCH_TIMEOUT_MS);
         const ct = (res.headers.get('content-type') || '').toLowerCase();
         // CloudFront SPA fallback rewrites unknown paths to /index.html (200 text/html).
         // Detect that cleanly so callers get an actionable message instead of a JSON parse error.
@@ -317,7 +348,7 @@ function createProxiedBrowserFetch(): typeof fetch {
       }
     }
 
-    return baseFetch(input, init);
+    return fetchWithTimeout(baseFetch, input, init, DEFAULT_BROWSER_FETCH_TIMEOUT_MS);
   };
 }
 
@@ -366,17 +397,17 @@ export class BrowserRuntime implements ObservatoryRuntime {
         this.sourceRegistry.updateCatalogConfig(savedCatalogCfg);
       }
       seedDefaultMonitors(this.store);
-      // Run an initial pass on any never-run monitors so the Alert Inbox & Monitors view have live calibration data
-      const neverRun = this.store.listMonitors().filter((m) => m.lastState === 'never_run');
-      for (const mon of neverRun) {
-        try {
-          await this.monitorEngine.evaluateMonitor(mon.id);
-        } catch {
-          // Non-fatal
-        }
-      }
+      // Warm any never-run monitors in the background so slow/unreachable external APIs
+      // never block workspace scripts, catalog browsing, or chart rendering on startup.
+      void this.warmInitialMonitors();
     })();
     return this.initPromise;
+  }
+
+  private async warmInitialMonitors(): Promise<void> {
+    const neverRun = this.store.listMonitors().filter((m) => m.lastState === 'never_run');
+    if (neverRun.length === 0) return;
+    await Promise.allSettled(neverRun.map((mon) => this.monitorEngine.evaluateMonitor(mon.id)));
   }
 
   private getTagGraph(): TagGraph {

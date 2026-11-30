@@ -1,0 +1,26 @@
+{
+  "name": "@observatory/embed",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Lightweight, framework-agnostic embeddable R + Observatory runtime (Web Component, mount API, and iframe protocol)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@observatory/gcx-adapter": "*",
+    "@observatory/query-planner": "*",
+    "@observatory/register-runtime": "*",
+    "@observatory/shared": "*",
+    "@observatory/sources": "*",
+    "webr": "^0.4.4"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  }
+}
