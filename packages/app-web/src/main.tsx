@@ -1,7 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { App } from './App';
+import './tokens.css';
 import './styles.css';
+import { initTheme } from './lib/theme';
+import { App } from './App';
+
+initTheme();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

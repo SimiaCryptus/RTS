@@ -73,8 +73,8 @@ export const EventRelativeChart: React.FC<{ result: EventRelativeResult; height?
           const y = yOf(v);
           return (
             <g key={idx}>
-              <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="#1d2736" />
-              <text x={padL - 8} y={y + 3} textAnchor="end" fill="#73849c" fontSize={10} fontFamily="var(--font-mono)">
+              <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="var(--color-border)" />
+              <text x={padL - 8} y={y + 3} textAnchor="end" fill="var(--color-text-muted)" fontSize={10} fontFamily="var(--font-mono)">
                 {v.toFixed(v < 1 ? 3 : 1)}
               </text>
             </g>
@@ -82,17 +82,17 @@ export const EventRelativeChart: React.FC<{ result: EventRelativeResult; height?
         })}
 
         {/* τ = 0 event anchor line */}
-        <line x1={zeroX} y1={padT} x2={zeroX} y2={padT + plotH} stroke="#34d399" strokeWidth={1.6} strokeDasharray="4 3" />
-        <text x={zeroX + 5} y={padT + 11} fill="#34d399" fontSize={10} fontFamily="var(--font-mono)">
+        <line x1={zeroX} y1={padT} x2={zeroX} y2={padT + plotH} stroke="var(--color-emerald)" strokeWidth={1.6} strokeDasharray="4 3" />
+        <text x={zeroX + 5} y={padT + 11} fill="var(--color-emerald)" fontSize={10} fontFamily="var(--font-mono)">
           τ = 0 ({result.eventTag})
         </text>
 
         {/* IQR band */}
-        <polygon points={`${iqrUpper} ${iqrLower}`} fill="rgba(56, 189, 248, 0.16)" />
+        <polygon points={`${iqrUpper} ${iqrLower}`} fill="color-mix(in oklab, var(--color-accent) 16%, transparent)" />
         {/* q95 line */}
-        <polyline points={q95Line} fill="none" stroke="#fbbf24" strokeWidth={1.3} strokeDasharray="4 3" />
+        <polyline points={q95Line} fill="none" stroke="var(--color-amber)" strokeWidth={1.3} strokeDasharray="4 3" />
         {/* Median line */}
-        <polyline points={medianLine} fill="none" stroke="#38bdf8" strokeWidth={2.2} />
+        <polyline points={medianLine} fill="none" stroke="var(--color-accent)" strokeWidth={2.2} />
 
         {/* X labels */}
         {[-result.beforeMinutes, Math.round(-result.beforeMinutes / 2), 0, Math.round(result.afterMinutes / 2), result.afterMinutes].map(
@@ -102,7 +102,7 @@ export const EventRelativeChart: React.FC<{ result: EventRelativeResult; height?
               x={xOf(tau)}
               y={height - 8}
               textAnchor="middle"
-              fill="#73849c"
+              fill="var(--color-text-muted)"
               fontSize={10}
               fontFamily="var(--font-mono)"
             >
@@ -113,13 +113,13 @@ export const EventRelativeChart: React.FC<{ result: EventRelativeResult; height?
       </svg>
       <div style={{ display: 'flex', gap: 14, fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
         <span>
-          <strong style={{ color: '#38bdf8' }}>━</strong> Median P(metric | τ)
+          <strong style={{ color: 'var(--color-accent)' }}>━</strong> Median P(metric | τ)
         </span>
         <span>
-          <strong style={{ color: '#fbbf24' }}>╌</strong> 95th percentile
+          <strong style={{ color: 'var(--color-amber)' }}>╌</strong> 95th percentile
         </span>
         <span>
-          <strong style={{ color: 'rgba(56,189,248,0.6)' }}>■</strong> IQR (q25–q75)
+          <strong style={{ color: 'color-mix(in oklab, var(--color-accent) 60%, transparent)' }}>■</strong> IQR (q25–q75)
         </span>
       </div>
     </div>

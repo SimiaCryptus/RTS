@@ -3,6 +3,51 @@ import * as monaco from 'monaco-editor';
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
 import type { MetricCatalogEntry, Tag } from '@observatory/shared';
 import { api } from '../lib/api';
+import { getResolvedTokenHex, subscribeTheme, resolveTheme, type ThemeDescriptor } from '../lib/theme';
+
+function stripHash(hex: string): string {
+  return hex.replace(/^#/, '');
+}
+
+function applyMonacoObservatoryTheme(theme: ThemeDescriptor): string {
+  const isLight = theme.colorScheme === 'light';
+  const bg = getResolvedTokenHex('--color-canvas', theme.swatches.canvas);
+  const fg = getResolvedTokenHex('--color-text', theme.swatches.text);
+  const muted = getResolvedTokenHex('--color-text-muted', isLight ? '#64748b' : '#737c89');
+  const secondary = getResolvedTokenHex('--color-text-secondary', isLight ? '#475569' : '#8c96a3');
+  const accent = getResolvedTokenHex('--color-accent', theme.swatches.accent);
+  const emerald = getResolvedTokenHex('--color-emerald', isLight ? '#008052' : '#50d29b');
+  const amber = getResolvedTokenHex('--color-amber', isLight ? '#a15f00' : '#f1bb4b');
+  const surface1 = getResolvedTokenHex('--color-surface-1', theme.swatches.surface);
+  const selection = getResolvedTokenHex(
+    '--color-surface-3',
+    isLight ? '#dbeafe' : '#1e3a5f',
+  );
+
+  const themeName = `observatory-${theme.id}`;
+  monaco.editor.defineTheme(themeName, {
+    base: isLight ? 'vs' : 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'comment', foreground: stripHash(muted), fontStyle: 'italic' },
+      { token: 'keyword', foreground: stripHash(accent) },
+      { token: 'string', foreground: stripHash(emerald) },
+      { token: 'number', foreground: stripHash(amber) },
+      { token: 'identifier', foreground: stripHash(fg) },
+    ],
+    colors: {
+      'editor.background': bg,
+      'editor.foreground': fg,
+      'editorLineNumber.foreground': muted,
+      'editorLineNumber.activeForeground': secondary,
+      'editor.lineHighlightBackground': surface1,
+      'editor.selectionBackground': selection,
+      'editorCursor.foreground': accent,
+    },
+  });
+  monaco.editor.setTheme(themeName);
+  return themeName;
+}
 
 // Configure Monaco web worker locally for Vite
 (self as unknown as { MonacoEnvironment?: { getWorker: () => Worker } }).MonacoEnvironment = {
@@ -210,26 +255,7 @@ export const MonacoREditor: React.FC<MonacoREditorProps> = ({
     ensureRProvidersRegistered();
     if (!containerRef.current) return;
 
-    monaco.editor.defineTheme('observatory-dark', {
-      base: 'vs-dark',
-      inherit: true,
-      rules: [
-        { token: 'comment', foreground: '64748b', fontStyle: 'italic' },
-        { token: 'keyword', foreground: '38bdf8' },
-        { token: 'string', foreground: '34d399' },
-        { token: 'number', foreground: 'fbbf24' },
-        { token: 'identifier', foreground: 'e2e8f0' },
-      ],
-      colors: {
-        'editor.background': '#0a0e14',
-        'editor.foreground': '#e2e8f0',
-        'editorLineNumber.foreground': '#475569',
-        'editorLineNumber.activeForeground': '#94a3b8',
-        'editor.lineHighlightBackground': '#111824',
-        'editor.selectionBackground': '#1e3a5f',
-        'editorCursor.foreground': '#38bdf8',
-      },
-    });
+    const initialThemeName = applyMonacoObservatoryTheme(resolveTheme());
 
     const parsedUri = monaco.Uri.parse(uri);
     let model = monaco.editor.getModel(parsedUri);
@@ -239,7 +265,7 @@ export const MonacoREditor: React.FC<MonacoREditorProps> = ({
 
     const editor = monaco.editor.create(containerRef.current, {
       model,
-      theme: 'observatory-dark',
+      theme: initialThemeName,
       fontFamily: "'JetBrains Mono', monospace",
       fontSize: 13,
       lineHeight: 20,
@@ -299,7 +325,12 @@ export const MonacoREditor: React.FC<MonacoREditorProps> = ({
       callbacksRef.current.onChange(editor.getValue());
     });
 
+    const unsubTheme = subscribeTheme(() => {
+      applyMonacoObservatoryTheme(resolveTheme());
+    });
+
     return () => {
+      unsubTheme();
       sub.dispose();
       editor.dispose();
       editorRef.current = null;

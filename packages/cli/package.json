@@ -1,0 +1,26 @@
+{
+  "name": "@observatory/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Single-file, zero-dependency Node.js CLI for running Observatory R scripts and dashboards",
+  "main": "./dist/index.js",
+  "bin": {
+    "observatory": "./dist/observatory.cjs"
+  },
+  "scripts": {
+    "typecheck": "tsc -b",
+    "build": "tsc -b && node scripts/bundle.mjs",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@observatory/embed": "*",
+    "@observatory/gcx-adapter": "*",
+    "@observatory/query-planner": "*",
+    "@observatory/register-runtime": "*",
+    "@observatory/shared": "*",
+    "@observatory/sources": "*",
+    "@observatory/workspace": "*",
+    "webr": "^0.4.4",
+    "yaml": "^2.7.0"
+  }
+}

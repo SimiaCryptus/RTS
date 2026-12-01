@@ -12,6 +12,7 @@ import type {
 } from '@observatory/shared';
 import { api } from './api';
 import { BUNDLED_R_PACKAGE } from './runtime';
+import { getResolvedTokenHex, resolveTheme } from './theme';
 
 export type WebRStatus = 'idle' | 'loading' | 'ready' | 'error';
 export type WebRChannelMode = 'sab' | 'postmessage';
@@ -211,7 +212,7 @@ class ObservatoryWebRBridge {
           captureGraphics: {
             width: 760,
             height: 400,
-            bg: '#0f141c',
+            bg: getResolvedTokenHex('--color-surface-1', resolveTheme().swatches.surface),
           },
         });
 

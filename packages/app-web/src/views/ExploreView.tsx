@@ -462,7 +462,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     className="tag-chip"
                     style={
                       selectedSelector === t.id
-                        ? { background: 'rgba(56,189,248,0.2)', borderColor: 'var(--accent-cyan)', color: 'var(--accent-cyan)' }
+                        ? { background: 'color-mix(in oklab, var(--color-accent) 20%, transparent)', borderColor: 'var(--accent-cyan)', color: 'var(--accent-cyan)' }
                         : undefined
                     }
                     onClick={() => {
@@ -622,7 +622,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     Evaluated in webR ({rResult.durationMs}ms)
                   </div>
                   {rResult.error && (
-                    <pre className="code-block" style={{ color: 'var(--accent-rose)', borderColor: 'rgba(251,113,133,0.4)' }}>
+                    <pre className="code-block" style={{ color: 'var(--accent-rose)', borderColor: 'color-mix(in oklab, var(--color-rose) 40%, transparent)' }}>
                       {rResult.error}
                     </pre>
                   )}
@@ -716,8 +716,15 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   style={{
                     padding: '8px 10px',
                     borderRadius: 6,
-                    background: d.severity === 'warning' ? 'rgba(251,191,36,0.1)' : 'rgba(56,189,248,0.08)',
-                    border: `1px solid ${d.severity === 'warning' ? 'rgba(251,191,36,0.35)' : 'rgba(56,189,248,0.3)'}`,
+                    background:
+                      d.severity === 'warning'
+                        ? 'color-mix(in oklab, var(--color-amber) 10%, transparent)'
+                        : 'color-mix(in oklab, var(--color-accent) 8%, transparent)',
+                    border: `1px solid ${
+                      d.severity === 'warning'
+                        ? 'color-mix(in oklab, var(--color-amber) 35%, transparent)'
+                        : 'color-mix(in oklab, var(--color-accent) 30%, transparent)'
+                    }`,
                     fontSize: 11.5,
                   }}
                 >
@@ -870,8 +877,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     style={{
                       padding: '7px 9px',
                       borderRadius: 6,
-                      background: 'rgba(251, 113, 133, 0.08)',
-                      border: '1px solid rgba(251, 113, 133, 0.3)',
+                      background: 'color-mix(in oklab, var(--color-rose) 8%, transparent)',
+                      border: '1px solid color-mix(in oklab, var(--color-rose) 30%, transparent)',
                       fontSize: 11,
                     }}
                   >

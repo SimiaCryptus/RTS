@@ -1,7 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { BaselineResult, DetectionEvent, Event, MetricSeries } from '@observatory/shared';
 
-const SERIES_COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#fb923c', '#2dd4bf'];
+const SERIES_COLORS = [
+  'var(--color-accent)',
+  'var(--color-emerald)',
+  'var(--color-amber)',
+  'var(--color-rose)',
+  'var(--color-violet)',
+  'color-mix(in oklab, var(--color-amber) 55%, var(--color-rose))',
+  'color-mix(in oklab, var(--color-emerald) 55%, var(--color-accent))',
+];
 
 export interface BrushSelection {
   startMs: number;
@@ -291,8 +299,8 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
           const y = yOf(yv);
           return (
             <g key={i}>
-              <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="#1d2736" strokeWidth={1} />
-              <text x={padL - 8} y={y + 3} textAnchor="end" fill="#73849c" fontSize={10} fontFamily="var(--font-mono)">
+              <line x1={padL} y1={y} x2={padL + plotW} y2={y} stroke="var(--color-border)" strokeWidth={1} />
+              <text x={padL - 8} y={y + 3} textAnchor="end" fill="var(--color-text-muted)" fontSize={10} fontFamily="var(--font-mono)">
                 {formatNum(yv)}
               </text>
             </g>
@@ -305,12 +313,19 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
           const anchor = i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle';
           return (
             <g key={i}>
-              <line x1={x} y1={padT} x2={x} y2={padT + plotH} stroke="#151d29" strokeWidth={1} />
+              <line
+                x1={x}
+                y1={padT}
+                x2={x}
+                y2={padT + plotH}
+                stroke="color-mix(in oklab, var(--color-border) 55%, transparent)"
+                strokeWidth={1}
+              />
               <text
                 x={x}
                 y={height - 8}
                 textAnchor={anchor}
-                fill="#73849c"
+                fill="var(--color-text-muted)"
                 fontSize={10}
                 fontFamily="var(--font-mono)"
               >
@@ -326,7 +341,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
             y={padT + plotH / 2}
             transform={`rotate(-90, 12, ${padT + plotH / 2})`}
             textAnchor="middle"
-            fill="#64748b"
+            fill="var(--color-text-muted)"
             fontSize={10}
           >
             {yLabel}
@@ -348,8 +363,8 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
                   y={padT}
                   width={Math.max(4, x2 - x1)}
                   height={plotH}
-                  fill="rgba(251, 113, 133, 0.14)"
-                  stroke="rgba(251, 113, 133, 0.45)"
+                  fill="color-mix(in oklab, var(--color-rose) 14%, transparent)"
+                  stroke="color-mix(in oklab, var(--color-rose) 45%, transparent)"
                   strokeWidth={1}
                 />
               </g>
@@ -368,11 +383,11 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
             const expectedLine = bl.points.map((p) => `${xOf(p.timestamp)},${yOf(p.expected)}`).join(' ');
             return (
               <g key={bl.seriesId}>
-                <polygon points={`${upper} ${lower}`} fill="rgba(56, 189, 248, 0.10)" />
+                <polygon points={`${upper} ${lower}`} fill="color-mix(in oklab, var(--color-accent) 10%, transparent)" />
                 <polyline
                   points={expectedLine}
                   fill="none"
-                  stroke="#94a3b8"
+                  stroke="var(--color-text-secondary)"
                   strokeWidth={1.25}
                   strokeDasharray="4 4"
                 />
@@ -387,7 +402,11 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
             if (Number.isNaN(tMs) || tMs < minT || tMs > maxT) return null;
             const x = xOf(tMs);
             const isScale = ev.tags.includes('#scale-up') || ev.tags.includes('#scale-down');
-            const color = isScale ? '#34d399' : ev.tags.includes('#deploy') ? '#a78bfa' : '#fbbf24';
+            const color = isScale
+              ? 'var(--color-emerald)'
+              : ev.tags.includes('#deploy')
+                ? 'var(--color-violet)'
+                : 'var(--color-amber)';
             return (
               <g key={ev.id}>
                 <line x1={x} y1={padT} x2={x} y2={padT + plotH} stroke={color} strokeWidth={1.2} strokeDasharray="3 3" />
@@ -424,8 +443,8 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
             y={padT}
             width={Math.max(2, xOf(activeBrush.endMs) - xOf(activeBrush.startMs))}
             height={plotH}
-            fill="rgba(56, 189, 248, 0.18)"
-            stroke="#38bdf8"
+            fill="color-mix(in oklab, var(--color-accent) 18%, transparent)"
+            stroke="var(--color-accent)"
             strokeWidth={1.2}
           />
         )}
@@ -438,13 +457,13 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
               y1={padT}
               x2={xOf(activeHoverTs)}
               y2={padT + plotH}
-              stroke="#64748b"
+              stroke="var(--color-text-muted)"
               strokeWidth={1}
               strokeDasharray="2 2"
             />
             {hoverRows.map((hr) =>
               Number.isFinite(hr.value) ? (
-                <circle key={hr.id} cx={xOf(hr.timestamp)} cy={yOf(hr.value)} r={3.5} fill={hr.color} stroke="#0a0e14" strokeWidth={1.5} />
+                <circle key={hr.id} cx={xOf(hr.timestamp)} cy={yOf(hr.value)} r={3.5} fill={hr.color} stroke="var(--color-canvas)" strokeWidth={1.5} />
               ) : null,
             )}
           </g>
@@ -458,7 +477,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
             position: 'absolute',
             top: 8,
             right: 12,
-            background: 'rgba(15, 20, 28, 0.94)',
+            background: 'color-mix(in oklab, var(--color-surface-1) 94%, transparent)',
             border: '1px solid var(--border-strong)',
             borderRadius: 6,
             padding: '6px 9px',
@@ -496,8 +515,8 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
             padding: '6px 10px',
             marginTop: 6,
             borderRadius: 6,
-            background: 'rgba(56, 189, 248, 0.08)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
+            background: 'color-mix(in oklab, var(--color-accent) 8%, transparent)',
+            border: '1px solid color-mix(in oklab, var(--color-accent) 30%, transparent)',
             fontSize: 11,
           }}
         >

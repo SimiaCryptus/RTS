@@ -2,15 +2,15 @@ import React from 'react';
 import type { DependencyGraph, ExpressionNodeMeta } from '@observatory/shared';
 
 const KIND_COLORS: Record<ExpressionNodeMeta['kind'], string> = {
-  metric: '#38bdf8',
-  transform: '#60a5fa',
-  register: '#a78bfa',
-  baseline: '#34d399',
-  anomaly: '#fbbf24',
-  monitor: '#fb7185',
-  event: '#f472b6',
-  plot: '#2dd4bf',
-  other: '#94a3b8',
+  metric: 'var(--color-accent)',
+  transform: 'var(--color-brand)',
+  register: 'var(--color-violet)',
+  baseline: 'var(--color-emerald)',
+  anomaly: 'var(--color-amber)',
+  monitor: 'var(--color-rose)',
+  event: 'color-mix(in oklab, var(--color-rose) 65%, var(--color-violet))',
+  plot: 'color-mix(in oklab, var(--color-emerald) 60%, var(--color-accent))',
+  other: 'var(--color-text-muted)',
 };
 
 interface DagViewProps {
@@ -71,7 +71,7 @@ export const DagView: React.FC<DagViewProps> = ({ dag, onSelectNode }) => {
       <svg width={svgW} height={svgH} style={{ display: 'block' }}>
         <defs>
           <marker id="dag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-border-strong)" />
           </marker>
         </defs>
 
@@ -89,7 +89,7 @@ export const DagView: React.FC<DagViewProps> = ({ dag, onSelectNode }) => {
               key={idx}
               d={`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`}
               fill="none"
-              stroke="#475569"
+              stroke="var(--color-border-strong)"
               strokeWidth={1.5}
               markerEnd="url(#dag-arrow)"
             />
@@ -99,7 +99,7 @@ export const DagView: React.FC<DagViewProps> = ({ dag, onSelectNode }) => {
         {dag.nodes.map((n) => {
           const p = pos.get(n.id);
           if (!p) return null;
-          const color = KIND_COLORS[n.kind] ?? '#94a3b8';
+          const color = KIND_COLORS[n.kind] ?? 'var(--color-text-muted)';
           return (
             <g
               key={n.id}
@@ -111,15 +111,15 @@ export const DagView: React.FC<DagViewProps> = ({ dag, onSelectNode }) => {
                 width={nodeW}
                 height={nodeH}
                 rx={6}
-                fill="#131a24"
+                fill="var(--color-surface-2)"
                 stroke={color}
                 strokeWidth={1.4}
               />
               <rect width={4} height={nodeH} rx={2} fill={color} />
-              <text x={12} y={19} fill="#eef2f8" fontSize={12} fontWeight={600} fontFamily="var(--font-mono)">
+              <text x={12} y={19} fill="var(--color-text)" fontSize={12} fontWeight={600} fontFamily="var(--font-mono)">
                 {n.id.length > 20 ? `${n.id.slice(0, 19)}…` : n.id}
               </text>
-              <text x={12} y={36} fill="#73849c" fontSize={10} fontFamily="var(--font-mono)">
+              <text x={12} y={36} fill="var(--color-text-muted)" fontSize={10} fontFamily="var(--font-mono)">
                 {n.kind} · {n.filePath.split('/').pop()}:{n.line}
               </text>
             </g>

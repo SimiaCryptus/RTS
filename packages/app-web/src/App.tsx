@@ -6,6 +6,7 @@ import {
   Code2,
   Compass,
   LayoutDashboard,
+  Palette,
   RefreshCw,
   Settings,
   ShieldAlert,
@@ -16,6 +17,7 @@ import type { Event, MetricCatalogEntry, Tag } from '@observatory/shared';
 import { api } from './lib/api';
 import { duckdbBridge, type DuckDBStatus } from './lib/duckdb-bridge';
 import { webrBridge, type WebRChannelMode, type WebRStatus } from './lib/webr-bridge';
+import { useTheme } from './lib/theme';
 import {
   DEFAULT_TIME_RANGE,
   getNavTabFromUrl,
@@ -38,6 +40,7 @@ export const App: React.FC = () => {
   useUrlSearch();
   const nav: NavTab = getNavTabFromUrl();
   const timeRange: string = getTimeRangeFromUrl();
+  const { preference: themePreference, themes, setTheme } = useTheme();
 
   const [mode, setMode] = useState<'demo' | 'gcx'>('demo');
   const [runtimeMode, setRuntimeMode] = useState<'browser' | 'bridge'>('browser');
@@ -217,6 +220,21 @@ export const App: React.FC = () => {
             <option value="now-1h">Last 1h</option>
             <option value="now-30m">Last 30m</option>
           </select>
+          <span className="theme-select-wrap" title="Switch UI colour theme (powered by ThemeCAD)">
+            <Palette size={13} style={{ color: 'var(--text-muted)' }} />
+            <select
+              aria-label="Theme"
+              value={themePreference}
+              onChange={(e) => setTheme(e.target.value)}
+            >
+              <option value="system">System</option>
+              {themes.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </span>
           <button
             className="btn sm"
             onClick={() => navigateToView('monitors', { sub: 'inbox' }, { push: true })}

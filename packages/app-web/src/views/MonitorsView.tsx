@@ -163,7 +163,7 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
             padding: '6px 14px',
             fontSize: 11,
             color: 'var(--text-secondary)',
-            background: 'rgba(56, 189, 248, 0.08)',
+            background: 'color-mix(in oklab, var(--color-accent) 8%, transparent)',
             borderBottom: '1px solid var(--border-subtle)',
           }}
         >

@@ -575,7 +575,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               {resultTab === 'console' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {result.error && (
-                    <pre className="code-block" style={{ color: 'var(--accent-rose)', borderColor: 'rgba(251,113,133,0.4)' }}>
+                    <pre className="code-block" style={{ color: 'var(--accent-rose)', borderColor: 'color-mix(in oklab, var(--color-rose) 40%, transparent)' }}>
                       Error: {result.error}
                     </pre>
                   )}

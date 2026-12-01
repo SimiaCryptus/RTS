@@ -8,6 +8,7 @@ import {
   Download,
   Layers,
   Link2,
+  Palette,
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
@@ -28,11 +29,12 @@ import type {
 } from '@observatory/shared';
 import { api, setBridgeUrl } from '../lib/api';
 import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
+import { useTheme } from '../lib/theme';
 import type { SerializedOdpkg } from '../lib/browser-workspace';
 import { CustomSeriesPanel } from '../components/CustomSeriesPanel';
 
-export type SettingsTabId = 'catalog' | 'storage' | 'connections' | 'provenance';
-const VALID_SETTINGS_TABS: readonly SettingsTabId[] = ['catalog', 'storage', 'connections', 'provenance'];
+export type SettingsTabId = 'catalog' | 'appearance' | 'storage' | 'connections' | 'provenance';
+const VALID_SETTINGS_TABS: readonly SettingsTabId[] = ['catalog', 'appearance', 'storage', 'connections', 'provenance'];
 
 interface SettingsViewProps {
   initialTab?: SettingsTabId;
@@ -41,6 +43,7 @@ interface SettingsViewProps {
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalog', onConfigUpdated }) => {
   useUrlSearch();
+  const { preference: themePreference, activeTheme, themes, setTheme } = useTheme();
   const rawSub = getUrlParam('sub');
   const activeTab: SettingsTabId =
     rawSub && (VALID_SETTINGS_TABS as readonly string[]).includes(rawSub)
@@ -256,6 +259,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
         <div style={{ display: 'flex', gap: 4 }}>
           <button className={`tab ${activeTab === 'catalog' ? 'active' : ''}`} onClick={() => setActiveTab('catalog')}>
             <SlidersHorizontal size={13} /> Catalog &amp; Metric Sets ({totalEnabledDatasets})
+          </button>
+          <button className={`tab ${activeTab === 'appearance' ? 'active' : ''}`} onClick={() => setActiveTab('appearance')}>
+            <Palette size={13} /> Appearance ({themes.length})
           </button>
           <button className={`tab ${activeTab === 'storage' ? 'active' : ''}`} onClick={() => setActiveTab('storage')}>
             <Database size={13} /> Storage &amp; Portability
@@ -684,6 +690,87 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
                 </div>
               </div>
             </>
+          )}
+
+          {/* TAB: APPEARANCE & THEMES */}
+          {activeTab === 'appearance' && (
+            <div className="card">
+              <div className="card-header">
+                <div className="card-title">
+                  <Palette size={14} /> Themes (ThemeCAD)
+                </div>
+                <span className="pill cyan">
+                  Active: {activeTheme.label} ({activeTheme.colorScheme})
+                </span>
+              </div>
+              <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                  Themes are constraint-solved in perceptual OKLab space with guaranteed WCAG contrast floors from{' '}
+                  <code className="mono">packages/app-web/theme.themecad.js</code>. Selecting <strong>System</strong>{' '}
+                  follows your OS <code className="mono">prefers-color-scheme</code> setting.
+                </div>
+
+                <div className="theme-grid">
+                  <button
+                    type="button"
+                    className={`theme-card ${themePreference === 'system' ? 'active' : ''}`}
+                    onClick={() => setTheme('system')}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                      <span style={{ fontWeight: 600, fontSize: 13 }}>System</span>
+                      <span className="pill" style={{ fontSize: 10, padding: '1px 6px' }}>
+                        auto
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                      Follow OS appearance ({activeTheme.colorScheme})
+                    </div>
+                  </button>
+
+                  {themes.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`theme-card ${themePreference === t.id ? 'active' : ''}`}
+                      onClick={() => setTheme(t.id)}
+                    >
+                      <div
+                        className="theme-preview-strip"
+                        style={{
+                          background: t.swatches.canvas,
+                          color: t.swatches.text,
+                          borderColor: t.tokens['--color-border'] || t.swatches.surface,
+                        }}
+                      >
+                        <span
+                          className="theme-preview-dot"
+                          style={{ background: t.swatches.brand }}
+                        />
+                        <span style={{ fontWeight: 600, fontSize: 11, color: t.swatches.text }}>
+                          Ω {t.label}
+                        </span>
+                        <span
+                          className="theme-preview-chip"
+                          style={{
+                            background: t.swatches.surface,
+                            color: t.swatches.accent,
+                          }}
+                        >
+                          {t.colorScheme}
+                        </span>
+                      </div>
+                      <div className="theme-swatch-row">
+                        <span className="theme-swatch" style={{ background: t.swatches.canvas }} title="Canvas" />
+                        <span className="theme-swatch" style={{ background: t.swatches.surface }} title="Surface" />
+                        <span className="theme-swatch" style={{ background: t.swatches.text }} title="Text" />
+                        <span className="theme-swatch" style={{ background: t.swatches.brand }} title="Brand" />
+                        <span className="theme-swatch" style={{ background: t.swatches.accent }} title="Accent" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           )}
 
           {/* TAB 4: PROVENANCE & AUDIT */}

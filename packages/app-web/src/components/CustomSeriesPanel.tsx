@@ -540,8 +540,8 @@ export const CustomSeriesPanel: React.FC<CustomSeriesPanelProps> = ({ onAddEntry
                 style={{
                   padding: '10px 11px',
                   borderRadius: 8,
-                  border: `1px solid ${isActive ? 'rgba(56, 189, 248, 0.55)' : 'var(--border-subtle)'}`,
-                  background: isActive ? 'rgba(56, 189, 248, 0.08)' : 'var(--bg-elevated)',
+                  border: `1px solid ${isActive ? 'color-mix(in oklab, var(--color-accent) 55%, transparent)' : 'var(--border-subtle)'}`,
+                  background: isActive ? 'color-mix(in oklab, var(--color-accent) 8%, transparent)' : 'var(--bg-elevated)',
                   cursor: 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1264,7 +1264,11 @@ export const CustomSeriesPanel: React.FC<CustomSeriesPanelProps> = ({ onAddEntry
         {previewResult && (
           <div
             style={{
-              border: `1px solid ${previewResult.isLive ? 'rgba(52, 211, 153, 0.35)' : 'rgba(251, 113, 133, 0.4)'}`,
+              border: `1px solid ${
+                previewResult.isLive
+                  ? 'color-mix(in oklab, var(--color-emerald) 35%, transparent)'
+                  : 'color-mix(in oklab, var(--color-rose) 40%, transparent)'
+              }`,
               borderRadius: 8,
               background: 'var(--bg-surface)',
               padding: 12,
@@ -1328,8 +1332,8 @@ export const CustomSeriesPanel: React.FC<CustomSeriesPanelProps> = ({ onAddEntry
                 style={{
                   padding: '8px 10px',
                   borderRadius: 6,
-                  background: 'rgba(251, 113, 133, 0.1)',
-                  border: '1px solid rgba(251, 113, 133, 0.3)',
+                  background: 'color-mix(in oklab, var(--color-rose) 10%, transparent)',
+                  border: '1px solid color-mix(in oklab, var(--color-rose) 30%, transparent)',
                   color: 'var(--accent-rose)',
                   fontSize: 12,
                 }}

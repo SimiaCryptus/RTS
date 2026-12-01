@@ -11,13 +11,15 @@
     "dev:node": "npm --workspace=@observatory/app-node run dev",
     "dev:web": "npm --workspace=@observatory/app-web run dev",
     "build": "npm run build:packages && npm run build:catalog && npm --workspace=@observatory/app-web run build",
+    "build:cli": "npm run build:packages && npm --workspace=@observatory/cli run build",
     "build:web": "npm run build:packages && npm run build:catalog && npm --workspace=@observatory/app-web run build",
     "build:catalog": "tsx scripts/build-catalog.mts",
     "deploy": "node scripts/deploy.mjs",
     "build:packages": "node scripts/sync-r-package.mjs && npm --workspace=@observatory/shared run build && npm --workspace=@observatory/sources run build && npm --workspace=@observatory/gcx-adapter run build && npm --workspace=@observatory/query-planner run build && npm --workspace=@observatory/register-runtime run build && npm --workspace=@observatory/workspace run build && npm --workspace=@observatory/monitor-runtime run build && npm --workspace=@observatory/embed run build && npm --workspace=@observatory/app-node run build",
     "sync:r": "node scripts/sync-r-package.mjs",
-    "test": "tsx --test packages/app-node/test/observatory.test.ts packages/embed/test/embed.test.ts",
-    "typecheck": "tsc -b packages/shared packages/sources packages/gcx-adapter packages/query-planner packages/register-runtime packages/workspace packages/monitor-runtime packages/embed packages/app-node"
+    "theme:solve": "node .themecad/themecad.mjs solve packages/app-web/theme.themecad.js --strict --json",
+    "test": "tsx --test packages/app-node/test/observatory.test.ts packages/embed/test/embed.test.ts packages/cli/test/cli.test.ts",
+    "typecheck": "tsc -b packages/shared packages/sources packages/gcx-adapter packages/query-planner packages/register-runtime packages/workspace packages/monitor-runtime packages/embed packages/app-node packages/cli"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

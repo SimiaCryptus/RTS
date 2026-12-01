@@ -1,18 +1,18 @@
 :root {
-  --bg-root: #0a0e14;
-  --bg-surface: #0f141c;
-  --bg-elevated: #151c27;
-  --bg-hover: #1b2433;
-  --border-subtle: #1f2937;
-  --border-strong: #2d3a4f;
-  --text-primary: #eef2f8;
-  --text-secondary: #9aa7bc;
-  --text-muted: #64748b;
-  --accent-cyan: #38bdf8;
-  --accent-emerald: #34d399;
-  --accent-amber: #fbbf24;
-  --accent-rose: #fb7185;
-  --accent-violet: #a78bfa;
+  --bg-root: var(--color-canvas);
+  --bg-surface: var(--color-surface-1);
+  --bg-elevated: var(--color-surface-2);
+  --bg-hover: var(--color-surface-3);
+  --border-subtle: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --accent-cyan: var(--color-accent);
+  --accent-emerald: var(--color-emerald);
+  --accent-amber: var(--color-amber);
+  --accent-rose: var(--color-rose);
+  --accent-violet: var(--color-violet);
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
 }
@@ -42,11 +42,11 @@ html, body, #root {
   background: var(--bg-root);
 }
 ::-webkit-scrollbar-thumb {
-  background: #243042;
+  background: var(--border-subtle);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #33435c;
+  background: var(--border-strong);
 }
 
 /* App Shell */
@@ -90,11 +90,11 @@ html, body, #root {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  background: linear-gradient(135deg, var(--color-brand), var(--color-emerald));
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #071018;
+  color: var(--color-on-brand);
   font-weight: 700;
   font-size: 13px;
 }
@@ -139,8 +139,8 @@ html, body, #root {
 }
 
 .nav-btn.active {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.28);
+  background: color-mix(in oklab, var(--color-accent) 12%, transparent);
+  border-color: color-mix(in oklab, var(--color-accent) 28%, transparent);
   color: var(--accent-cyan);
 }
 
@@ -150,7 +150,7 @@ html, body, #root {
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 99px;
-  background: rgba(251, 113, 133, 0.18);
+  background: color-mix(in oklab, var(--color-rose) 18%, transparent);
   color: var(--accent-rose);
 }
 
@@ -179,26 +179,26 @@ html, body, #root {
 }
 
 .pill.ok {
-  border-color: rgba(52, 211, 153, 0.35);
-  background: rgba(52, 211, 153, 0.1);
+  border-color: color-mix(in oklab, var(--color-emerald) 35%, transparent);
+  background: color-mix(in oklab, var(--color-emerald) 10%, transparent);
   color: var(--accent-emerald);
 }
 
 .pill.warn {
-  border-color: rgba(251, 191, 36, 0.35);
-  background: rgba(251, 191, 36, 0.1);
+  border-color: color-mix(in oklab, var(--color-amber) 35%, transparent);
+  background: color-mix(in oklab, var(--color-amber) 10%, transparent);
   color: var(--accent-amber);
 }
 
 .pill.alert {
-  border-color: rgba(251, 113, 133, 0.35);
-  background: rgba(251, 113, 133, 0.12);
+  border-color: color-mix(in oklab, var(--color-rose) 35%, transparent);
+  background: color-mix(in oklab, var(--color-rose) 12%, transparent);
   color: var(--accent-rose);
 }
 
 .pill.cyan {
-  border-color: rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.1);
+  border-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  background: color-mix(in oklab, var(--color-accent) 10%, transparent);
   color: var(--accent-cyan);
 }
 
@@ -220,7 +220,7 @@ html, body, #root {
 
 .btn:hover:not(:disabled) {
   background: var(--bg-hover);
-  border-color: #3f506b;
+  border-color: color-mix(in oklab, var(--color-border-strong) 80%, var(--color-text));
 }
 
 .btn:disabled {
@@ -229,24 +229,24 @@ html, body, #root {
 }
 
 .btn.primary {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.5);
+  background: color-mix(in oklab, var(--color-accent) 16%, transparent);
+  border-color: color-mix(in oklab, var(--color-accent) 50%, transparent);
   color: var(--accent-cyan);
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: rgba(56, 189, 248, 0.25);
+  background: color-mix(in oklab, var(--color-accent) 25%, transparent);
 }
 
 .btn.emerald {
-  background: rgba(52, 211, 153, 0.14);
-  border-color: rgba(52, 211, 153, 0.45);
+  background: color-mix(in oklab, var(--color-emerald) 14%, transparent);
+  border-color: color-mix(in oklab, var(--color-emerald) 45%, transparent);
   color: var(--accent-emerald);
 }
 
 .btn.danger {
-  background: rgba(251, 113, 133, 0.12);
-  border-color: rgba(251, 113, 133, 0.4);
+  background: color-mix(in oklab, var(--color-rose) 12%, transparent);
+  border-color: color-mix(in oklab, var(--color-rose) 40%, transparent);
   color: var(--accent-rose);
 }
 
@@ -366,13 +366,13 @@ select:focus, input:focus, textarea:focus {
 
 .data-table td {
   padding: 6px 10px;
-  border-bottom: 1px solid rgba(31, 41, 55, 0.6);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-border) 60%, transparent);
   color: var(--text-primary);
   white-space: nowrap;
 }
 
 .data-table tr:hover td {
-  background: rgba(255, 255, 255, 0.025);
+  background: color-mix(in oklab, var(--color-text) 4%, transparent);
 }
 
 .tag-chip {
@@ -382,14 +382,14 @@ select:focus, input:focus, textarea:focus {
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 11px;
-  background: rgba(167, 139, 250, 0.12);
-  color: #c4b5fd;
-  border: 1px solid rgba(167, 139, 250, 0.25);
+  background: color-mix(in oklab, var(--color-violet) 12%, transparent);
+  color: var(--accent-violet);
+  border: 1px solid color-mix(in oklab, var(--color-violet) 28%, transparent);
   cursor: pointer;
 }
 
 .tag-chip:hover {
-  background: rgba(167, 139, 250, 0.22);
+  background: color-mix(in oklab, var(--color-violet) 22%, transparent);
 }
 
 .stat-grid {
@@ -427,7 +427,7 @@ select:focus, input:focus, textarea:focus {
   padding: 10px 12px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #cfe0f5;
+  color: var(--color-code-text);
   overflow: auto;
   white-space: pre-wrap;
   margin: 0;
@@ -492,8 +492,8 @@ select:focus, input:focus, textarea:focus {
 }
 
 .list-item.active {
-  background: rgba(56, 189, 248, 0.11);
-  border-color: rgba(56, 189, 248, 0.3);
+  background: color-mix(in oklab, var(--color-accent) 11%, transparent);
+  border-color: color-mix(in oklab, var(--color-accent) 30%, transparent);
 }
 
 .modal-backdrop {
@@ -514,6 +514,82 @@ select:focus, input:focus, textarea:focus {
   border-radius: 10px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   overflow: hidden;
+}
+
+/* Theme Picker */
+.theme-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 10px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.theme-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.theme-card.active {
+  border-color: var(--color-accent);
+  background: color-mix(in oklab, var(--color-accent) 10%, var(--bg-elevated));
+}
+
+.theme-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.theme-preview-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.theme-preview-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+
+.theme-preview-chip {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+
+.theme-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--color-text) 18%, transparent);
+  flex-shrink: 0;
 }
 
 @keyframes spin {
@@ -543,7 +619,7 @@ select:focus, input:focus, textarea:focus {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 2.5px solid rgba(56, 189, 248, 0.18);
+  border: 2.5px solid color-mix(in oklab, var(--color-accent) 18%, transparent);
   border-top-color: var(--accent-cyan);
   animation: spin 0.8s linear infinite;
 }
