@@ -1,0 +1,26 @@
+WEBVTT
+
+1
+00:00:03.854 --> 00:00:14.254
+Observatory Monitors separate statistical detection from alert notification, tracking precision, activation rate, and evaluation latency in a local self-register.
+
+2
+00:00:14.820 --> 00:00:23.540
+Click Run Now to evaluate the selected monitor on demand against live or cached telemetry, updating its baseline chart and detection events.
+
+3
+00:00:24.101 --> 00:00:31.221
+Label individual detections as True Positive or False Positive right in the table to calibrate precision over time.
+
+4
+00:00:31.789 --> 00:00:39.789
+Click New Monitor to define a new statistical detector with custom sigma or quantile thresholds and automatic R code generation.
+
+5
+00:00:40.366 --> 00:00:47.646
+Finally, open the Local Alert Inbox to review notifications emitted when severity and debounce policies are satisfied.
+
+6
+00:00:48.175 --> 00:00:53.775
+Calibrated monitors keep alert fatigue low while preserving full statistical provenance.
+

@@ -7,6 +7,7 @@
     "category": "tool",
     "href": "https://rts.cognotik.com/",
     "readme": "TOOL_README.md",
+    "demo": "demo/series/index.html",
     "section": "tools",
     "icon": "RTS",
     "launchLabel": "Open Observatory"
