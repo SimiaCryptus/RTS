@@ -8,7 +8,7 @@ Observatory lets you pull together public numbers (economic indicators, news att
 
 ## The idea in one paragraph
 
-Most dashboards show you a chart and leave the thinking to you. Observatory treats a chart as the start of an investigation. It asks: *Is this number comparable to that one? Was it revised after the fact? Is the market more confident than the experts? Did anything change after that event, and does the change look like chance?* It keeps track of where every number came from and warns you when a comparison is statistically shaky.
+Most dashboards show you a chart and leave the thinking to you. Observatory treats a chart as the start of an investigation. It asks: _Is this number comparable to that one? Was it revised after the fact? Is the market more confident than the experts? Did anything change after that event, and does the change look like chance?_ It keeps track of where every number came from and warns you when a comparison is statistically shaky.
 
 ---
 
@@ -27,6 +27,7 @@ Server telemetry is still supported as one "world" among several, but it is no l
 ## The theory, in plain language
 
 ### 1. The Internet is the database
+
 Observatory does not try to copy the world's data into one giant warehouse. Organizations that already publish good data keep owning it. Observatory keeps a compact **map of what exists** (a catalog) and fetches the actual numbers on demand, keeping a local copy only when that helps.
 
 The sources it is designed around include:
@@ -39,34 +40,40 @@ The sources it is designed around include:
 - **Your own files**: spreadsheets and data files you drag in.
 
 ### 2. Everything is described by tags
+
 Instead of asking "which table holds US inflation?", you ask for `#inflation` and `#us`. Observatory's catalog decides which source can answer. Tags such as `#recession`, `#conflict`, `#forecast`, or `#scale-up` are the shared vocabulary that lets very different datasets be lined up against each other.
 
 ### 3. Four kinds of evidence
+
 Observatory thinks about data in four basic shapes:
 
 - **Measurements**: a value observed for a period (for example, the unemployment rate for October).
 - **Events**: something that happened at a moment (a rate decision, a product launch, a deployment).
 - **Forecasts**: a claim about the future (an institution's growth projection, or a market's odds).
-- **Revisions**: a number that was later changed. What people knew *at the time* often differs from what the record says now.
+- **Revisions**: a number that was later changed. What people knew _at the time_ often differs from what the record says now.
 
 Keeping these separate is what allows honest comparisons, such as how good forecasts have been, or how much a headline number was rewritten later.
 
 ### 4. Statistical honesty is built in
+
 The tool is deliberately opinionated about ways analysis goes wrong. It will warn you, for example, when:
 
 - you average a number that only ever counts upward (such as a running total) without looking at its rate of change;
-- you treat the *amount of news coverage* as if it were the *number of events*, or treat article tone as public mood;
+- you treat the _amount of news coverage_ as if it were the _number of events_, or treat article tone as public mood;
 - a prediction market has a wide gap between buy and sell prices, or very little trading behind it, so its "probability" is flimsy;
 - you join yearly, monthly, and daily data without saying how they should be matched up;
 - you compare an up-to-date, revised figure against a forecast that was made with older information.
 
 ### 5. Provenance travels with every number
+
 Each result remembers its source, when it was retrieved, and what was done to it. If you share an investigation, someone else can see exactly how you got there.
 
 ### 6. Detecting something is not the same as telling someone
+
 Observatory separates **monitors** (watching for a pattern) from **alerts** (deciding whether anyone should be bothered). Monitors can be scored over time as true or false positives, so you can learn whether a watch is useful before it interrupts anyone.
 
 ### 7. Forecasts get a report card
+
 Because forecasts and their eventual outcomes are both kept, Observatory can ask whether a 70% prediction actually came true about 70% of the time. That is **calibration**. It can also compare how different markets or institutions disagree about the same question.
 
 ---
@@ -75,15 +82,15 @@ Because forecasts and their eventual outcomes are both kept, Observatory can ask
 
 Observatory opens on a live question rather than an empty editor:
 
-> *Where do markets, official forecasts, measurements, and media signals currently disagree?*
+> _Where do markets, official forecasts, measurements, and media signals currently disagree?_
 
 The main parts of the interface are:
 
 - **World selector**: choose a starting point.
-  - *US Economic Pulse*: inflation, jobs, interest rates, and energy alongside market odds on economic outcomes.
-  - *Global Country Observatory*: development and economic indicators by country, with media attention and tone.
-  - *Confidence Observatory*: prediction markets, their track records, and where they disagree.
-  - *Operational Incident Lab*: built-in system-failure stories that work fully offline.
+  - _US Economic Pulse_: inflation, jobs, interest rates, and energy alongside market odds on economic outcomes.
+  - _Global Country Observatory_: development and economic indicators by country, with media attention and tone.
+  - _Confidence Observatory_: prediction markets, their track records, and where they disagree.
+  - _Operational Incident Lab_: built-in system-failure stories that work fully offline.
   - You can also bring your own data or connect a live source.
 - **Status bar**: shows which world you are in, whether the statistics engine is ready, and whether you are online or offline.
 - **Explore**: search the catalog by tag, provider, how often it updates, or place. One click inspects a dataset, correlates it with another, or saves it for offline use.

@@ -12,10 +12,8 @@ defineObservatoryRElement();
 
 ```html
 <observatory-r title="Normal Distribution" theme="light" mode="auto">
-set.seed(42)
-x <- rnorm(400, mean = 10, sd = 2)
-hist(x, col = "#0f6b5f", border = "white", main = "Sampled Normal")
-summary(x)
+  set.seed(42) x <- rnorm(400, mean = 10, sd = 2) hist(x, col = "#0f6b5f", border = "white", main =
+  "Sampled Normal") summary(x)
 </observatory-r>
 ```
 

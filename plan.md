@@ -7,6 +7,7 @@
 ## 1. Architectural Shift
 
 ### From Local Grafana/Node Tool → Browser-Native Public Statistical Observatory
+
 - **Old model:** `app-web` (thin React UI) → HTTP `/api/*` → `app-node` (Node 22 HTTP server + `node:sqlite` + local filesystem + `gcx` subprocess).
 - **New model:** **100% static browser PWA** served from S3 + CloudFront (`rts.cognotik.com`).
   - **Observatory owns the ontology, semantic catalog, and statistical analysis — not a mirror of the world's data.**
@@ -14,6 +15,7 @@
   - **Local `app-node` / `gcx` becomes an optional companion bridge**, not a requirement.
 
 ### Four-Layer Target Architecture
+
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ 4. Workspace / Visualization / Monitors / Composed Worlds (app-web PWA) │
@@ -39,19 +41,19 @@
 
 A scan of `packages/` shows that the core TypeScript engine is already very close to browser-native:
 
-| Package / File | Current Node Dependencies | Refactor Needed for Browser |
-|---|---|---|
-| `@observatory/shared` | None | Extend types for `ObservationSource`, `SourceCapabilities`, `ForecastObservation`, `CatalogEntry`, `.odpkg` manifest, and `RuntimeMode`. |
-| `@observatory/query-planner` | `node:crypto` only | Replace `node:crypto` with Web Crypto / pure-TS hash; make planner capability-driven (`SourceCapabilities`) instead of PromQL-only. |
-| `@observatory/register-runtime` | `node:crypto` only | Replace `node:crypto` with `globalThis.crypto.randomUUID()`; add forecast/calibration stats (Brier score, log score, calibration curve, confidence spread, revision error). |
-| `@observatory/monitor-runtime` | `node:crypto` only | Replace `node:crypto`; adapt scheduler to foreground timer + opportunistic browser execution (no Node daemon assumption). |
-| `@observatory/workspace` (`tags.ts`, `dag.ts`) | None | Pure TS — bundle directly into `app-web`. |
-| `@observatory/workspace` (`store.ts`, `files.ts`) | `node:sqlite`, `node:fs`, `node:path` | Extract `IObservatoryStore` and `IWorkspaceFiles` interfaces; implement browser OPFS/IndexedDB + SQLite-WASM adapters while keeping Node implementations for optional local CLI/tests. |
-| `@observatory/gcx-adapter` (`demo-source.ts`) | `node:crypto` only | Move/wrap as browser-safe `SyntheticObservationSource` in new `@observatory/sources` package. |
-| `@observatory/gcx-adapter` (`gcx-source.ts`) | `node:child_process`, `node:crypto` | Keep strictly optional behind Node companion bridge (`app-node`). |
-| `packages/app-web/src/lib/api.ts` | Hardcoded `fetch('/api/...')` | Replace with `ObservatoryRuntime` interface: `BrowserRuntime` (default in static PWA) and `HttpBridgeRuntime` (optional local companion). |
-| `packages/app-web/src/lib/webr-bridge.ts` | Fetches `/api/r-package`; forces `PostMessage` | Bundle `r/R/*.R` as static asset; auto-select `SharedArrayBuffer` when `crossOriginIsolated` is true, falling back to `PostMessage`. |
-| `terraform/` | Placeholder `index.html`, no COOP/COEP, directory-style rewrite | Add COOP/COEP (`credentialless`), SPA fallback, cache policies per asset class, MIME types, and remove placeholder S3 objects. |
+| Package / File                                    | Current Node Dependencies                                       | Refactor Needed for Browser                                                                                                                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@observatory/shared`                             | None                                                            | Extend types for `ObservationSource`, `SourceCapabilities`, `ForecastObservation`, `CatalogEntry`, `.odpkg` manifest, and `RuntimeMode`.                                               |
+| `@observatory/query-planner`                      | `node:crypto` only                                              | Replace `node:crypto` with Web Crypto / pure-TS hash; make planner capability-driven (`SourceCapabilities`) instead of PromQL-only.                                                    |
+| `@observatory/register-runtime`                   | `node:crypto` only                                              | Replace `node:crypto` with `globalThis.crypto.randomUUID()`; add forecast/calibration stats (Brier score, log score, calibration curve, confidence spread, revision error).            |
+| `@observatory/monitor-runtime`                    | `node:crypto` only                                              | Replace `node:crypto`; adapt scheduler to foreground timer + opportunistic browser execution (no Node daemon assumption).                                                              |
+| `@observatory/workspace` (`tags.ts`, `dag.ts`)    | None                                                            | Pure TS — bundle directly into `app-web`.                                                                                                                                              |
+| `@observatory/workspace` (`store.ts`, `files.ts`) | `node:sqlite`, `node:fs`, `node:path`                           | Extract `IObservatoryStore` and `IWorkspaceFiles` interfaces; implement browser OPFS/IndexedDB + SQLite-WASM adapters while keeping Node implementations for optional local CLI/tests. |
+| `@observatory/gcx-adapter` (`demo-source.ts`)     | `node:crypto` only                                              | Move/wrap as browser-safe `SyntheticObservationSource` in new `@observatory/sources` package.                                                                                          |
+| `@observatory/gcx-adapter` (`gcx-source.ts`)      | `node:child_process`, `node:crypto`                             | Keep strictly optional behind Node companion bridge (`app-node`).                                                                                                                      |
+| `packages/app-web/src/lib/api.ts`                 | Hardcoded `fetch('/api/...')`                                   | Replace with `ObservatoryRuntime` interface: `BrowserRuntime` (default in static PWA) and `HttpBridgeRuntime` (optional local companion).                                              |
+| `packages/app-web/src/lib/webr-bridge.ts`         | Fetches `/api/r-package`; forces `PostMessage`                  | Bundle `r/R/*.R` as static asset; auto-select `SharedArrayBuffer` when `crossOriginIsolated` is true, falling back to `PostMessage`.                                                   |
+| `terraform/`                                      | Placeholder `index.html`, no COOP/COEP, directory-style rewrite | Add COOP/COEP (`credentialless`), SPA fallback, cache policies per asset class, MIME types, and remove placeholder S3 objects.                                                         |
 
 ---
 
@@ -85,7 +87,16 @@ A scan of `packages/` shows that the core TypeScript engine is already very clos
 
      export interface ObservationSource {
        readonly id: string;
-       readonly kind: 'dbnomics' | 'owid' | 'gdelt' | 'kalshi' | 'polymarket' | 'synthetic' | 'upload' | 'grafana' | 'gcx';
+       readonly kind:
+         | 'dbnomics'
+         | 'owid'
+         | 'gdelt'
+         | 'kalshi'
+         | 'polymarket'
+         | 'synthetic'
+         | 'upload'
+         | 'grafana'
+         | 'gcx';
        capabilities(): SourceCapabilities;
        catalog(signal?: AbortSignal): Promise<CatalogDataset[]>;
        query(request: ObservationQuery, signal?: AbortSignal): Promise<SeriesFrame>;
@@ -154,7 +165,7 @@ A scan of `packages/` shows that the core TypeScript engine is already very clos
 
 ### Phase 3: Public Dataset Adapters, Compiled Catalog & R Statistical Operators
 
-**Goal:** Make *"The Internet is the database"* real with zero-credential public sources and a compiled semantic catalog.
+**Goal:** Make _"The Internet is the database"_ real with zero-credential public sources and a compiled semantic catalog.
 
 1. **New Package: `@observatory/sources` (`packages/sources/`)**
    Implement clean, CORS-aware `ObservationSource` adapters with provenance tracking and retry/abort handling:
@@ -202,7 +213,7 @@ A scan of `packages/` shows that the core TypeScript engine is already very clos
 
 1. **Landing Experience & World Switcher (`packages/app-web/src/App.tsx` & `views/ExploreView.tsx`)**
    - Open on a live analytical hook:
-     > *"Where do markets, official forecasts, measurements, and media signals currently disagree?"*
+     > _"Where do markets, official forecasts, measurements, and media signals currently disagree?"_
    - Add a **World Selector** in the top bar / sidebar with 4 curated starting worlds (plus "Upload / `.odpkg`" and "Connect Live Source"):
      1. **US Economic Pulse** — Inflation, unemployment, yield curve, energy (DBnomics/FRED/BLS/EIA) joined with Kalshi/Polymarket economic contracts & release events.
      2. **Global Country Observatory** — World Bank & IMF indicators (DBnomics), OWID Parquet tables, and GDELT media attention/tone by country.
@@ -213,7 +224,7 @@ A scan of `packages/` shows that the core TypeScript engine is already very clos
 2. **UI Refinements for Static Browser Reality**
    - **Top bar:** Show active World, `webR` status (with isolation indicator: `SAB` vs `PostMessage`), DuckDB-WASM status, and Online/Offline badge.
    - **ExploreView:** Add Catalog Search (filter by `#tag`, provider, frequency, geography) + one-click "Inspect in R" / "Correlate" / "Pin Offline".
-   - **MonitorsView:** Explicitly label browser monitors as *Foreground / Opportunistic* (with optional browser notifications) and include pre-seeded historical calibration runs so `summary(monitor)` is immediately meaningful.
+   - **MonitorsView:** Explicitly label browser monitors as _Foreground / Opportunistic_ (with optional browser notifications) and include pre-seeded historical calibration runs so `summary(monitor)` is immediately meaningful.
    - **SettingsView:** Replace Grafana-first setup with:
      - Data Sources & Cache Management (view cached/pinned datasets, clear OPFS/IndexedDB, export/import `.odpkg`).
      - Optional External Connectors (Direct CORS Prometheus/Grafana URL, Custom Gateway URL, or Local `app-node` Companion URL).
@@ -236,7 +247,7 @@ A scan of `packages/` shows that the core TypeScript engine is already very clos
    - **`terraform/cloudfront.tf`:**
      - **Cross-Origin Isolation + CORS Headers:** Update the viewer-response CloudFront Function (or add an `aws_cloudfront_response_headers_policy`) to set:
        - `Cross-Origin-Opener-Policy: same-origin`
-       - `Cross-Origin-Embedder-Policy: credentialless` *(enables `SharedArrayBuffer` for `webR` and OPFS without breaking cross-origin fetches to public APIs or fonts)*
+       - `Cross-Origin-Embedder-Policy: credentialless` _(enables `SharedArrayBuffer` for `webR` and OPFS without breaking cross-origin fetches to public APIs or fonts)_
        - `Cross-Origin-Resource-Policy: cross-origin`
        - `Access-Control-Allow-Origin: *`
        - Standard security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`).
@@ -284,10 +295,10 @@ A scan of `packages/` shows that the core TypeScript engine is already very clos
 
 ## 5. Key Risks & Mitigations
 
-| Risk | Mitigation |
-|---|---|
-| **Upstream API CORS restrictions or rate limits** (e.g., Kalshi, FRED/ALFRED, or GDELT blocking browser origins) | Test each endpoint directly from browser during Phase 3; route any non-CORS or rate-limited feed through static `/snapshots/` refreshed by a scheduled GitHub Action into S3 — no runtime proxy server required. |
-| **COEP breaking cross-origin fetches** (`require-corp` blocks third-party APIs lacking CORP headers) | Use `Cross-Origin-Embedder-Policy: credentialless` (supported in Chrome/Edge/Firefox) and keep automatic `PostMessage` fallback for Safari/browsers where `crossOriginIsolated` is false. |
-| **Initial bundle size (`webR` + DuckDB-WASM + Monaco)** | Lazy-load DuckDB-WASM on first Parquet/upload query; load `webR` asynchronously in background while UI & charts render immediately from TS/JSON; cache WASM binaries aggressively via Service Worker + CloudFront immutable assets. |
-| **Large R frame injection via stringified code** (`buildFrameInjectionR` in `webr-bridge.ts`) | Cap or downsample preview frames pushed into R, and migrate larger frames to `webR` binary/typed-array or virtual filesystem (`webR.FS.writeFile`) transfer rather than giant R source strings. |
-| **Terraform state clobbering deployed site** | Remove `aws_s3_object.index` and `aws_s3_object.error` from `terraform/s3.tf` before first app deploy so Terraform manages infrastructure while `scripts/deploy.mjs` manages site assets. |
+| Risk                                                                                                             | Mitigation                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Upstream API CORS restrictions or rate limits** (e.g., Kalshi, FRED/ALFRED, or GDELT blocking browser origins) | Test each endpoint directly from browser during Phase 3; route any non-CORS or rate-limited feed through static `/snapshots/` refreshed by a scheduled GitHub Action into S3 — no runtime proxy server required.                    |
+| **COEP breaking cross-origin fetches** (`require-corp` blocks third-party APIs lacking CORP headers)             | Use `Cross-Origin-Embedder-Policy: credentialless` (supported in Chrome/Edge/Firefox) and keep automatic `PostMessage` fallback for Safari/browsers where `crossOriginIsolated` is false.                                           |
+| **Initial bundle size (`webR` + DuckDB-WASM + Monaco)**                                                          | Lazy-load DuckDB-WASM on first Parquet/upload query; load `webR` asynchronously in background while UI & charts render immediately from TS/JSON; cache WASM binaries aggressively via Service Worker + CloudFront immutable assets. |
+| **Large R frame injection via stringified code** (`buildFrameInjectionR` in `webr-bridge.ts`)                    | Cap or downsample preview frames pushed into R, and migrate larger frames to `webR` binary/typed-array or virtual filesystem (`webR.FS.writeFile`) transfer rather than giant R source strings.                                     |
+| **Terraform state clobbering deployed site**                                                                     | Remove `aws_s3_object.index` and `aws_s3_object.error` from `terraform/s3.tf` before first app deploy so Terraform manages infrastructure while `scripts/deploy.mjs` manages site assets.                                           |

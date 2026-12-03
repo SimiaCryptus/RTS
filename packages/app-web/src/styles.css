@@ -21,7 +21,9 @@
   box-sizing: border-box;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -70,7 +72,8 @@ html, body, #root {
   gap: 12px;
 }
 
-.topbar-left, .topbar-right {
+.topbar-left,
+.topbar-right {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -255,7 +258,10 @@ html, body, #root {
   font-size: 11px;
 }
 
-select, input[type="text"], input[type="number"], textarea {
+select,
+input[type='text'],
+input[type='number'],
+textarea {
   background: var(--bg-root);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
@@ -266,7 +272,9 @@ select, input[type="text"], input[type="number"], textarea {
   outline: none;
 }
 
-select:focus, input:focus, textarea:focus {
+select:focus,
+input:focus,
+textarea:focus {
   border-color: var(--accent-cyan);
 }
 
@@ -540,7 +548,9 @@ select:focus, input:focus, textarea:focus {
   color: var(--text-primary);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.12s ease, background 0.12s ease;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
 }
 
 .theme-card:hover {

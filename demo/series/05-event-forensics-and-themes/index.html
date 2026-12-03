@@ -1,65 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-default-theme="system">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Episode 5 — Event Forensics, Settings &amp; Themes</title>
-  <meta name="demo-duration" content="63.9s" />
-  <meta name="demo-tts-provider" content="elevenlabs" />
-  <meta name="demo-cue-count" content="5" />
-  <link rel="stylesheet" href="../../themes.css" />
-  <link rel="stylesheet" href="../../demo.css" />
-  <script src="../../theme.js"></script>
-</head>
-<body>
-  <header class="site-header">
-    <div class="site-header-inner">
-      <div class="site-header-top">
-        <nav class="breadcrumbs"><a href="../../index.html">Suite Overview</a> / <a href="../index.html">Demo Series</a></nav>
-        <label class="theme-picker">Theme <select id="demo-theme-select" aria-label="Color theme"></select></label>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Episode 5 — Event Forensics, Settings &amp; Themes</title>
+    <meta name="demo-duration" content="63.9s" />
+    <meta name="demo-tts-provider" content="elevenlabs" />
+    <meta name="demo-cue-count" content="5" />
+    <link rel="stylesheet" href="../../themes.css" />
+    <link rel="stylesheet" href="../../demo.css" />
+    <script src="../../theme.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="site-header-top">
+          <nav class="breadcrumbs">
+            <a href="../../index.html">Suite Overview</a> / <a href="../index.html">Demo Series</a>
+          </nav>
+          <label class="theme-picker"
+            >Theme
+            <select id="demo-theme-select" aria-label="Color theme"></select
+          ></label>
+        </div>
+        <h1>Episode 5 — Event Forensics, Settings &amp; Themes</h1>
+        <ul class="meta-list">
+          <li><strong>Generated:</strong> 2026-12-03T00:41:20.732Z</li>
+          <li><strong>Tests:</strong> 1/1 passed</li>
+          <li><strong>Screenshots:</strong> 5</li>
+          <li>
+            <strong>Video:</strong> <a href="video.mp4">video.mp4</a> (63.9s, 5 cues via
+            <code>elevenlabs</code>)
+          </li>
+          <li>
+            <strong>Subtitles:</strong> <a href="video.srt">SRT</a> / <a href="video.vtt">VTT</a>
+          </li>
+        </ul>
       </div>
-      <h1>Episode 5 — Event Forensics, Settings &amp; Themes</h1>
-      <ul class="meta-list">
-        <li><strong>Generated:</strong> 2026-12-03T00:41:20.732Z</li>
-        <li><strong>Tests:</strong> 1/1 passed</li>
-        <li><strong>Screenshots:</strong> 5</li>
-        <li><strong>Video:</strong> <a href="video.mp4">video.mp4</a> (63.9s, 5 cues via <code>elevenlabs</code>)</li>
-        <li><strong>Subtitles:</strong> <a href="video.srt">SRT</a> / <a href="video.vtt">VTT</a></li>
-      </ul>
-    </div>
-  </header>
-  <main>
-    <section class="video-section">
-      <h2>Narrated Video</h2>
-      <video class="video-player" controls preload="metadata" src="video.mp4">
-        <track kind="subtitles" srclang="en" label="English" src="video.vtt" />
-      </video>
-      <p class="video-links">Download: <a href="video.mp4">video.mp4</a> · Subtitles: <a href="video.srt">video.srt</a> / <a href="video.vtt">video.vtt</a></p>
-    </section>
-    <section class="report-section">
-      <h2>1. Episode 5: Event-relative forensics, Settings catalog, and ThemeCAD themes <span class="status-badge passed">PASS (63.5s)</span></h2>
+    </header>
+    <main>
+      <section class="video-section">
+        <h2>Narrated Video</h2>
+        <video class="video-player" controls preload="metadata" src="video.mp4">
+          <track kind="subtitles" srclang="en" label="English" src="video.vtt" />
+        </video>
+        <p class="video-links">
+          Download: <a href="video.mp4">video.mp4</a> · Subtitles:
+          <a href="video.srt">video.srt</a> / <a href="video.vtt">video.vtt</a>
+        </p>
+      </section>
+      <section class="report-section">
+        <h2>
+          1. Episode 5: Event-relative forensics, Settings catalog, and ThemeCAD themes
+          <span class="status-badge passed">PASS (63.5s)</span>
+        </h2>
         <figure class="screenshot-card">
-          <figcaption>Event-Relative Statistical Forensics workbench and normalized event stream.</figcaption>
-          <img src="screenshots/01-events-forensics.png" alt="Event-Relative Statistical Forensics workbench and normalized event stream." loading="lazy" />
+          <figcaption>
+            Event-Relative Statistical Forensics workbench and normalized event stream.
+          </figcaption>
+          <img
+            src="screenshots/01-events-forensics.png"
+            alt="Event-Relative Statistical Forensics workbench and normalized event stream."
+            loading="lazy"
+          />
         </figure>
         <figure class="screenshot-card">
           <figcaption>Recomputed event-relative alignment anchored on #inflation.</figcaption>
-          <img src="screenshots/02-events-recomputed.png" alt="Recomputed event-relative alignment anchored on #inflation." loading="lazy" />
+          <img
+            src="screenshots/02-events-recomputed.png"
+            alt="Recomputed event-relative alignment anchored on #inflation."
+            loading="lazy"
+          />
         </figure>
         <figure class="screenshot-card">
           <figcaption>Settings Catalog &amp; Metric Sets configuration panel.</figcaption>
-          <img src="screenshots/03-settings-catalog.png" alt="Settings Catalog &amp; Metric Sets configuration panel." loading="lazy" />
+          <img
+            src="screenshots/03-settings-catalog.png"
+            alt="Settings Catalog &amp; Metric Sets configuration panel."
+            loading="lazy"
+          />
         </figure>
         <figure class="screenshot-card">
-          <figcaption>Observatory Appearance panel rendered in the Synthwave ThemeCAD palette.</figcaption>
-          <img src="screenshots/04-theme-synthwave.png" alt="Observatory Appearance panel rendered in the Synthwave ThemeCAD palette." loading="lazy" />
+          <figcaption>
+            Observatory Appearance panel rendered in the Synthwave ThemeCAD palette.
+          </figcaption>
+          <img
+            src="screenshots/04-theme-synthwave.png"
+            alt="Observatory Appearance panel rendered in the Synthwave ThemeCAD palette."
+            loading="lazy"
+          />
         </figure>
         <figure class="screenshot-card">
           <figcaption>Restored default Dark ThemeCAD palette.</figcaption>
-          <img src="screenshots/05-theme-dark-restored.png" alt="Restored default Dark ThemeCAD palette." loading="lazy" />
+          <img
+            src="screenshots/05-theme-dark-restored.png"
+            alt="Restored default Dark ThemeCAD palette."
+            loading="lazy"
+          />
         </figure>
-    </section>
-  </main>
-  <footer class="site-footer">Generated by <code>Observatory</code> Playwright demo suite.</footer>
-</body>
+      </section>
+    </main>
+    <footer class="site-footer">
+      Generated by <code>Observatory</code> Playwright demo suite.
+    </footer>
+  </body>
 </html>

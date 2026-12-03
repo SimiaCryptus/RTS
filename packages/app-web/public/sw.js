@@ -12,20 +12,20 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_SHELL).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {})),
+    caches.open(CACHE_SHELL).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k !== CACHE_SHELL && k !== CACHE_DATA)
-          .map((k) => caches.delete(k)),
-      ),
-    ),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_SHELL && k !== CACHE_DATA).map((k) => caches.delete(k))
+        )
+      )
   );
   self.clients.claim();
 });
@@ -42,7 +42,10 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 1. Immutable hashed assets (/assets/*) & WASM: CacheFirst
-  if (url.origin === self.location.origin && (url.pathname.startsWith('/assets/') || url.pathname.endsWith('.wasm'))) {
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/assets/') || url.pathname.endsWith('.wasm'))
+  ) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
@@ -53,13 +56,16 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         });
-      }),
+      })
     );
     return;
   }
 
   // 2. Catalog & snapshots (/catalog/*, /snapshots/*): StaleWhileRevalidate
-  if (url.origin === self.location.origin && (url.pathname.startsWith('/catalog/') || url.pathname.startsWith('/snapshots/'))) {
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith('/catalog/') || url.pathname.startsWith('/snapshots/'))
+  ) {
     event.respondWith(
       caches.open(CACHE_DATA).then((cache) =>
         cache.match(req).then((cached) => {
@@ -70,8 +76,8 @@ self.addEventListener('fetch', (event) => {
             })
             .catch(() => cached);
           return cached || networkPromise;
-        }),
-      ),
+        })
+      )
     );
     return;
   }
@@ -87,7 +93,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((c) => c || caches.match('/index.html'))),
+        .catch(() => caches.match(req).then((c) => c || caches.match('/index.html')))
     );
   }
 });
