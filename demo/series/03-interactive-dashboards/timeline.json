@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "slug": "03-interactive-dashboards",
+  "title": "Episode 3 — Interactive Dashboards",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:45.066Z",
+  "clockOriginEpochMs": 1796893902996,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "durationMs": 2070
+  },
+  "segments": {
+    "introSplash": null,
+    "gameplay": {
+      "startMs": 0,
+      "endMs": 2070,
+      "durationMs": 2070,
+      "label": "gameplay"
+    },
+    "outroSplash": null,
+    "sections": [
+      {
+        "title": "Episode 3: Multi-panel dashboards, synchronized hover, and source jump",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 2052,
+        "durationMs": 2090
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "screenshot",
+      "label": "dashboards-overview",
+      "startMs": 899,
+      "endMs": 984,
+      "data": {
+        "slug": "dashboards-overview",
+        "narrative": "Initial Observatory dashboard displaying multi-panel time series cards.",
+        "imageRelPath": "screenshots/01-dashboards-overview.png",
+        "index": 1
+      },
+      "id": 1,
+      "durationMs": 85
+    },
+    {
+      "kind": "select",
+      "label": "select",
+      "startMs": 996,
+      "endMs": 1061,
+      "point": {
+        "x": 360.5,
+        "y": 70.5,
+        "normX": 0.2503,
+        "normY": 0.0705
+      },
+      "box": {
+        "x": 217,
+        "y": 56,
+        "width": 287,
+        "height": 29,
+        "normX": 0.1507,
+        "normY": 0.056,
+        "normWidth": 0.1993,
+        "normHeight": 0.029
+      },
+      "target": {
+        "tag": "select",
+        "text": "US Macroeconomic & Energy Pulse Global Country & Confidence Observatory Equities"
+      },
+      "data": {
+        "value": "global-signals"
+      },
+      "id": 2,
+      "durationMs": 65
+    },
+    {
+      "kind": "screenshot",
+      "label": "dashboards-switched",
+      "startMs": 1285,
+      "endMs": 1367,
+      "data": {
+        "slug": "dashboards-switched",
+        "narrative": "Switched to a second curated dashboard with progressive panel rendering.",
+        "imageRelPath": "screenshots/02-dashboards-switched.png",
+        "index": 2
+      },
+      "id": 3,
+      "durationMs": 82
+    },
+    {
+      "kind": "screenshot",
+      "label": "dashboards-sync-hover",
+      "startMs": 1568,
+      "endMs": 1645,
+      "data": {
+        "slug": "dashboards-sync-hover",
+        "narrative": "Synchronized cross-chart hover inspecting aligned timestamps across panels.",
+        "imageRelPath": "screenshots/03-dashboards-sync-hover.png",
+        "index": 3
+      },
+      "id": 4,
+      "durationMs": 77
+    },
+    {
+      "kind": "click",
+      "label": "global-observatory.R",
+      "startMs": 1651,
+      "endMs": 1797,
+      "point": {
+        "x": 1337.5,
+        "y": 170.7,
+        "normX": 0.9288,
+        "normY": 0.1707
+      },
+      "box": {
+        "x": 1264,
+        "y": 159.7,
+        "width": 147,
+        "height": 22,
+        "normX": 0.8778,
+        "normY": 0.1597,
+        "normWidth": 0.1021,
+        "normHeight": 0.022
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn sm",
+        "text": "global-observatory.R"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 5,
+      "durationMs": 146
+    },
+    {
+      "kind": "screenshot",
+      "label": "dashboards-to-workspace",
+      "startMs": 1962,
+      "endMs": 2052,
+      "data": {
+        "slug": "dashboards-to-workspace",
+        "narrative": "Opened the dashboard panel's backing R script directly in Workspace.",
+        "imageRelPath": "screenshots/04-dashboards-to-workspace.png",
+        "index": 4
+      },
+      "id": 6,
+      "durationMs": 90
+    }
+  ]
+}

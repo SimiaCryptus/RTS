@@ -101,11 +101,17 @@ function main() {
     }
   }
 
-  // 3. Root shell files (index.html, sw.js, manifest.webmanifest, icon.svg) — no-cache
+  // 3. Root shell files (index.html, sw.js, manifest.webmanifest, favicons) — no-cache
   const rootFiles = [
     { name: 'index.html', contentType: 'text/html; charset=utf-8' },
     { name: 'sw.js', contentType: 'application/javascript; charset=utf-8' },
     { name: 'manifest.webmanifest', contentType: 'application/manifest+json; charset=utf-8' },
+    { name: 'favicon.svg', contentType: 'image/svg+xml' },
+    { name: 'favicon-32.png', contentType: 'image/png' },
+    { name: 'apple-touch-icon.png', contentType: 'image/png' },
+    { name: 'icon-192.png', contentType: 'image/png' },
+    { name: 'icon-512.png', contentType: 'image/png' },
+    { name: 'maskable-512.png', contentType: 'image/png' },
     { name: 'icon.svg', contentType: 'image/svg+xml' },
   ];
 

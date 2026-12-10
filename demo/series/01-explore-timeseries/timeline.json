@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-explore-timeseries",
+  "title": "Episode 1 — Explore & Statistical Overlays",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:40.558Z",
+  "clockOriginEpochMs": 1796893897879,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "durationMs": 2679
+  },
+  "segments": {
+    "introSplash": null,
+    "gameplay": {
+      "startMs": 0,
+      "endMs": 2679,
+      "durationMs": 2679,
+      "label": "gameplay"
+    },
+    "outroSplash": null,
+    "sections": [
+      {
+        "title": "Episode 1: Explore metrics, overlays, WorldFrame, and Query Plan",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 2658,
+        "durationMs": 2706
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "screenshot",
+      "label": "explore-overview",
+      "startMs": 953,
+      "endMs": 1077,
+      "data": {
+        "slug": "explore-overview",
+        "narrative": "Explore view loaded with US CPI time series, baseline band, and R Expression Console.",
+        "imageRelPath": "screenshots/01-explore-overview.png",
+        "index": 1
+      },
+      "id": 1,
+      "durationMs": 124
+    },
+    {
+      "kind": "click",
+      "label": "click",
+      "startMs": 1077,
+      "endMs": 1202,
+      "point": {
+        "x": 964.9,
+        "y": 63.5,
+        "normX": 0.6701,
+        "normY": 0.0635
+      },
+      "box": {
+        "x": 958.4,
+        "y": 57,
+        "width": 13,
+        "height": 13,
+        "normX": 0.6656,
+        "normY": 0.057,
+        "normWidth": 0.009,
+        "normHeight": 0.013
+      },
+      "target": {
+        "tag": "input"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 2,
+      "durationMs": 125
+    },
+    {
+      "kind": "screenshot",
+      "label": "explore-overlays",
+      "startMs": 1324,
+      "endMs": 1443,
+      "data": {
+        "slug": "explore-overlays",
+        "narrative": "Events overlay enabled alongside baseline and anomaly markers.",
+        "imageRelPath": "screenshots/02-explore-overlays.png",
+        "index": 2
+      },
+      "id": 3,
+      "durationMs": 119
+    },
+    {
+      "kind": "click",
+      "label": "US Unemployment Rate (U-3) BLS · monthly · percent",
+      "startMs": 1454,
+      "endMs": 1514,
+      "point": {
+        "x": 298,
+        "y": 308.5,
+        "normX": 0.2069,
+        "normY": 0.3085
+      },
+      "box": {
+        "x": 184,
+        "y": 284.8,
+        "width": 228,
+        "height": 47.4,
+        "normX": 0.1278,
+        "normY": 0.2848,
+        "normWidth": 0.1583,
+        "normHeight": 0.0474
+      },
+      "target": {
+        "tag": "div",
+        "className": "list-item",
+        "text": "US Unemployment Rate (U-3) BLS · monthly · percent"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 4,
+      "durationMs": 60
+    },
+    {
+      "kind": "screenshot",
+      "label": "explore-switched-metric",
+      "startMs": 1684,
+      "endMs": 1810,
+      "data": {
+        "slug": "explore-switched-metric",
+        "narrative": "Switched metric selection updating the chart and generated R snippet.",
+        "imageRelPath": "screenshots/03-explore-switched-metric.png",
+        "index": 3
+      },
+      "id": 5,
+      "durationMs": 126
+    },
+    {
+      "kind": "select",
+      "label": "select",
+      "startMs": 1811,
+      "endMs": 1855,
+      "point": {
+        "x": 1116.1,
+        "y": 22.5,
+        "normX": 0.7751,
+        "normY": 0.0225
+      },
+      "box": {
+        "x": 1067.6,
+        "y": 8,
+        "width": 97,
+        "height": 29,
+        "normX": 0.7414,
+        "normY": 0.008,
+        "normWidth": 0.0674,
+        "normHeight": 0.029
+      },
+      "target": {
+        "tag": "select",
+        "text": "All history Last 10y Last 5y Last 1y Last 90d Last 30d Last 7d Last 24h Last 6h "
+      },
+      "data": {
+        "value": "now-1y"
+      },
+      "id": 6,
+      "durationMs": 44
+    },
+    {
+      "kind": "click",
+      "label": "WorldFrame (12)",
+      "startMs": 2021,
+      "endMs": 2101,
+      "point": {
+        "x": 633,
+        "y": 423.9,
+        "normX": 0.4396,
+        "normY": 0.4239
+      },
+      "box": {
+        "x": 575.7,
+        "y": 407.9,
+        "width": 114.5,
+        "height": 32,
+        "normX": 0.3998,
+        "normY": 0.4079,
+        "normWidth": 0.0795,
+        "normHeight": 0.032
+      },
+      "target": {
+        "tag": "button",
+        "className": "tab",
+        "text": "WorldFrame (12)"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 7,
+      "durationMs": 80
+    },
+    {
+      "kind": "screenshot",
+      "label": "explore-worldframe",
+      "startMs": 2221,
+      "endMs": 2344,
+      "data": {
+        "slug": "explore-worldframe",
+        "narrative": "Materialized WorldFrame dataframe grid with preserved semantic tags.",
+        "imageRelPath": "screenshots/04-explore-worldframe.png",
+        "index": 4
+      },
+      "id": 8,
+      "durationMs": 123
+    },
+    {
+      "kind": "click",
+      "label": "Query Plan & Provenance",
+      "startMs": 2345,
+      "endMs": 2410,
+      "point": {
+        "x": 773.6,
+        "y": 423.9,
+        "normX": 0.5372,
+        "normY": 0.4239
+      },
+      "box": {
+        "x": 692.2,
+        "y": 407.9,
+        "width": 162.8,
+        "height": 32,
+        "normX": 0.4807,
+        "normY": 0.4079,
+        "normWidth": 0.113,
+        "normHeight": 0.032
+      },
+      "target": {
+        "tag": "button",
+        "className": "tab",
+        "text": "Query Plan & Provenance"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 9,
+      "durationMs": 65
+    },
+    {
+      "kind": "screenshot",
+      "label": "explore-query-plan",
+      "startMs": 2533,
+      "endMs": 2657,
+      "data": {
+        "slug": "explore-query-plan",
+        "narrative": "Compiled pushdown Query Plan & Provenance inspector.",
+        "imageRelPath": "screenshots/05-explore-query-plan.png",
+        "index": 5
+      },
+      "id": 10,
+      "durationMs": 124
+    }
+  ]
+}

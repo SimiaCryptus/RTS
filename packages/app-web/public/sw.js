@@ -6,7 +6,7 @@ const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icon.svg',
+  '/favicon.svg',
   '/catalog/observatory-catalog.json',
 ];
 

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "slug": "03-interactive-dashboards",
+  "title": "Episode 3 — Interactive Dashboards",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:45.067Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": null,
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 3: Multi-panel dashboards, synchronized hover, and source jump",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Initial Observatory dashboard displaying multi-panel time series cards.",
+          "imageRelPath": "screenshots/01-dashboards-overview.png",
+          "alt": "Initial Observatory dashboard displaying multi-panel time series cards."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Switched to a second curated dashboard with progressive panel rendering.",
+          "imageRelPath": "screenshots/02-dashboards-switched.png",
+          "alt": "Switched to a second curated dashboard with progressive panel rendering."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Synchronized cross-chart hover inspecting aligned timestamps across panels.",
+          "imageRelPath": "screenshots/03-dashboards-sync-hover.png",
+          "alt": "Synchronized cross-chart hover inspecting aligned timestamps across panels."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Opened the dashboard panel's backing R script directly in Workspace.",
+          "imageRelPath": "screenshots/04-dashboards-to-workspace.png",
+          "alt": "Opened the dashboard panel's backing R script directly in Workspace."
+        }
+      ],
+      "durationMs": 2090
+    }
+  ]
+}

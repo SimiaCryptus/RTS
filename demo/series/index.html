@@ -1,235 +1,102 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-default-theme="system">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Observatory Narrated Demo Video Series</title>
-    <link rel="stylesheet" href="../themes.css" />
-    <link rel="stylesheet" href="../demo.css" />
-    <script src="../theme.js"></script>
-  </head>
-  <body>
-    <header class="site-header">
-      <div class="site-header-inner">
-        <div class="site-header-top">
-          <nav class="breadcrumbs">Demo Series</nav>
-          <label class="theme-picker"
-            >Theme
-            <select id="demo-theme-select" aria-label="Color theme"></select
-          ></label>
-        </div>
-        <h1><code>Observatory</code> Narrated Demo Video Series</h1>
-        <ul class="meta-list">
-          <li><strong>Generated:</strong> 2026-12-03T00:41:20.923Z</li>
-          <li><strong>Episodes:</strong> 5</li>
-        </ul>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Observatory Narrated Demo Video Series</title>
+  <link rel="stylesheet" href="../themes.css" />
+  <link rel="stylesheet" href="../demo.css" />
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-top">
+        <nav class="breadcrumbs">Demo Series</nav>
+        <label class="theme-picker">Theme <select id="demo-theme-select" aria-label="Color theme"></select></label>
       </div>
-    </header>
-    <main>
-      <section>
-        <h2>Episodes</h2>
-        <table class="episode-table">
-          <thead>
-            <tr>
-              <th>Episode</th>
-              <th>Duration</th>
-              <th>Video</th>
-              <th>Subtitles</th>
-              <th>Walkthrough</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <a href="#01-explore-timeseries"
-                  ><strong>Episode 1 — Explore &amp; Statistical Overlays</strong></a
-                >
-              </td>
-              <td>61.9s</td>
-              <td><a href="01-explore-timeseries/video.mp4">video.mp4</a></td>
-              <td>
-                <a href="01-explore-timeseries/video.srt">SRT</a> /
-                <a href="01-explore-timeseries/video.vtt">VTT</a>
-              </td>
-              <td><a href="01-explore-timeseries/index.html">Walkthrough</a></td>
-            </tr>
-            <tr>
-              <td>
-                <a href="#02-r-workspace-dag"
-                  ><strong>Episode 2 — R Workspace &amp; Dependency DAG</strong></a
-                >
-              </td>
-              <td>55.1s</td>
-              <td><a href="02-r-workspace-dag/video.mp4">video.mp4</a></td>
-              <td>
-                <a href="02-r-workspace-dag/video.srt">SRT</a> /
-                <a href="02-r-workspace-dag/video.vtt">VTT</a>
-              </td>
-              <td><a href="02-r-workspace-dag/index.html">Walkthrough</a></td>
-            </tr>
-            <tr>
-              <td>
-                <a href="#03-interactive-dashboards"
-                  ><strong>Episode 3 — Interactive Dashboards</strong></a
-                >
-              </td>
-              <td>49.4s</td>
-              <td><a href="03-interactive-dashboards/video.mp4">video.mp4</a></td>
-              <td>
-                <a href="03-interactive-dashboards/video.srt">SRT</a> /
-                <a href="03-interactive-dashboards/video.vtt">VTT</a>
-              </td>
-              <td><a href="03-interactive-dashboards/index.html">Walkthrough</a></td>
-            </tr>
-            <tr>
-              <td>
-                <a href="#04-monitors-and-alerts"
-                  ><strong>Episode 4 — Monitors, Calibration &amp; Alert Inbox</strong></a
-                >
-              </td>
-              <td>58.5s</td>
-              <td><a href="04-monitors-and-alerts/video.mp4">video.mp4</a></td>
-              <td>
-                <a href="04-monitors-and-alerts/video.srt">SRT</a> /
-                <a href="04-monitors-and-alerts/video.vtt">VTT</a>
-              </td>
-              <td><a href="04-monitors-and-alerts/index.html">Walkthrough</a></td>
-            </tr>
-            <tr>
-              <td>
-                <a href="#05-event-forensics-and-themes"
-                  ><strong>Episode 5 — Event Forensics, Settings &amp; Themes</strong></a
-                >
-              </td>
-              <td>63.9s</td>
-              <td><a href="05-event-forensics-and-themes/video.mp4">video.mp4</a></td>
-              <td>
-                <a href="05-event-forensics-and-themes/video.srt">SRT</a> /
-                <a href="05-event-forensics-and-themes/video.vtt">VTT</a>
-              </td>
-              <td><a href="05-event-forensics-and-themes/index.html">Walkthrough</a></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-      <section>
-        <article class="episode-card" id="01-explore-timeseries">
-          <h2>Episode 1 — Explore &amp; Statistical Overlays</h2>
-          <video
-            class="video-player"
-            controls
-            preload="metadata"
-            src="01-explore-timeseries/video.mp4"
-          >
-            <track
-              kind="subtitles"
-              srclang="en"
-              label="English"
-              src="01-explore-timeseries/video.vtt"
-            />
-          </video>
-          <p class="episode-card-footer">
-            <a href="01-explore-timeseries/index.html">Full walkthrough &amp; screenshots</a> ·
-            <a href="01-explore-timeseries/video.mp4">Download MP4</a> ·
-            <a href="01-explore-timeseries/video.srt">SRT</a> ·
-            <a href="01-explore-timeseries/video.vtt">VTT</a>
-          </p>
-        </article>
-        <article class="episode-card" id="02-r-workspace-dag">
-          <h2>Episode 2 — R Workspace &amp; Dependency DAG</h2>
-          <video
-            class="video-player"
-            controls
-            preload="metadata"
-            src="02-r-workspace-dag/video.mp4"
-          >
-            <track
-              kind="subtitles"
-              srclang="en"
-              label="English"
-              src="02-r-workspace-dag/video.vtt"
-            />
-          </video>
-          <p class="episode-card-footer">
-            <a href="02-r-workspace-dag/index.html">Full walkthrough &amp; screenshots</a> ·
-            <a href="02-r-workspace-dag/video.mp4">Download MP4</a> ·
-            <a href="02-r-workspace-dag/video.srt">SRT</a> ·
-            <a href="02-r-workspace-dag/video.vtt">VTT</a>
-          </p>
-        </article>
-        <article class="episode-card" id="03-interactive-dashboards">
-          <h2>Episode 3 — Interactive Dashboards</h2>
-          <video
-            class="video-player"
-            controls
-            preload="metadata"
-            src="03-interactive-dashboards/video.mp4"
-          >
-            <track
-              kind="subtitles"
-              srclang="en"
-              label="English"
-              src="03-interactive-dashboards/video.vtt"
-            />
-          </video>
-          <p class="episode-card-footer">
-            <a href="03-interactive-dashboards/index.html">Full walkthrough &amp; screenshots</a> ·
-            <a href="03-interactive-dashboards/video.mp4">Download MP4</a> ·
-            <a href="03-interactive-dashboards/video.srt">SRT</a> ·
-            <a href="03-interactive-dashboards/video.vtt">VTT</a>
-          </p>
-        </article>
-        <article class="episode-card" id="04-monitors-and-alerts">
-          <h2>Episode 4 — Monitors, Calibration &amp; Alert Inbox</h2>
-          <video
-            class="video-player"
-            controls
-            preload="metadata"
-            src="04-monitors-and-alerts/video.mp4"
-          >
-            <track
-              kind="subtitles"
-              srclang="en"
-              label="English"
-              src="04-monitors-and-alerts/video.vtt"
-            />
-          </video>
-          <p class="episode-card-footer">
-            <a href="04-monitors-and-alerts/index.html">Full walkthrough &amp; screenshots</a> ·
-            <a href="04-monitors-and-alerts/video.mp4">Download MP4</a> ·
-            <a href="04-monitors-and-alerts/video.srt">SRT</a> ·
-            <a href="04-monitors-and-alerts/video.vtt">VTT</a>
-          </p>
-        </article>
-        <article class="episode-card" id="05-event-forensics-and-themes">
-          <h2>Episode 5 — Event Forensics, Settings &amp; Themes</h2>
-          <video
-            class="video-player"
-            controls
-            preload="metadata"
-            src="05-event-forensics-and-themes/video.mp4"
-          >
-            <track
-              kind="subtitles"
-              srclang="en"
-              label="English"
-              src="05-event-forensics-and-themes/video.vtt"
-            />
-          </video>
-          <p class="episode-card-footer">
-            <a href="05-event-forensics-and-themes/index.html"
-              >Full walkthrough &amp; screenshots</a
-            >
-            · <a href="05-event-forensics-and-themes/video.mp4">Download MP4</a> ·
-            <a href="05-event-forensics-and-themes/video.srt">SRT</a> ·
-            <a href="05-event-forensics-and-themes/video.vtt">VTT</a>
-          </p>
-        </article>
-      </section>
-    </main>
-    <footer class="site-footer">
-      Generated by <code>Observatory</code> Playwright demo suite. Style persistently in
-      <code>demo/demo.css</code>.
-    </footer>
-  </body>
+      <h1><code>Observatory</code> Narrated Demo Video Series</h1>
+      <ul class="meta-list">
+        <li><strong>Generated:</strong> 2026-12-10T09:11:49.977Z</li>
+        <li><strong>Episodes:</strong> 5</li>
+      </ul>
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Episodes</h2>
+      <table class="episode-table">
+        <thead>
+          <tr>
+            <th>Episode</th>
+            <th>Duration</th>
+            <th>Video</th>
+            <th>Subtitles</th>
+            <th>Walkthrough</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="#01-explore-timeseries"><strong>Episode 1 — Explore &amp; Statistical Overlays</strong></a></td>
+            <td>—</td>
+            <td><em>not recorded</em></td>
+            <td><a href="01-explore-timeseries/video.srt">SRT</a> / <a href="01-explore-timeseries/video.vtt">VTT</a></td>
+            <td><a href="01-explore-timeseries/index.html">Walkthrough</a></td>
+          </tr>
+          <tr>
+            <td><a href="#02-r-workspace-dag"><strong>Episode 2 — R Workspace &amp; Dependency DAG</strong></a></td>
+            <td>—</td>
+            <td><em>not recorded</em></td>
+            <td><a href="02-r-workspace-dag/video.srt">SRT</a> / <a href="02-r-workspace-dag/video.vtt">VTT</a></td>
+            <td><a href="02-r-workspace-dag/index.html">Walkthrough</a></td>
+          </tr>
+          <tr>
+            <td><a href="#03-interactive-dashboards"><strong>Episode 3 — Interactive Dashboards</strong></a></td>
+            <td>—</td>
+            <td><em>not recorded</em></td>
+            <td><a href="03-interactive-dashboards/video.srt">SRT</a> / <a href="03-interactive-dashboards/video.vtt">VTT</a></td>
+            <td><a href="03-interactive-dashboards/index.html">Walkthrough</a></td>
+          </tr>
+          <tr>
+            <td><a href="#04-monitors-and-alerts"><strong>Episode 4 — Monitors, Calibration &amp; Alert Inbox</strong></a></td>
+            <td>—</td>
+            <td><em>not recorded</em></td>
+            <td><a href="04-monitors-and-alerts/video.srt">SRT</a> / <a href="04-monitors-and-alerts/video.vtt">VTT</a></td>
+            <td><a href="04-monitors-and-alerts/index.html">Walkthrough</a></td>
+          </tr>
+          <tr>
+            <td><a href="#05-event-forensics-and-themes"><strong>Episode 5 — Event Forensics, Settings &amp; Themes</strong></a></td>
+            <td>—</td>
+            <td><em>not recorded</em></td>
+            <td><a href="05-event-forensics-and-themes/video.srt">SRT</a> / <a href="05-event-forensics-and-themes/video.vtt">VTT</a></td>
+            <td><a href="05-event-forensics-and-themes/index.html">Walkthrough</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+    <article class="episode-card" id="01-explore-timeseries">
+      <h2>Episode 1 — Explore &amp; Statistical Overlays</h2>
+      <p class="episode-card-footer"><a href="01-explore-timeseries/index.html">Full walkthrough &amp; screenshots</a> · <a href="01-explore-timeseries/video.srt">SRT</a> · <a href="01-explore-timeseries/video.vtt">VTT</a> · <a href="01-explore-timeseries/timeline.json">Timeline JSON</a></p>
+    </article>
+    <article class="episode-card" id="02-r-workspace-dag">
+      <h2>Episode 2 — R Workspace &amp; Dependency DAG</h2>
+      <p class="episode-card-footer"><a href="02-r-workspace-dag/index.html">Full walkthrough &amp; screenshots</a> · <a href="02-r-workspace-dag/video.srt">SRT</a> · <a href="02-r-workspace-dag/video.vtt">VTT</a> · <a href="02-r-workspace-dag/timeline.json">Timeline JSON</a></p>
+    </article>
+    <article class="episode-card" id="03-interactive-dashboards">
+      <h2>Episode 3 — Interactive Dashboards</h2>
+      <p class="episode-card-footer"><a href="03-interactive-dashboards/index.html">Full walkthrough &amp; screenshots</a> · <a href="03-interactive-dashboards/video.srt">SRT</a> · <a href="03-interactive-dashboards/video.vtt">VTT</a> · <a href="03-interactive-dashboards/timeline.json">Timeline JSON</a></p>
+    </article>
+    <article class="episode-card" id="04-monitors-and-alerts">
+      <h2>Episode 4 — Monitors, Calibration &amp; Alert Inbox</h2>
+      <p class="episode-card-footer"><a href="04-monitors-and-alerts/index.html">Full walkthrough &amp; screenshots</a> · <a href="04-monitors-and-alerts/video.srt">SRT</a> · <a href="04-monitors-and-alerts/video.vtt">VTT</a> · <a href="04-monitors-and-alerts/timeline.json">Timeline JSON</a></p>
+    </article>
+    <article class="episode-card" id="05-event-forensics-and-themes">
+      <h2>Episode 5 — Event Forensics, Settings &amp; Themes</h2>
+      <p class="episode-card-footer"><a href="05-event-forensics-and-themes/index.html">Full walkthrough &amp; screenshots</a> · <a href="05-event-forensics-and-themes/video.srt">SRT</a> · <a href="05-event-forensics-and-themes/video.vtt">VTT</a> · <a href="05-event-forensics-and-themes/timeline.json">Timeline JSON</a></p>
+    </article>
+    </section>
+  </main>
+  <footer class="site-footer">Generated by <code>Observatory</code> Playwright demo suite.</footer>
+</body>
 </html>

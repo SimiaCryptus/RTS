@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "slug": "02-r-workspace-dag",
+  "title": "Episode 2 — R Workspace & Dependency DAG",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:42.919Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 4
+  },
+  "video": null,
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 2: Monaco R workspace, file explorer, and Expression DAG",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Workspace view with Monaco R editor, file tree, and output deck.",
+          "imageRelPath": "screenshots/01-workspace-editor.png",
+          "alt": "Workspace view with Monaco R editor, file tree, and output deck."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Switched active workspace script in the Monaco editor.",
+          "imageRelPath": "screenshots/02-workspace-file-switched.png",
+          "alt": "Switched active workspace script in the Monaco editor."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Interactive Expression Dependency DAG showing metric and analysis lineage.",
+          "imageRelPath": "screenshots/03-workspace-dag.png",
+          "alt": "Interactive Expression Dependency DAG showing metric and analysis lineage."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Returned to Monaco editor with output deck tabs ready for webR execution.",
+          "imageRelPath": "screenshots/04-workspace-output-tabs.png",
+          "alt": "Returned to Monaco editor with output deck tabs ready for webR execution."
+        }
+      ],
+      "durationMs": 2294
+    }
+  ]
+}

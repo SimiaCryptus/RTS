@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "slug": "05-event-forensics-and-themes",
+  "title": "Episode 5 — Event Forensics, Settings & Themes",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:49.758Z",
+  "clockOriginEpochMs": 1796893907248,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "durationMs": 2510
+  },
+  "segments": {
+    "introSplash": null,
+    "gameplay": {
+      "startMs": 0,
+      "endMs": 2510,
+      "durationMs": 2510,
+      "label": "gameplay"
+    },
+    "outroSplash": null,
+    "sections": [
+      {
+        "title": "Episode 5: Event-relative forensics, Settings catalog, and ThemeCAD themes",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 2494,
+        "durationMs": 2534
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "screenshot",
+      "label": "events-forensics",
+      "startMs": 784,
+      "endMs": 870,
+      "data": {
+        "slug": "events-forensics",
+        "narrative": "Event-Relative Statistical Forensics workbench and normalized event stream.",
+        "imageRelPath": "screenshots/01-events-forensics.png",
+        "index": 1
+      },
+      "id": 1,
+      "durationMs": 86
+    },
+    {
+      "kind": "select",
+      "label": "select",
+      "startMs": 875,
+      "endMs": 914,
+      "point": {
+        "x": 867.5,
+        "y": 130.5,
+        "normX": 0.6024,
+        "normY": 0.1305
+      },
+      "box": {
+        "x": 775,
+        "y": 116,
+        "width": 185,
+        "height": 29,
+        "normX": 0.5382,
+        "normY": 0.116,
+        "normWidth": 0.1285,
+        "normHeight": 0.029
+      },
+      "target": {
+        "tag": "select",
+        "text": "anchor=#geopolitics anchor=#media-attention anchor=#inflation anchor=#energy anc"
+      },
+      "data": {
+        "value": "#inflation"
+      },
+      "id": 2,
+      "durationMs": 39
+    },
+    {
+      "kind": "click",
+      "label": "Recompute",
+      "startMs": 914,
+      "endMs": 973,
+      "point": {
+        "x": 1363.1,
+        "y": 83,
+        "normX": 0.9466,
+        "normY": 0.083
+      },
+      "box": {
+        "x": 1315.3,
+        "y": 72,
+        "width": 95.7,
+        "height": 22,
+        "normX": 0.9134,
+        "normY": 0.072,
+        "normWidth": 0.0665,
+        "normHeight": 0.022
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn sm primary",
+        "text": "Recompute"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 3,
+      "durationMs": 59
+    },
+    {
+      "kind": "screenshot",
+      "label": "events-recomputed",
+      "startMs": 1132,
+      "endMs": 1197,
+      "data": {
+        "slug": "events-recomputed",
+        "narrative": "Recomputed event-relative alignment anchored on #inflation.",
+        "imageRelPath": "screenshots/02-events-recomputed.png",
+        "index": 2
+      },
+      "id": 4,
+      "durationMs": 65
+    },
+    {
+      "kind": "click",
+      "label": "Settings",
+      "startMs": 1197,
+      "endMs": 1301,
+      "point": {
+        "x": 87.5,
+        "y": 974.5,
+        "normX": 0.0608,
+        "normY": 0.9745
+      },
+      "box": {
+        "x": 8,
+        "y": 959,
+        "width": 159,
+        "height": 31,
+        "normX": 0.0056,
+        "normY": 0.959,
+        "normWidth": 0.1104,
+        "normHeight": 0.031
+      },
+      "target": {
+        "tag": "button",
+        "className": "nav-btn",
+        "text": "Settings"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 5,
+      "durationMs": 104
+    },
+    {
+      "kind": "screenshot",
+      "label": "settings-catalog",
+      "startMs": 1466,
+      "endMs": 1575,
+      "data": {
+        "slug": "settings-catalog",
+        "narrative": "Settings Catalog & Metric Sets configuration panel.",
+        "imageRelPath": "screenshots/03-settings-catalog.png",
+        "index": 3
+      },
+      "id": 6,
+      "durationMs": 109
+    },
+    {
+      "kind": "click",
+      "label": "Provenance & Audit (2)",
+      "startMs": 1587,
+      "endMs": 1636,
+      "point": {
+        "x": 912.8,
+        "y": 62,
+        "normX": 0.6339,
+        "normY": 0.062
+      },
+      "box": {
+        "x": 829.6,
+        "y": 46,
+        "width": 166.4,
+        "height": 32,
+        "normX": 0.5761,
+        "normY": 0.046,
+        "normWidth": 0.1156,
+        "normHeight": 0.032
+      },
+      "target": {
+        "tag": "button",
+        "className": "tab",
+        "text": "Provenance & Audit (2)"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 7,
+      "durationMs": 49
+    },
+    {
+      "kind": "click",
+      "label": "Appearance (13)",
+      "startMs": 1745,
+      "endMs": 1805,
+      "point": {
+        "x": 439.9,
+        "y": 62,
+        "normX": 0.3055,
+        "normY": 0.062
+      },
+      "box": {
+        "x": 373.7,
+        "y": 46,
+        "width": 132.4,
+        "height": 32,
+        "normX": 0.2595,
+        "normY": 0.046,
+        "normWidth": 0.0919,
+        "normHeight": 0.032
+      },
+      "target": {
+        "tag": "button",
+        "className": "tab",
+        "text": "Appearance (13)"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 8,
+      "durationMs": 60
+    },
+    {
+      "kind": "select",
+      "label": "Theme",
+      "startMs": 1911,
+      "endMs": 1943,
+      "point": {
+        "x": 1253.1,
+        "y": 22.5,
+        "normX": 0.8702,
+        "normY": 0.0225
+      },
+      "box": {
+        "x": 1193.6,
+        "y": 8,
+        "width": 119,
+        "height": 29,
+        "normX": 0.8289,
+        "normY": 0.008,
+        "normWidth": 0.0826,
+        "normHeight": 0.029
+      },
+      "target": {
+        "tag": "select",
+        "ariaLabel": "Theme",
+        "text": "System Dark Light Synthwave Cyber Amber Nordic Emerald Crimson High Contrast War"
+      },
+      "data": {
+        "value": "synthwave"
+      },
+      "id": 9,
+      "durationMs": 32
+    },
+    {
+      "kind": "screenshot",
+      "label": "theme-synthwave",
+      "startMs": 2052,
+      "endMs": 2148,
+      "data": {
+        "slug": "theme-synthwave",
+        "narrative": "Observatory Appearance panel rendered in the Synthwave ThemeCAD palette.",
+        "imageRelPath": "screenshots/04-theme-synthwave.png",
+        "index": 4
+      },
+      "id": 10,
+      "durationMs": 96
+    },
+    {
+      "kind": "select",
+      "label": "Theme",
+      "startMs": 2148,
+      "endMs": 2172,
+      "point": {
+        "x": 1253.1,
+        "y": 22.5,
+        "normX": 0.8702,
+        "normY": 0.0225
+      },
+      "box": {
+        "x": 1193.6,
+        "y": 8,
+        "width": 119,
+        "height": 29,
+        "normX": 0.8289,
+        "normY": 0.008,
+        "normWidth": 0.0826,
+        "normHeight": 0.029
+      },
+      "target": {
+        "tag": "select",
+        "ariaLabel": "Theme",
+        "text": "System Dark Light Synthwave Cyber Amber Nordic Emerald Crimson High Contrast War"
+      },
+      "data": {
+        "value": "nordic"
+      },
+      "id": 11,
+      "durationMs": 24
+    },
+    {
+      "kind": "select",
+      "label": "Theme",
+      "startMs": 2278,
+      "endMs": 2304,
+      "point": {
+        "x": 1253.1,
+        "y": 22.5,
+        "normX": 0.8702,
+        "normY": 0.0225
+      },
+      "box": {
+        "x": 1193.6,
+        "y": 8,
+        "width": 119,
+        "height": 29,
+        "normX": 0.8289,
+        "normY": 0.008,
+        "normWidth": 0.0826,
+        "normHeight": 0.029
+      },
+      "target": {
+        "tag": "select",
+        "ariaLabel": "Theme",
+        "text": "System Dark Light Synthwave Cyber Amber Nordic Emerald Crimson High Contrast War"
+      },
+      "data": {
+        "value": "dark"
+      },
+      "id": 12,
+      "durationMs": 26
+    },
+    {
+      "kind": "screenshot",
+      "label": "theme-dark-restored",
+      "startMs": 2395,
+      "endMs": 2494,
+      "data": {
+        "slug": "theme-dark-restored",
+        "narrative": "Restored default Dark ThemeCAD palette.",
+        "imageRelPath": "screenshots/05-theme-dark-restored.png",
+        "index": 5
+      },
+      "id": 13,
+      "durationMs": 99
+    }
+  ]
+}

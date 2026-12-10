@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-monitors-and-alerts",
+  "title": "Episode 4 — Monitors, Calibration & Alert Inbox",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:47.169Z",
+  "clockOriginEpochMs": 1796893905136,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "video": {
+    "durationMs": 2033
+  },
+  "segments": {
+    "introSplash": null,
+    "gameplay": {
+      "startMs": 0,
+      "endMs": 2033,
+      "durationMs": 2033,
+      "label": "gameplay"
+    },
+    "outroSplash": null,
+    "sections": [
+      {
+        "title": "Episode 4: Run monitors, annotate detections, create a monitor, and inspect inbox",
+        "status": "passed",
+        "startMs": 0,
+        "endMs": 2017,
+        "durationMs": 2049
+      }
+    ]
+  },
+  "events": [
+    {
+      "kind": "screenshot",
+      "label": "monitors-overview",
+      "startMs": 811,
+      "endMs": 896,
+      "data": {
+        "slug": "monitors-overview",
+        "narrative": "Monitors workbench showing calibration summary, live chart, and detection table.",
+        "imageRelPath": "screenshots/01-monitors-overview.png",
+        "index": 1
+      },
+      "id": 1,
+      "durationMs": 85
+    },
+    {
+      "kind": "click",
+      "label": "Run Now",
+      "startMs": 901,
+      "endMs": 950,
+      "point": {
+        "x": 1334.5,
+        "y": 144.9,
+        "normX": 0.9267,
+        "normY": 0.1449
+      },
+      "box": {
+        "x": 1290,
+        "y": 123.9,
+        "width": 89,
+        "height": 42,
+        "normX": 0.8958,
+        "normY": 0.1239,
+        "normWidth": 0.0618,
+        "normHeight": 0.042
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn primary",
+        "text": "Run Now"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 2,
+      "durationMs": 49
+    },
+    {
+      "kind": "screenshot",
+      "label": "monitors-after-run",
+      "startMs": 1109,
+      "endMs": 1184,
+      "data": {
+        "slug": "monitors-after-run",
+        "narrative": "Monitor evaluated on demand with updated run statistics.",
+        "imageRelPath": "screenshots/02-monitors-after-run.png",
+        "index": 2
+      },
+      "id": 3,
+      "durationMs": 75
+    },
+    {
+      "kind": "screenshot",
+      "label": "monitors-calibrated",
+      "startMs": 1192,
+      "endMs": 1272,
+      "data": {
+        "slug": "monitors-calibrated",
+        "narrative": "Detection annotated as True Positive to update monitor precision.",
+        "imageRelPath": "screenshots/03-monitors-calibrated.png",
+        "index": 3
+      },
+      "id": 4,
+      "durationMs": 80
+    },
+    {
+      "kind": "click",
+      "label": "New Monitor",
+      "startMs": 1272,
+      "endMs": 1321,
+      "point": {
+        "x": 1376.4,
+        "y": 90.9,
+        "normX": 0.9558,
+        "normY": 0.0909
+      },
+      "box": {
+        "x": 1324.7,
+        "y": 79.9,
+        "width": 103.3,
+        "height": 22,
+        "normX": 0.92,
+        "normY": 0.0799,
+        "normWidth": 0.0717,
+        "normHeight": 0.022
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn sm primary",
+        "text": "New Monitor"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 5,
+      "durationMs": 49
+    },
+    {
+      "kind": "type",
+      "label": "type",
+      "startMs": 1439,
+      "endMs": 1466,
+      "point": {
+        "x": 720,
+        "y": 449.7,
+        "normX": 0.5,
+        "normY": 0.4497
+      },
+      "box": {
+        "x": 473,
+        "y": 436.2,
+        "width": 494,
+        "height": 27,
+        "normX": 0.3285,
+        "normY": 0.4362,
+        "normWidth": 0.3431,
+        "normHeight": 0.027
+      },
+      "target": {
+        "tag": "input"
+      },
+      "data": {
+        "text": "CPI Baseline Drift Watch"
+      },
+      "id": 6,
+      "durationMs": 27
+    },
+    {
+      "kind": "click",
+      "label": "Create & Run Monitor",
+      "startMs": 1466,
+      "endMs": 1533,
+      "point": {
+        "x": 893.9,
+        "y": 612.6,
+        "normX": 0.6208,
+        "normY": 0.6126
+      },
+      "box": {
+        "x": 820.8,
+        "y": 599.1,
+        "width": 146.2,
+        "height": 27,
+        "normX": 0.57,
+        "normY": 0.5991,
+        "normWidth": 0.1015,
+        "normHeight": 0.027
+      },
+      "target": {
+        "tag": "button",
+        "className": "btn primary",
+        "text": "Create & Run Monitor"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 7,
+      "durationMs": 67
+    },
+    {
+      "kind": "screenshot",
+      "label": "monitors-created",
+      "startMs": 1721,
+      "endMs": 1795,
+      "data": {
+        "slug": "monitors-created",
+        "narrative": "Newly created statistical monitor added to the workspace list.",
+        "imageRelPath": "screenshots/04-monitors-created.png",
+        "index": 4
+      },
+      "id": 8,
+      "durationMs": 74
+    },
+    {
+      "kind": "click",
+      "label": "Local Alert Inbox",
+      "startMs": 1795,
+      "endMs": 1828,
+      "point": {
+        "x": 422.9,
+        "y": 90.9,
+        "normX": 0.2937,
+        "normY": 0.0909
+      },
+      "box": {
+        "x": 357.1,
+        "y": 74.9,
+        "width": 131.7,
+        "height": 32,
+        "normX": 0.248,
+        "normY": 0.0749,
+        "normWidth": 0.0915,
+        "normHeight": 0.032
+      },
+      "target": {
+        "tag": "button",
+        "className": "tab",
+        "text": "Local Alert Inbox"
+      },
+      "data": {
+        "button": "left"
+      },
+      "id": 9,
+      "durationMs": 33
+    },
+    {
+      "kind": "screenshot",
+      "label": "monitors-alert-inbox",
+      "startMs": 1958,
+      "endMs": 2016,
+      "data": {
+        "slug": "monitors-alert-inbox",
+        "narrative": "Local Alert Inbox showing notifications gated by severity and debounce policy.",
+        "imageRelPath": "screenshots/05-monitors-alert-inbox.png",
+        "index": 5
+      },
+      "id": 10,
+      "durationMs": 58
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "slug": "04-monitors-and-alerts",
+  "title": "Episode 4 — Monitors, Calibration & Alert Inbox",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:47.171Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 5
+  },
+  "video": null,
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 4: Run monitors, annotate detections, create a monitor, and inspect inbox",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Monitors workbench showing calibration summary, live chart, and detection table.",
+          "imageRelPath": "screenshots/01-monitors-overview.png",
+          "alt": "Monitors workbench showing calibration summary, live chart, and detection table."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Monitor evaluated on demand with updated run statistics.",
+          "imageRelPath": "screenshots/02-monitors-after-run.png",
+          "alt": "Monitor evaluated on demand with updated run statistics."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Detection annotated as True Positive to update monitor precision.",
+          "imageRelPath": "screenshots/03-monitors-calibrated.png",
+          "alt": "Detection annotated as True Positive to update monitor precision."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Newly created statistical monitor added to the workspace list.",
+          "imageRelPath": "screenshots/04-monitors-created.png",
+          "alt": "Newly created statistical monitor added to the workspace list."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Local Alert Inbox showing notifications gated by severity and debounce policy.",
+          "imageRelPath": "screenshots/05-monitors-alert-inbox.png",
+          "alt": "Local Alert Inbox showing notifications gated by severity and debounce policy."
+        }
+      ],
+      "durationMs": 2049
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "slug": "01-explore-timeseries",
+  "title": "Episode 1 — Explore & Statistical Overlays",
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:40.560Z",
+  "stats": {
+    "sectionsTotal": 1,
+    "sectionsPassed": 1,
+    "sectionsFailed": 0,
+    "screenshots": 5
+  },
+  "video": null,
+  "timelineRelPath": "timeline.json",
+  "sections": [
+    {
+      "title": "Episode 1: Explore metrics, overlays, WorldFrame, and Query Plan",
+      "status": "passed",
+      "entries": [
+        {
+          "kind": "screenshot",
+          "text": "Explore view loaded with US CPI time series, baseline band, and R Expression Console.",
+          "imageRelPath": "screenshots/01-explore-overview.png",
+          "alt": "Explore view loaded with US CPI time series, baseline band, and R Expression Console."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Events overlay enabled alongside baseline and anomaly markers.",
+          "imageRelPath": "screenshots/02-explore-overlays.png",
+          "alt": "Events overlay enabled alongside baseline and anomaly markers."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Switched metric selection updating the chart and generated R snippet.",
+          "imageRelPath": "screenshots/03-explore-switched-metric.png",
+          "alt": "Switched metric selection updating the chart and generated R snippet."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Materialized WorldFrame dataframe grid with preserved semantic tags.",
+          "imageRelPath": "screenshots/04-explore-worldframe.png",
+          "alt": "Materialized WorldFrame dataframe grid with preserved semantic tags."
+        },
+        {
+          "kind": "screenshot",
+          "text": "Compiled pushdown Query Plan & Provenance inspector.",
+          "imageRelPath": "screenshots/05-explore-query-plan.png",
+          "alt": "Compiled pushdown Query Plan & Provenance inspector."
+        }
+      ],
+      "durationMs": 2706
+    }
+  ]
+}

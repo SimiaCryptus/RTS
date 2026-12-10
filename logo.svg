@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Badge backdrop with subtle depth for dark & light cards -->
+    <linearGradient id="badge-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#121e33"/>
+      <stop offset="52%" stop-color="#0d1524"/>
+      <stop offset="100%" stop-color="#090f1b"/>
+    </linearGradient>
+
+    <!-- Crisp rim highlight for dark & light surface separation -->
+    <linearGradient id="badge-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#3b5275" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.45"/>
+    </linearGradient>
+
+    <!-- Lens interior radial depth -->
+    <radialGradient id="lens-bg" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#172a47"/>
+      <stop offset="65%" stop-color="#0e1829"/>
+      <stop offset="100%" stop-color="#09101c"/>
+    </radialGradient>
+
+    <!-- Outer telemetry ring gradient -->
+    <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+
+    <!-- Lower counter-arc gradient -->
+    <linearGradient id="ring-sub" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.72"/>
+    </linearGradient>
+
+    <!-- Signal line gradient -->
+    <linearGradient id="signal-grad" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="58%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+
+    <!-- Confidence interval band fill -->
+    <linearGradient id="band-fill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#34d399" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <!-- Area under signal -->
+    <linearGradient id="signal-area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Anomaly beacon glow -->
+    <radialGradient id="anomaly-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.82"/>
+      <stop offset="52%" stop-color="#f59e0b" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Circular lens clip -->
+    <clipPath id="lens-clip">
+      <circle cx="256" cy="256" r="166"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rounded-square badge -->
+  <rect x="14" y="14" width="484" height="484" rx="108" fill="url(#badge-bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="106" fill="none" stroke="url(#badge-rim)" stroke-width="4"/>
+
+  <!-- Outer observatory instrument tick marks -->
+  <g stroke="#38bdf8" stroke-opacity="0.42" stroke-width="3.5" stroke-linecap="round">
+    <line x1="256" y1="42" x2="256" y2="56"/>
+    <line x1="256" y1="456" x2="256" y2="470"/>
+    <line x1="42" y1="256" x2="56" y2="256"/>
+    <line x1="456" y1="256" x2="470" y2="256"/>
+  </g>
+  <g stroke="#38bdf8" stroke-opacity="0.34" stroke-width="3.2" stroke-linecap="round">
+    <line x1="113.9" y1="113.9" x2="106.8" y2="106.8"/>
+    <line x1="398.1" y1="113.9" x2="405.2" y2="106.8"/>
+    <line x1="113.9" y1="398.1" x2="106.8" y2="405.2"/>
+    <line x1="398.1" y1="398.1" x2="405.2" y2="405.2"/>
+  </g>
+
+  <!-- Outer observatory aperture ring (base track) -->
+  <circle cx="256" cy="256" r="186" fill="none" stroke="#1f314d" stroke-width="15"/>
+
+  <!-- Active telemetry sweep arcs aligned cleanly on r=186 -->
+  <path d="M 94.9 163 A 186 186 0 0 1 417.1 163" fill="none" stroke="url(#ring-grad)" stroke-width="15" stroke-linecap="round"/>
+  <path d="M 398.5 375.6 A 186 186 0 0 1 113.5 375.6" fill="none" stroke="url(#ring-sub)" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Lens interior -->
+  <circle cx="256" cy="256" r="166" fill="url(#lens-bg)"/>
+
+  <!-- Clipped statistical telemetry inside the lens -->
+  <g clip-path="url(#lens-clip)">
+    <!-- Subtle upper optical dome highlight -->
+    <path d="M 102 186 Q 256 104 410 186" fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="2.5"/>
+
+    <!-- Horizontal statistical gridlines -->
+    <g stroke="#64748b" stroke-opacity="0.2" stroke-width="2">
+      <line x1="88" y1="184" x2="424" y2="184"/>
+      <line x1="88" y1="256" x2="424" y2="256"/>
+      <line x1="88" y1="328" x2="424" y2="328"/>
+    </g>
+
+    <!-- Event-relative vertical alignment line at change-point x=306 -->
+    <line x1="306" y1="96" x2="306" y2="416" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="3.5" stroke-dasharray="9 8"/>
+
+    <!-- Confidence interval / baseline band -->
+    <path d="M 88 282 C 142 272, 186 254, 240 248 C 290 242, 348 228, 424 212 L 424 294 C 348 308, 290 318, 240 324 C 186 330, 142 342, 88 348 Z" fill="url(#band-fill)"/>
+
+    <!-- Expected baseline dashed median curve -->
+    <path d="M 88 315 C 142 307, 186 292, 240 286 C 290 280, 348 268, 424 253" fill="none" stroke="#94a3b8" stroke-opacity="0.52" stroke-width="3.5" stroke-dasharray="7 8"/>
+
+    <!-- Soft area fill beneath signal -->
+    <path d="M 88 308 L 136 292 L 178 312 L 218 262 L 256 274 L 306 164 L 350 226 L 386 214 L 424 232 L 424 430 L 88 430 Z" fill="url(#signal-area)"/>
+
+    <!-- Primary time-series signal waveform -->
+    <path d="M 88 308 L 136 292 L 178 312 L 218 262 L 256 274 L 306 164 L 350 226 L 386 214 L 424 232" fill="none" stroke="url(#signal-grad)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Anomaly / change-point detection beacon -->
+    <circle cx="306" cy="164" r="46" fill="url(#anomaly-glow)"/>
+    <circle cx="306" cy="164" r="21" fill="none" stroke="#fbbf24" stroke-width="4.5" opacity="0.9"/>
+    <circle cx="306" cy="164" r="10.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="4"/>
+  </g>
+
+  <!-- Crisp inner lens bezel -->
+  <circle cx="256" cy="256" r="166" fill="none" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="3"/>
+</svg>

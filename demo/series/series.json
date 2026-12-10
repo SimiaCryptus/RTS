@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "projectName": "Observatory",
+  "generatedAt": "2026-12-10T09:11:49.977Z",
+  "episodes": [
+    {
+      "slug": "01-explore-timeseries",
+      "title": "Episode 1 — Explore & Statistical Overlays",
+      "hasVideo": false,
+      "hasSrt": true,
+      "hasVtt": true,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "02-r-workspace-dag",
+      "title": "Episode 2 — R Workspace & Dependency DAG",
+      "hasVideo": false,
+      "hasSrt": true,
+      "hasVtt": true,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "03-interactive-dashboards",
+      "title": "Episode 3 — Interactive Dashboards",
+      "hasVideo": false,
+      "hasSrt": true,
+      "hasVtt": true,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "04-monitors-and-alerts",
+      "title": "Episode 4 — Monitors, Calibration & Alert Inbox",
+      "hasVideo": false,
+      "hasSrt": true,
+      "hasVtt": true,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    },
+    {
+      "slug": "05-event-forensics-and-themes",
+      "title": "Episode 5 — Event Forensics, Settings & Themes",
+      "hasVideo": false,
+      "hasSrt": true,
+      "hasVtt": true,
+      "hasReport": true,
+      "hasManifest": true,
+      "hasTimeline": true
+    }
+  ]
+}

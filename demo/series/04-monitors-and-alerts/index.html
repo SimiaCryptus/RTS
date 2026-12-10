@@ -1,107 +1,55 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-default-theme="system">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Episode 4 — Monitors, Calibration &amp; Alert Inbox</title>
-    <meta name="demo-duration" content="58.5s" />
-    <meta name="demo-tts-provider" content="elevenlabs" />
-    <meta name="demo-cue-count" content="6" />
-    <link rel="stylesheet" href="../../themes.css" />
-    <link rel="stylesheet" href="../../demo.css" />
-    <script src="../../theme.js"></script>
-  </head>
-  <body>
-    <header class="site-header">
-      <div class="site-header-inner">
-        <div class="site-header-top">
-          <nav class="breadcrumbs">
-            <a href="../../index.html">Suite Overview</a> / <a href="../index.html">Demo Series</a>
-          </nav>
-          <label class="theme-picker"
-            >Theme
-            <select id="demo-theme-select" aria-label="Color theme"></select
-          ></label>
-        </div>
-        <h1>Episode 4 — Monitors, Calibration &amp; Alert Inbox</h1>
-        <ul class="meta-list">
-          <li><strong>Generated:</strong> 2026-12-03T00:40:00.364Z</li>
-          <li><strong>Tests:</strong> 1/1 passed</li>
-          <li><strong>Screenshots:</strong> 5</li>
-          <li>
-            <strong>Video:</strong> <a href="video.mp4">video.mp4</a> (58.5s, 6 cues via
-            <code>elevenlabs</code>)
-          </li>
-          <li>
-            <strong>Subtitles:</strong> <a href="video.srt">SRT</a> / <a href="video.vtt">VTT</a>
-          </li>
-        </ul>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Episode 4 — Monitors, Calibration &amp; Alert Inbox</title>
+  <meta name="demo-timeline" content="timeline.json" />
+  <link rel="stylesheet" href="../../themes.css" />
+  <link rel="stylesheet" href="../../demo.css" />
+  <script src="../../theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-header-top">
+        <nav class="breadcrumbs"><a href="../../index.html">Suite Overview</a> / <a href="../index.html">Demo Series</a></nav>
+        <label class="theme-picker">Theme <select id="demo-theme-select" aria-label="Color theme"></select></label>
       </div>
-    </header>
-    <main>
-      <section class="video-section">
-        <h2>Narrated Video</h2>
-        <video class="video-player" controls preload="metadata" src="video.mp4">
-          <track kind="subtitles" srclang="en" label="English" src="video.vtt" />
-        </video>
-        <p class="video-links">
-          Download: <a href="video.mp4">video.mp4</a> · Subtitles:
-          <a href="video.srt">video.srt</a> / <a href="video.vtt">video.vtt</a>
-        </p>
-      </section>
-      <section class="report-section">
-        <h2>
-          1. Episode 4: Run monitors, annotate detections, create a monitor, and inspect inbox
-          <span class="status-badge passed">PASS (58.2s)</span>
-        </h2>
+      <h1>Episode 4 — Monitors, Calibration &amp; Alert Inbox</h1>
+      <ul class="meta-list">
+        <li><strong>Generated:</strong> 2026-12-10T09:11:47.171Z</li>
+        <li><strong>Tests:</strong> 1/1 passed</li>
+        <li><strong>Screenshots:</strong> 5</li>
+        <li><strong>Timeline Metadata:</strong> <a href="timeline.json">timeline.json</a></li>
+      </ul>
+    </div>
+  </header>
+  <main>
+    <section class="report-section">
+      <h2>1. Episode 4: Run monitors, annotate detections, create a monitor, and inspect inbox <span class="status-badge passed">PASS (2.0s)</span></h2>
         <figure class="screenshot-card">
-          <figcaption>
-            Monitors workbench showing calibration summary, live chart, and detection table.
-          </figcaption>
-          <img
-            src="screenshots/01-monitors-overview.png"
-            alt="Monitors workbench showing calibration summary, live chart, and detection table."
-            loading="lazy"
-          />
+          <figcaption>Monitors workbench showing calibration summary, live chart, and detection table.</figcaption>
+          <img src="screenshots/01-monitors-overview.png" alt="Monitors workbench showing calibration summary, live chart, and detection table." loading="lazy" />
         </figure>
         <figure class="screenshot-card">
           <figcaption>Monitor evaluated on demand with updated run statistics.</figcaption>
-          <img
-            src="screenshots/02-monitors-after-run.png"
-            alt="Monitor evaluated on demand with updated run statistics."
-            loading="lazy"
-          />
+          <img src="screenshots/02-monitors-after-run.png" alt="Monitor evaluated on demand with updated run statistics." loading="lazy" />
         </figure>
         <figure class="screenshot-card">
           <figcaption>Detection annotated as True Positive to update monitor precision.</figcaption>
-          <img
-            src="screenshots/03-monitors-calibrated.png"
-            alt="Detection annotated as True Positive to update monitor precision."
-            loading="lazy"
-          />
+          <img src="screenshots/03-monitors-calibrated.png" alt="Detection annotated as True Positive to update monitor precision." loading="lazy" />
         </figure>
         <figure class="screenshot-card">
           <figcaption>Newly created statistical monitor added to the workspace list.</figcaption>
-          <img
-            src="screenshots/04-monitors-created.png"
-            alt="Newly created statistical monitor added to the workspace list."
-            loading="lazy"
-          />
+          <img src="screenshots/04-monitors-created.png" alt="Newly created statistical monitor added to the workspace list." loading="lazy" />
         </figure>
         <figure class="screenshot-card">
-          <figcaption>
-            Local Alert Inbox showing notifications gated by severity and debounce policy.
-          </figcaption>
-          <img
-            src="screenshots/05-monitors-alert-inbox.png"
-            alt="Local Alert Inbox showing notifications gated by severity and debounce policy."
-            loading="lazy"
-          />
+          <figcaption>Local Alert Inbox showing notifications gated by severity and debounce policy.</figcaption>
+          <img src="screenshots/05-monitors-alert-inbox.png" alt="Local Alert Inbox showing notifications gated by severity and debounce policy." loading="lazy" />
         </figure>
-      </section>
-    </main>
-    <footer class="site-footer">
-      Generated by <code>Observatory</code> Playwright demo suite.
-    </footer>
-  </body>
+    </section>
+  </main>
+  <footer class="site-footer">Generated by <code>Observatory</code> Playwright demo suite.</footer>
+</body>
 </html>
