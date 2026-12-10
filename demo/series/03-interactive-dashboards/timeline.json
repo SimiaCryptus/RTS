@@ -3,54 +3,125 @@
   "slug": "03-interactive-dashboards",
   "title": "Episode 3 — Interactive Dashboards",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T09:11:45.066Z",
-  "clockOriginEpochMs": 1796893902996,
+  "generatedAt": "2026-12-10T12:05:26.333Z",
+  "clockOriginEpochMs": 1796904272650,
   "viewport": {
     "width": 1440,
     "height": 1000
   },
   "video": {
-    "durationMs": 2070
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 49400,
+    "rawVideoDurationMs": 48880
   },
   "segments": {
-    "introSplash": null,
+    "introSplash": {
+      "startMs": 2,
+      "endMs": 2494,
+      "durationMs": 2492,
+      "label": "Interactive Dashboards"
+    },
     "gameplay": {
-      "startMs": 0,
-      "endMs": 2070,
-      "durationMs": 2070,
+      "startMs": 2494,
+      "endMs": 45076,
+      "durationMs": 42582,
       "label": "gameplay"
     },
-    "outroSplash": null,
+    "outroSplash": {
+      "startMs": 45076,
+      "endMs": 48962,
+      "durationMs": 3886,
+      "label": "Explore Observatory · Statistical Runtime"
+    },
     "sections": [
       {
         "title": "Episode 3: Multi-panel dashboards, synchronized hover, and source jump",
         "status": "passed",
         "startMs": 0,
-        "endMs": 2052,
-        "durationMs": 2090
+        "endMs": 48964,
+        "durationMs": 49033
       }
     ]
   },
   "events": [
     {
+      "kind": "splash_intro",
+      "label": "Interactive Dashboards",
+      "startMs": 2,
+      "endMs": 2494,
+      "box": {
+        "x": 166.1,
+        "y": 311,
+        "width": 1107.8,
+        "height": 404.3,
+        "normX": 0.1154,
+        "normY": 0.311,
+        "normWidth": 0.7693,
+        "normHeight": 0.4043
+      },
+      "data": {
+        "badge": "Episode 3",
+        "title": "Interactive Dashboards",
+        "subtitle": "Multi-panel statistical dashboards with synchronized hover, interval brushing, and source R linkage.",
+        "commands": [
+          "Dashboards",
+          "Sync Hover",
+          "Source R"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2492
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 4089,
+      "endMs": 13049,
+      "durationMs": 8960,
+      "data": {
+        "cueIndex": 1,
+        "text": "Observatory Dashboards render multi-panel statistical views directly from versioned workspace expressions, with baselines and anomaly markers built in.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
       "kind": "screenshot",
       "label": "dashboards-overview",
-      "startMs": 899,
-      "endMs": 984,
+      "startMs": 13518,
+      "endMs": 13626,
       "data": {
         "slug": "dashboards-overview",
         "narrative": "Initial Observatory dashboard displaying multi-panel time series cards.",
         "imageRelPath": "screenshots/01-dashboards-overview.png",
         "index": 1
       },
-      "id": 1,
-      "durationMs": 85
+      "id": 3,
+      "durationMs": 108
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 13626,
+      "endMs": 21146,
+      "durationMs": 7520,
+      "data": {
+        "cueIndex": 2,
+        "text": "Use the dashboard selector to switch across curated domains. Each panel loads progressively with its compiled query expression.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 4
     },
     {
       "kind": "select",
       "label": "select",
-      "startMs": 996,
-      "endMs": 1061,
+      "startMs": 13638,
+      "endMs": 14805,
       "point": {
         "x": 360.5,
         "y": 70.5,
@@ -74,42 +145,70 @@
       "data": {
         "value": "global-signals"
       },
-      "id": 2,
-      "durationMs": 65
+      "id": 5,
+      "durationMs": 1167
     },
     {
       "kind": "screenshot",
       "label": "dashboards-switched",
-      "startMs": 1285,
-      "endMs": 1367,
+      "startMs": 21615,
+      "endMs": 21704,
       "data": {
         "slug": "dashboards-switched",
         "narrative": "Switched to a second curated dashboard with progressive panel rendering.",
         "imageRelPath": "screenshots/02-dashboards-switched.png",
         "index": 2
       },
-      "id": 3,
-      "durationMs": 82
+      "id": 6,
+      "durationMs": 89
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 21704,
+      "endMs": 29864,
+      "durationMs": 8160,
+      "data": {
+        "cueIndex": 3,
+        "text": "Moving across any chart synchronizes the crosshair cursor across every sibling panel, making cross-metric correlation easy to spot.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 7
     },
     {
       "kind": "screenshot",
       "label": "dashboards-sync-hover",
-      "startMs": 1568,
-      "endMs": 1645,
+      "startMs": 30329,
+      "endMs": 30423,
       "data": {
         "slug": "dashboards-sync-hover",
         "narrative": "Synchronized cross-chart hover inspecting aligned timestamps across panels.",
         "imageRelPath": "screenshots/03-dashboards-sync-hover.png",
         "index": 3
       },
-      "id": 4,
-      "durationMs": 77
+      "id": 8,
+      "durationMs": 94
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 30423,
+      "endMs": 38823,
+      "durationMs": 8400,
+      "data": {
+        "cueIndex": 4,
+        "text": "Every dashboard panel links back to its authoritative R script. Click the source file button on a panel to jump straight into the Workspace editor.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 9
     },
     {
       "kind": "click",
       "label": "global-observatory.R",
-      "startMs": 1651,
-      "endMs": 1797,
+      "startMs": 31059,
+      "endMs": 31703,
       "point": {
         "x": 1337.5,
         "y": 170.7,
@@ -132,24 +231,73 @@
         "text": "global-observatory.R"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 30433
       },
-      "id": 5,
-      "durationMs": 146
+      "id": 10,
+      "durationMs": 644
     },
     {
       "kind": "screenshot",
       "label": "dashboards-to-workspace",
-      "startMs": 1962,
-      "endMs": 2052,
+      "startMs": 39298,
+      "endMs": 39405,
       "data": {
         "slug": "dashboards-to-workspace",
         "narrative": "Opened the dashboard panel's backing R script directly in Workspace.",
         "imageRelPath": "screenshots/04-dashboards-to-workspace.png",
         "index": 4
       },
-      "id": 6,
-      "durationMs": 90
+      "id": 11,
+      "durationMs": 107
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 39405,
+      "endMs": 44605,
+      "durationMs": 5200,
+      "data": {
+        "cueIndex": 5,
+        "text": "Dashboards stay thin, transparent, and directly tied to reproducible R code.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 12
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Observatory · Statistical Runtime",
+      "startMs": 45076,
+      "endMs": 48962,
+      "box": {
+        "x": 168.4,
+        "y": 245.9,
+        "width": 1103.2,
+        "height": 544.2,
+        "normX": 0.1169,
+        "normY": 0.2459,
+        "normWidth": 0.7661,
+        "normHeight": 0.5442
+      },
+      "data": {
+        "heading": "Explore Observatory · Statistical Runtime",
+        "repoUrl": "https://rts.cognotik.com/",
+        "installCmd": "npm install && npm run dev",
+        "theme": "dark",
+        "qrBox": {
+          "x": 949,
+          "y": 375.8,
+          "width": 252.7,
+          "height": 279.4,
+          "normX": 0.659,
+          "normY": 0.3758,
+          "normWidth": 0.1755,
+          "normHeight": 0.2794
+        }
+      },
+      "id": 13,
+      "durationMs": 3886
     }
   ]
 }

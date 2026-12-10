@@ -1,0 +1,77 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 75% 25%, color-mix(in oklch, var(--brandColor, #38bdf8) 22%, transparent), transparent 48%),
+        radial-gradient(circle at 22% 78%, color-mix(in oklch, var(--accentColor, #34d399) 18%, transparent), transparent 50%),
+        var(--bgCanvas, #0b0e15);
+      font-family: Inter, sans-serif;
+      color: var(--textColor, #f1f5f9);
+    }
+    .outro-card {
+      text-align: center;
+      max-width: 1200px;
+      padding: 68px 84px;
+      border-radius: 28px;
+      background: color-mix(in oklch, var(--bgSurface, #121824) 90%, transparent);
+      border: 1px solid color-mix(in oklch, var(--brandColor, #38bdf8) 30%, transparent);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+    }
+    .outro-cta {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accentColor, #34d399);
+      margin-bottom: 16px;
+    }
+    .outro-heading {
+      margin: 0 0 18px;
+      font-size: 76px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--textColor, #f1f5f9);
+    }
+    .outro-sub {
+      margin: 0 0 34px;
+      font-size: 30px;
+      line-height: 1.4;
+      color: var(--textMuted, #94a3b8);
+    }
+    .outro-url {
+      display: inline-block;
+      padding: 16px 38px;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--bgCanvas, #0b0e15);
+      background: var(--brandColor, #38bdf8);
+    }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <div class="outro-card">
+      <div class="outro-cta" id="outro-cta" data-layout-ignore>Launch Tool</div>
+      <h1 class="outro-heading" id="outro-heading">Try Observatory</h1>
+      <p class="outro-sub" id="outro-sub"></p>
+      <div class="outro-url" id="outro-url"></div>
+    </div>
+  </div>
+  <script>
+    const vars = window.__hyperframes?.getVariables?.() || {};
+    if (vars.cta) document.getElementById("outro-cta").textContent = vars.cta;
+    if (vars.heading) document.getElementById("outro-heading").textContent = vars.heading;
+    if (vars.subtitle) document.getElementById("outro-sub").textContent = vars.subtitle;
+    if (vars.url) document.getElementById("outro-url").textContent = vars.url;
+
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".outro-card", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" }, 0.05)
+      .fromTo("#outro-url", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 0.35);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>

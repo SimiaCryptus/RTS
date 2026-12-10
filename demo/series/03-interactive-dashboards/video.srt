@@ -1,20 +1,20 @@
 1
-00:00:04,020 --> 00:00:12,980
+00:00:04,089 --> 00:00:13,049
 Observatory Dashboards render multi-panel statistical views directly from versioned workspace expressions, with baselines and anomaly markers built in.
 
 2
-00:00:13,553 --> 00:00:21,233
+00:00:13,626 --> 00:00:21,146
 Use the dashboard selector to switch across curated domains. Each panel loads progressively with its compiled query expression.
 
 3
-00:00:21,808 --> 00:00:29,888
+00:00:21,704 --> 00:00:29,864
 Moving across any chart synchronizes the crosshair cursor across every sibling panel, making cross-metric correlation easy to spot.
 
 4
-00:00:30,464 --> 00:00:38,864
+00:00:30,423 --> 00:00:38,823
 Every dashboard panel links back to its authoritative R script. Click the source file button on a panel to jump straight into the Workspace editor.
 
 5
-00:00:39,432 --> 00:00:44,632
+00:00:39,405 --> 00:00:44,605
 Dashboards stay thin, transparent, and directly tied to reproducible R code.
 

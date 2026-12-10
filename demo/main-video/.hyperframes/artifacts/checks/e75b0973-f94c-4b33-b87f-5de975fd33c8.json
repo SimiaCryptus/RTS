@@ -1,0 +1,334 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 14
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 66.7,
+    "samples": [
+      3.706,
+      11.117,
+      18.528,
+      25.939,
+      33.35,
+      40.761,
+      48.172,
+      55.583,
+      62.994
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 2,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      3.706,
+      18.528,
+      33.35,
+      48.172,
+      62.994
+    ],
+    "checked": 5,
+    "passed": 5
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "first_frame_empty",
+        "severity": "warning",
+        "message": "Frame 0 shows only the background, and the first frame is the thumbnail on social players: have the title or key image already on screen at 0 s instead of entering from nothing; see references/review.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Local-first statistical observability runtime powered by ...\" (14 words) is on screen 2.63 s (±0.01 s), under its 3.53 s floor: hold it about 0.5 s + 0.3 s a word (4.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Local-first statistical observability runtime powered by webR, Monaco, and a pushdown query planner.",
+        "selector": "#intro-sub",
+        "dataAttributes": {},
+        "sourceFile": "compositions/intro.html",
+        "bbox": {
+          "x": 470,
+          "y": 542.07,
+          "width": 932.1700000000001,
+          "height": 73.75
+        },
+        "time": 0.406,
+        "words": 14,
+        "seconds": 2.631,
+        "floorSeconds": 3.525,
+        "measured": [
+          {
+            "time": 0.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.375,
+            "opacity": 0.35,
+            "heightPx": 74
+          },
+          {
+            "time": 0.5,
+            "opacity": 0.89,
+            "heightPx": 74
+          },
+          {
+            "time": 0.625,
+            "opacity": 0.99,
+            "heightPx": 74
+          },
+          {
+            "time": 0.749,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 0.874,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 2.623,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 2.748,
+            "opacity": 1,
+            "heightPx": 74
+          },
+          {
+            "time": 2.873,
+            "opacity": 0.95,
+            "heightPx": 74
+          },
+          {
+            "time": 2.998,
+            "opacity": 0.69,
+            "heightPx": 74
+          },
+          {
+            "time": 3.123,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.248,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.372,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 4 text elements stay under it for 0.5 s or more, the smallest \"WebR + R\" at 16 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "WebR + R",
+        "selector": "#intro-badges > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/intro.html",
+        "bbox": {
+          "x": 491,
+          "y": 662.47,
+          "width": 76.81,
+          "height": 21
+        },
+        "time": 0.625,
+        "times": [
+          0.25,
+          0.625,
+          0.625,
+          0.625
+        ],
+        "fontPx": 16,
+        "floorPx": 28,
+        "seconds": 2.498,
+        "elements": [
+          {
+            "selector": "#intro-badges > span:nth-of-type(1)",
+            "text": "WebR + R",
+            "fontPx": 16,
+            "time": 0.625,
+            "seconds": 2.498
+          },
+          {
+            "selector": "#intro-badges > span:nth-of-type(2)",
+            "text": "Pushdown Planner",
+            "fontPx": 16,
+            "time": 0.625,
+            "seconds": 2.498
+          },
+          {
+            "selector": "#intro-badges > span:nth-of-type(3)",
+            "text": "ThemeCAD",
+            "fontPx": 16,
+            "time": 0.625,
+            "seconds": 2.498
+          },
+          {
+            "selector": "#intro-eyebrow",
+            "text": "Cognotik Tools",
+            "fontPx": 19.9,
+            "time": 0.25,
+            "seconds": 2.873
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"05 · Observatory\" renders at 15 px for 2.75 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "05 · Observatory",
+        "selector": "#banner-1 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/generated/banner-1.html",
+        "bbox": {
+          "x": 146.86,
+          "y": 895.41,
+          "width": 171.69,
+          "height": 19
+        },
+        "time": 3.497,
+        "times": [
+          3.497
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 2.748,
+        "elements": [
+          {
+            "selector": "#banner-1 > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "05 · Observatory",
+            "fontPx": 15,
+            "time": 3.497,
+            "seconds": 2.748
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"Open Observatory\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Open Observatory",
+        "selector": "#outro-cta",
+        "dataAttributes": {},
+        "sourceFile": "compositions/outro.html",
+        "bbox": {
+          "x": 847.18,
+          "y": 405.35,
+          "width": 225.62,
+          "height": 20.75
+        },
+        "time": 63.078,
+        "times": [
+          63.078,
+          63.328
+        ],
+        "fontPx": 17.78,
+        "floorPx": 28,
+        "seconds": 3.622,
+        "elements": [
+          {
+            "selector": "#outro-cta",
+            "text": "Open Observatory",
+            "fontPx": 17.78,
+            "time": 63.078,
+            "seconds": 3.622
+          },
+          {
+            "selector": "#outro-url",
+            "text": "rts.cognotik.com",
+            "fontPx": 24.8,
+            "time": 63.328,
+            "seconds": 3.372
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 534
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

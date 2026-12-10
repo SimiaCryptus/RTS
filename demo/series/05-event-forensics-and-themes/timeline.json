@@ -3,66 +3,137 @@
   "slug": "05-event-forensics-and-themes",
   "title": "Episode 5 — Event Forensics, Settings & Themes",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T09:11:49.758Z",
-  "clockOriginEpochMs": 1796893907248,
+  "generatedAt": "2026-12-10T12:07:39.524Z",
+  "clockOriginEpochMs": 1796904390400,
   "viewport": {
     "width": 1440,
     "height": 1000
   },
   "video": {
-    "durationMs": 2510
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 64080,
+    "rawVideoDurationMs": 63560
   },
   "segments": {
-    "introSplash": null,
+    "introSplash": {
+      "startMs": 2,
+      "endMs": 2502,
+      "durationMs": 2500,
+      "label": "Event Forensics & Settings"
+    },
     "gameplay": {
-      "startMs": 0,
-      "endMs": 2510,
-      "durationMs": 2510,
+      "startMs": 2502,
+      "endMs": 59694,
+      "durationMs": 57192,
       "label": "gameplay"
     },
-    "outroSplash": null,
+    "outroSplash": {
+      "startMs": 59694,
+      "endMs": 63572,
+      "durationMs": 3878,
+      "label": "Explore Observatory · Statistical Runtime"
+    },
     "sections": [
       {
         "title": "Episode 5: Event-relative forensics, Settings catalog, and ThemeCAD themes",
         "status": "passed",
         "startMs": 0,
-        "endMs": 2494,
-        "durationMs": 2534
+        "endMs": 63574,
+        "durationMs": 63661
       }
     ]
   },
   "events": [
     {
+      "kind": "splash_intro",
+      "label": "Event Forensics & Settings",
+      "startMs": 2,
+      "endMs": 2502,
+      "box": {
+        "x": 166.1,
+        "y": 311,
+        "width": 1107.7,
+        "height": 404.3,
+        "normX": 0.1154,
+        "normY": 0.311,
+        "normWidth": 0.7693,
+        "normHeight": 0.4043
+      },
+      "data": {
+        "badge": "Episode 5",
+        "title": "Event Forensics & Settings",
+        "subtitle": "Align metrics around anchor events, manage metric sets, and switch ThemeCAD OKLCH themes live.",
+        "commands": [
+          "Event Forensics",
+          "Metric Catalog",
+          "ThemeCAD"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2500
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 11817,
+      "endMs": 20217,
+      "durationMs": 8400,
+      "data": {
+        "cueIndex": 1,
+        "text": "In the Events view, Observatory performs Event-Relative Statistical Forensics, aligning metric trajectories around tagged anchor events.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
       "kind": "screenshot",
       "label": "events-forensics",
-      "startMs": 784,
-      "endMs": 870,
+      "startMs": 20686,
+      "endMs": 20774,
       "data": {
         "slug": "events-forensics",
         "narrative": "Event-Relative Statistical Forensics workbench and normalized event stream.",
         "imageRelPath": "screenshots/01-events-forensics.png",
         "index": 1
       },
-      "id": 1,
-      "durationMs": 86
+      "id": 3,
+      "durationMs": 88
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 20774,
+      "endMs": 28694,
+      "durationMs": 7920,
+      "data": {
+        "cueIndex": 2,
+        "text": "Switch the event anchor tag and click Recompute to align before-and-after trajectories and inspect the normalized event stream below.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 4
     },
     {
       "kind": "select",
       "label": "select",
-      "startMs": 875,
-      "endMs": 914,
+      "startMs": 20779,
+      "endMs": 21883,
       "point": {
-        "x": 867.5,
+        "x": 868.5,
         "y": 130.5,
-        "normX": 0.6024,
+        "normX": 0.6031,
         "normY": 0.1305
       },
       "box": {
-        "x": 775,
+        "x": 776,
         "y": 116,
         "width": 185,
         "height": 29,
-        "normX": 0.5382,
+        "normX": 0.5389,
         "normY": 0.116,
         "normWidth": 0.1285,
         "normHeight": 0.029
@@ -74,14 +145,14 @@
       "data": {
         "value": "#inflation"
       },
-      "id": 2,
-      "durationMs": 39
+      "id": 5,
+      "durationMs": 1104
     },
     {
       "kind": "click",
       "label": "Recompute",
-      "startMs": 914,
-      "endMs": 973,
+      "startMs": 30373,
+      "endMs": 30888,
       "point": {
         "x": 1363.1,
         "y": 83,
@@ -104,30 +175,45 @@
         "text": "Recompute"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 21883
       },
-      "id": 3,
-      "durationMs": 59
+      "id": 6,
+      "durationMs": 515
     },
     {
       "kind": "screenshot",
       "label": "events-recomputed",
-      "startMs": 1132,
-      "endMs": 1197,
+      "startMs": 31500,
+      "endMs": 31581,
       "data": {
         "slug": "events-recomputed",
         "narrative": "Recomputed event-relative alignment anchored on #inflation.",
         "imageRelPath": "screenshots/02-events-recomputed.png",
         "index": 2
       },
-      "id": 4,
-      "durationMs": 65
+      "id": 7,
+      "durationMs": 81
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 31581,
+      "endMs": 39901,
+      "durationMs": 8320,
+      "data": {
+        "cueIndex": 3,
+        "text": "Open Settings to configure expandable Metric Sets, inspect Provenance and Audit trails, or export portable workspace snapshots.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 8
     },
     {
       "kind": "click",
       "label": "Settings",
-      "startMs": 1197,
-      "endMs": 1301,
+      "startMs": 32202,
+      "endMs": 32768,
       "point": {
         "x": 87.5,
         "y": 974.5,
@@ -150,30 +236,31 @@
         "text": "Settings"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 31581
       },
-      "id": 5,
-      "durationMs": 104
+      "id": 9,
+      "durationMs": 566
     },
     {
       "kind": "screenshot",
       "label": "settings-catalog",
-      "startMs": 1466,
-      "endMs": 1575,
+      "startMs": 33390,
+      "endMs": 33499,
       "data": {
         "slug": "settings-catalog",
         "narrative": "Settings Catalog & Metric Sets configuration panel.",
         "imageRelPath": "screenshots/03-settings-catalog.png",
         "index": 3
       },
-      "id": 6,
+      "id": 10,
       "durationMs": 109
     },
     {
       "kind": "click",
       "label": "Provenance & Audit (2)",
-      "startMs": 1587,
-      "endMs": 1636,
+      "startMs": 34177,
+      "endMs": 34649,
       "point": {
         "x": 912.8,
         "y": 62,
@@ -196,16 +283,31 @@
         "text": "Provenance & Audit (2)"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 33515
       },
-      "id": 7,
-      "durationMs": 49
+      "id": 11,
+      "durationMs": 472
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 40357,
+      "endMs": 50757,
+      "durationMs": 10400,
+      "data": {
+        "cueIndex": 4,
+        "text": "Observatory ships with thirteen ThemeCAD OKLCH color themes. Switch live between Synthwave, Nordic, Light, and Dark palettes at any time.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 12
     },
     {
       "kind": "click",
       "label": "Appearance (13)",
-      "startMs": 1745,
-      "endMs": 1805,
+      "startMs": 40967,
+      "endMs": 41430,
       "point": {
         "x": 439.9,
         "y": 62,
@@ -228,16 +330,17 @@
         "text": "Appearance (13)"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 40365
       },
-      "id": 8,
-      "durationMs": 60
+      "id": 13,
+      "durationMs": 463
     },
     {
       "kind": "select",
       "label": "Theme",
-      "startMs": 1911,
-      "endMs": 1943,
+      "startMs": 41839,
+      "endMs": 42876,
       "point": {
         "x": 1253.1,
         "y": 22.5,
@@ -262,28 +365,28 @@
       "data": {
         "value": "synthwave"
       },
-      "id": 9,
-      "durationMs": 32
+      "id": 14,
+      "durationMs": 1037
     },
     {
       "kind": "screenshot",
       "label": "theme-synthwave",
-      "startMs": 2052,
-      "endMs": 2148,
+      "startMs": 43394,
+      "endMs": 43473,
       "data": {
         "slug": "theme-synthwave",
         "narrative": "Observatory Appearance panel rendered in the Synthwave ThemeCAD palette.",
         "imageRelPath": "screenshots/04-theme-synthwave.png",
         "index": 4
       },
-      "id": 10,
-      "durationMs": 96
+      "id": 15,
+      "durationMs": 79
     },
     {
       "kind": "select",
       "label": "Theme",
-      "startMs": 2148,
-      "endMs": 2172,
+      "startMs": 43473,
+      "endMs": 44509,
       "point": {
         "x": 1253.1,
         "y": 22.5,
@@ -308,14 +411,14 @@
       "data": {
         "value": "nordic"
       },
-      "id": 11,
-      "durationMs": 24
+      "id": 16,
+      "durationMs": 1036
     },
     {
       "kind": "select",
       "label": "Theme",
-      "startMs": 2278,
-      "endMs": 2304,
+      "startMs": 44968,
+      "endMs": 46011,
       "point": {
         "x": 1253.1,
         "y": 22.5,
@@ -340,22 +443,70 @@
       "data": {
         "value": "dark"
       },
-      "id": 12,
-      "durationMs": 26
+      "id": 17,
+      "durationMs": 1043
     },
     {
       "kind": "screenshot",
       "label": "theme-dark-restored",
-      "startMs": 2395,
-      "endMs": 2494,
+      "startMs": 51225,
+      "endMs": 51302,
       "data": {
         "slug": "theme-dark-restored",
         "narrative": "Restored default Dark ThemeCAD palette.",
         "imageRelPath": "screenshots/05-theme-dark-restored.png",
         "index": 5
       },
-      "id": 13,
-      "durationMs": 99
+      "id": 18,
+      "durationMs": 77
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 51302,
+      "endMs": 59222,
+      "durationMs": 7920,
+      "data": {
+        "cueIndex": 5,
+        "text": "That completes our tour of Observatory. Launch locally with npm run dev or explore the static browser runtime directly.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 19
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Observatory · Statistical Runtime",
+      "startMs": 59694,
+      "endMs": 63572,
+      "box": {
+        "x": 168.4,
+        "y": 245.9,
+        "width": 1103.2,
+        "height": 544.2,
+        "normX": 0.1169,
+        "normY": 0.2459,
+        "normWidth": 0.7661,
+        "normHeight": 0.5442
+      },
+      "data": {
+        "heading": "Explore Observatory · Statistical Runtime",
+        "repoUrl": "https://rts.cognotik.com/",
+        "installCmd": "npm install && npm run dev",
+        "theme": "dark",
+        "qrBox": {
+          "x": 949,
+          "y": 375.8,
+          "width": 252.7,
+          "height": 279.4,
+          "normX": 0.659,
+          "normY": 0.3758,
+          "normWidth": 0.1755,
+          "normHeight": 0.2794
+        }
+      },
+      "id": 20,
+      "durationMs": 3878
     }
   ]
 }

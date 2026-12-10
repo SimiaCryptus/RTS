@@ -3,69 +3,140 @@
   "slug": "02-r-workspace-dag",
   "title": "Episode 2 — R Workspace & Dependency DAG",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T09:11:42.918Z",
-  "clockOriginEpochMs": 1796893900634,
+  "generatedAt": "2026-12-10T12:04:32.532Z",
+  "clockOriginEpochMs": 1796904212843,
   "viewport": {
     "width": 1440,
     "height": 1000
   },
   "video": {
-    "durationMs": 2284
+    "videoRelPath": "video.mp4",
+    "srtRelPath": "video.srt",
+    "vttRelPath": "video.vtt",
+    "durationMs": 55120,
+    "rawVideoDurationMs": 54600
   },
   "segments": {
-    "introSplash": null,
+    "introSplash": {
+      "startMs": 5,
+      "endMs": 2501,
+      "durationMs": 2496,
+      "label": "R Workspace & Dependency DAG"
+    },
     "gameplay": {
-      "startMs": 0,
-      "endMs": 2284,
-      "durationMs": 2284,
+      "startMs": 2501,
+      "endMs": 50734,
+      "durationMs": 48233,
       "label": "gameplay"
     },
-    "outroSplash": null,
+    "outroSplash": {
+      "startMs": 50734,
+      "endMs": 54636,
+      "durationMs": 3902,
+      "label": "Explore Observatory · Statistical Runtime"
+    },
     "sections": [
       {
         "title": "Episode 2: Monaco R workspace, file explorer, and Expression DAG",
         "status": "passed",
         "startMs": 0,
-        "endMs": 2260,
-        "durationMs": 2294
+        "endMs": 54638,
+        "durationMs": 54712
       }
     ]
   },
   "events": [
     {
+      "kind": "splash_intro",
+      "label": "R Workspace & Dependency DAG",
+      "startMs": 5,
+      "endMs": 2501,
+      "box": {
+        "x": 166.1,
+        "y": 311,
+        "width": 1107.8,
+        "height": 404.3,
+        "normX": 0.1154,
+        "normY": 0.311,
+        "normWidth": 0.7693,
+        "normHeight": 0.4043
+      },
+      "data": {
+        "badge": "Episode 2",
+        "title": "R Workspace & Dependency DAG",
+        "subtitle": "Author statistical R pipelines in Monaco and trace lineage through the Expression Dependency DAG.",
+        "commands": [
+          "Monaco R",
+          "Dependency DAG",
+          "Promote Monitor"
+        ],
+        "theme": "system"
+      },
+      "id": 1,
+      "durationMs": 2496
+    },
+    {
+      "kind": "narration",
+      "label": "cue-1",
+      "startMs": 4148,
+      "endMs": 13428,
+      "durationMs": 9280,
+      "data": {
+        "cueIndex": 1,
+        "text": "The R Workspace pairs a Monaco editor with durable analysis files, semantic tag autocomplete, and an interactive Expression Dependency DAG.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 2
+    },
+    {
       "kind": "screenshot",
       "label": "workspace-editor",
-      "startMs": 853,
-      "endMs": 967,
+      "startMs": 13901,
+      "endMs": 14008,
       "data": {
         "slug": "workspace-editor",
         "narrative": "Workspace view with Monaco R editor, file tree, and output deck.",
         "imageRelPath": "screenshots/01-workspace-editor.png",
         "index": 1
       },
-      "id": 1,
-      "durationMs": 114
+      "id": 3,
+      "durationMs": 107
+    },
+    {
+      "kind": "narration",
+      "label": "cue-2",
+      "startMs": 14008,
+      "endMs": 23048,
+      "durationMs": 9040,
+      "data": {
+        "cueIndex": 2,
+        "text": "Browse Git-friendly R scripts and YAML definitions in the left file tree. Selecting any file loads it with its virtual observatory URI.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 4
     },
     {
       "kind": "click",
       "label": "confidence-calibration.R",
-      "startMs": 973,
-      "endMs": 1043,
+      "startMs": 14704,
+      "endMs": 15256,
       "point": {
         "x": 285.5,
-        "y": 176.5,
+        "y": 168.2,
         "normX": 0.1983,
-        "normY": 0.1765
+        "normY": 0.1682
       },
       "box": {
         "x": 184,
         "y": 153.8,
         "width": 203,
-        "height": 45.3,
+        "height": 28.7,
         "normX": 0.1278,
         "normY": 0.1538,
         "normWidth": 0.141,
-        "normHeight": 0.0453
+        "normHeight": 0.0287
       },
       "target": {
         "tag": "div",
@@ -73,30 +144,45 @@
         "text": "confidence-calibration.R"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 14016
       },
-      "id": 2,
-      "durationMs": 70
+      "id": 5,
+      "durationMs": 552
     },
     {
       "kind": "screenshot",
       "label": "workspace-file-switched",
-      "startMs": 1198,
-      "endMs": 1316,
+      "startMs": 23520,
+      "endMs": 23652,
       "data": {
         "slug": "workspace-file-switched",
         "narrative": "Switched active workspace script in the Monaco editor.",
         "imageRelPath": "screenshots/02-workspace-file-switched.png",
         "index": 2
       },
-      "id": 3,
-      "durationMs": 118
+      "id": 6,
+      "durationMs": 132
+    },
+    {
+      "kind": "narration",
+      "label": "cue-3",
+      "startMs": 23652,
+      "endMs": 32372,
+      "durationMs": 8720,
+      "data": {
+        "cueIndex": 3,
+        "text": "Click Inspect Expression DAG to visualize how metrics, statistical registers, and downstream analyses connect across the workspace.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 7
     },
     {
       "kind": "click",
       "label": "Inspect Expression DAG",
-      "startMs": 1316,
-      "endMs": 1434,
+      "startMs": 24334,
+      "endMs": 24887,
       "point": {
         "x": 285.5,
         "y": 979,
@@ -119,30 +205,45 @@
         "text": "Inspect Expression DAG"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 23652
       },
-      "id": 4,
-      "durationMs": 118
+      "id": 8,
+      "durationMs": 553
     },
     {
       "kind": "screenshot",
       "label": "workspace-dag",
-      "startMs": 1598,
-      "endMs": 1709,
+      "startMs": 32846,
+      "endMs": 32956,
       "data": {
         "slug": "workspace-dag",
         "narrative": "Interactive Expression Dependency DAG showing metric and analysis lineage.",
         "imageRelPath": "screenshots/03-workspace-dag.png",
         "index": 3
       },
-      "id": 5,
-      "durationMs": 111
+      "id": 9,
+      "durationMs": 110
+    },
+    {
+      "kind": "narration",
+      "label": "cue-4",
+      "startMs": 32956,
+      "endMs": 43276,
+      "durationMs": 10320,
+      "data": {
+        "cueIndex": 4,
+        "text": "Switch back to the Monaco editor to refine R pipelines, inspect output tabs for charts, dataframes, and registers, or promote any analysis directly to a Monitor.",
+        "mode": "speakDuring",
+        "provider": "elevenlabs"
+      },
+      "id": 10
     },
     {
       "kind": "click",
       "label": "Back to Monaco Editor",
-      "startMs": 1710,
-      "endMs": 1795,
+      "startMs": 33611,
+      "endMs": 34187,
       "point": {
         "x": 285.5,
         "y": 979,
@@ -165,16 +266,17 @@
         "text": "Back to Monaco Editor"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 32956
       },
-      "id": 6,
-      "durationMs": 85
+      "id": 11,
+      "durationMs": 576
     },
     {
       "kind": "click",
       "label": "Console",
-      "startMs": 1905,
-      "endMs": 1970,
+      "startMs": 35292,
+      "endMs": 35729,
       "point": {
         "x": 1216.5,
         "y": 62,
@@ -197,16 +299,17 @@
         "text": "Console"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 34595
       },
-      "id": 7,
-      "durationMs": 65
+      "id": 12,
+      "durationMs": 437
     },
     {
       "kind": "click",
       "label": "Plan",
-      "startMs": 2059,
-      "endMs": 2147,
+      "startMs": 36694,
+      "endMs": 37112,
       "point": {
         "x": 1353.2,
         "y": 62,
@@ -229,24 +332,73 @@
         "text": "Plan"
       },
       "data": {
-        "button": "left"
+        "button": "left",
+        "glideStartMs": 36043
       },
-      "id": 8,
-      "durationMs": 88
+      "id": 13,
+      "durationMs": 418
     },
     {
       "kind": "screenshot",
       "label": "workspace-output-tabs",
-      "startMs": 2154,
-      "endMs": 2259,
+      "startMs": 43748,
+      "endMs": 43860,
       "data": {
         "slug": "workspace-output-tabs",
         "narrative": "Returned to Monaco editor with output deck tabs ready for webR execution.",
         "imageRelPath": "screenshots/04-workspace-output-tabs.png",
         "index": 4
       },
-      "id": 9,
-      "durationMs": 105
+      "id": 14,
+      "durationMs": 112
+    },
+    {
+      "kind": "narration",
+      "label": "cue-5",
+      "startMs": 43860,
+      "endMs": 50260,
+      "durationMs": 6400,
+      "data": {
+        "cueIndex": 5,
+        "text": "Everything in the Workspace stays reproducible, versionable, and ready for browser-side webR evaluation.",
+        "mode": "say",
+        "provider": "elevenlabs"
+      },
+      "id": 15
+    },
+    {
+      "kind": "splash_outro",
+      "label": "Explore Observatory · Statistical Runtime",
+      "startMs": 50734,
+      "endMs": 54636,
+      "box": {
+        "x": 166.1,
+        "y": 239.9,
+        "width": 1107.7,
+        "height": 546.4,
+        "normX": 0.1154,
+        "normY": 0.2399,
+        "normWidth": 0.7693,
+        "normHeight": 0.5464
+      },
+      "data": {
+        "heading": "Explore Observatory · Statistical Runtime",
+        "repoUrl": "https://rts.cognotik.com/",
+        "installCmd": "npm install && npm run dev",
+        "theme": "dark",
+        "qrBox": {
+          "x": 949.5,
+          "y": 373.2,
+          "width": 253.2,
+          "height": 279.9,
+          "normX": 0.6593,
+          "normY": 0.3732,
+          "normWidth": 0.1758,
+          "normHeight": 0.2799
+        }
+      },
+      "id": 16,
+      "durationMs": 3902
     }
   ]
 }

@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:03.974 --> 00:00:13.334
+00:00:04.148 --> 00:00:13.428
 The R Workspace pairs a Monaco editor with durable analysis files, semantic tag autocomplete, and an interactive Expression Dependency DAG.
 
 2
-00:00:13.914 --> 00:00:22.874
+00:00:14.008 --> 00:00:23.048
 Browse Git-friendly R scripts and YAML definitions in the left file tree. Selecting any file loads it with its virtual observatory URI.
 
 3
-00:00:23.477 --> 00:00:32.197
+00:00:23.652 --> 00:00:32.372
 Click Inspect Expression DAG to visualize how metrics, statistical registers, and downstream analyses connect across the workspace.
 
 4
-00:00:32.811 --> 00:00:43.291
+00:00:32.956 --> 00:00:43.276
 Switch back to the Monaco editor to refine R pipelines, inspect output tabs for charts, dataframes, and registers, or promote any analysis directly to a Monitor.
 
 5
-00:00:43.903 --> 00:00:50.303
+00:00:43.860 --> 00:00:50.260
 Everything in the Workspace stays reproducible, versionable, and ready for browser-side webR evaluation.
 

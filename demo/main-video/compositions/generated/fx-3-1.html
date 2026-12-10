@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: Inter, sans-serif;
+    }
+    .fx-ring {
+      position: absolute;
+      left: 1627px;
+      top: 184px;
+      width: 64px;
+      height: 64px;
+      margin-left: -32px;
+      margin-top: -32px;
+      border-radius: 999px;
+      border: 4px solid var(--brandColor, #38bdf8);
+      background: color-mix(in oklch, var(--brandColor, #38bdf8) 18%, transparent);
+      box-shadow: 0 0 24px color-mix(in oklch, var(--brandColor, #38bdf8) 45%, transparent);
+    }
+    .fx-label {
+      position: absolute;
+      left: 1387px;
+      top: 212px;
+      display: block;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--textColor, #f1f5f9);
+      background: color-mix(in oklch, var(--bgSurface, #121824) 94%, transparent);
+      border: 1px solid color-mix(in oklch, var(--brandColor, #38bdf8) 48%, transparent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+  <div id="root" data-composition-id="fx-3-1" data-width="1920" data-height="1080">
+    <div id="fx-3-1-ring" class="fx-ring" data-layout-ignore></div>
+    <div id="fx-3-1-label" class="fx-label" data-layout-ignore>global-observatory.R</div>
+  </div>
+  <script>
+    const ring = document.getElementById("fx-3-1-ring");
+    const labelEl = document.getElementById("fx-3-1-label");
+    const hasLabel = true;
+    const tl = gsap.timeline({ paused: true });
+    if (ring) {
+      tl.fromTo(ring, { opacity: 0.95, scale: 0.45 }, { opacity: 0, scale: 2.1, duration: 0.72, ease: "power2.out" }, 0.02);
+    }
+    if (hasLabel && labelEl) {
+      tl.fromTo(labelEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 0.05)
+        .to(labelEl, { opacity: 0, y: -6, duration: 0.22, ease: "power2.in" }, 0.8);
+    }
+    window.__timelines["fx-3-1"] = tl;
+  </script>
+</template>
