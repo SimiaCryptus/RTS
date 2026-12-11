@@ -3,8 +3,8 @@
   "slug": "02-r-workspace-dag",
   "title": "Episode 2 — R Workspace & Dependency DAG",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T12:04:32.532Z",
-  "clockOriginEpochMs": 1796904212843,
+  "generatedAt": "2026-12-10T14:41:43.626Z",
+  "clockOriginEpochMs": 1796913643858,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,26 +13,26 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 55120,
-    "rawVideoDurationMs": 54600
+    "durationMs": 55000,
+    "rawVideoDurationMs": 54480
   },
   "segments": {
     "introSplash": {
-      "startMs": 5,
+      "startMs": 2,
       "endMs": 2501,
-      "durationMs": 2496,
+      "durationMs": 2499,
       "label": "R Workspace & Dependency DAG"
     },
     "gameplay": {
       "startMs": 2501,
-      "endMs": 50734,
-      "durationMs": 48233,
+      "endMs": 50696,
+      "durationMs": 48195,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 50734,
-      "endMs": 54636,
-      "durationMs": 3902,
+      "startMs": 50696,
+      "endMs": 54585,
+      "durationMs": 3889,
       "label": "Explore Observatory · Statistical Runtime"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 2: Monaco R workspace, file explorer, and Expression DAG",
         "status": "passed",
         "startMs": 0,
-        "endMs": 54638,
-        "durationMs": 54712
+        "endMs": 54586,
+        "durationMs": 54662
       }
     ]
   },
@@ -49,17 +49,17 @@
     {
       "kind": "splash_intro",
       "label": "R Workspace & Dependency DAG",
-      "startMs": 5,
+      "startMs": 2,
       "endMs": 2501,
       "box": {
-        "x": 166.1,
-        "y": 311,
-        "width": 1107.8,
-        "height": 404.3,
-        "normX": 0.1154,
-        "normY": 0.311,
-        "normWidth": 0.7693,
-        "normHeight": 0.4043
+        "x": 165.1,
+        "y": 308.5,
+        "width": 1109.7,
+        "height": 405,
+        "normX": 0.1147,
+        "normY": 0.3085,
+        "normWidth": 0.7706,
+        "normHeight": 0.405
       },
       "data": {
         "badge": "Episode 2",
@@ -73,13 +73,13 @@
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2496
+      "durationMs": 2499
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 4148,
-      "endMs": 13428,
+      "startMs": 4051,
+      "endMs": 13331,
       "durationMs": 9280,
       "data": {
         "cueIndex": 1,
@@ -92,8 +92,8 @@
     {
       "kind": "screenshot",
       "label": "workspace-editor",
-      "startMs": 13901,
-      "endMs": 14008,
+      "startMs": 13806,
+      "endMs": 13913,
       "data": {
         "slug": "workspace-editor",
         "narrative": "Workspace view with Monaco R editor, file tree, and output deck.",
@@ -106,8 +106,8 @@
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 14008,
-      "endMs": 23048,
+      "startMs": 13913,
+      "endMs": 22953,
       "durationMs": 9040,
       "data": {
         "cueIndex": 2,
@@ -120,8 +120,8 @@
     {
       "kind": "click",
       "label": "confidence-calibration.R",
-      "startMs": 14704,
-      "endMs": 15256,
+      "startMs": 14584,
+      "endMs": 15141,
       "point": {
         "x": 285.5,
         "y": 168.2,
@@ -145,16 +145,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 14016
+        "glideStartMs": 13920
       },
       "id": 5,
-      "durationMs": 552
+      "durationMs": 557
     },
     {
       "kind": "screenshot",
       "label": "workspace-file-switched",
-      "startMs": 23520,
-      "endMs": 23652,
+      "startMs": 23426,
+      "endMs": 23559,
       "data": {
         "slug": "workspace-file-switched",
         "narrative": "Switched active workspace script in the Monaco editor.",
@@ -162,13 +162,13 @@
         "index": 2
       },
       "id": 6,
-      "durationMs": 132
+      "durationMs": 133
     },
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 23652,
-      "endMs": 32372,
+      "startMs": 23559,
+      "endMs": 32279,
       "durationMs": 8720,
       "data": {
         "cueIndex": 3,
@@ -181,8 +181,8 @@
     {
       "kind": "click",
       "label": "Inspect Expression DAG",
-      "startMs": 24334,
-      "endMs": 24887,
+      "startMs": 24242,
+      "endMs": 24795,
       "point": {
         "x": 285.5,
         "y": 979,
@@ -206,7 +206,7 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 23652
+        "glideStartMs": 23560
       },
       "id": 8,
       "durationMs": 553
@@ -214,8 +214,8 @@
     {
       "kind": "screenshot",
       "label": "workspace-dag",
-      "startMs": 32846,
-      "endMs": 32956,
+      "startMs": 32756,
+      "endMs": 32908,
       "data": {
         "slug": "workspace-dag",
         "narrative": "Interactive Expression Dependency DAG showing metric and analysis lineage.",
@@ -223,13 +223,13 @@
         "index": 3
       },
       "id": 9,
-      "durationMs": 110
+      "durationMs": 152
     },
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 32956,
-      "endMs": 43276,
+      "startMs": 32908,
+      "endMs": 43228,
       "durationMs": 10320,
       "data": {
         "cueIndex": 4,
@@ -242,8 +242,8 @@
     {
       "kind": "click",
       "label": "Back to Monaco Editor",
-      "startMs": 33611,
-      "endMs": 34187,
+      "startMs": 33557,
+      "endMs": 34127,
       "point": {
         "x": 285.5,
         "y": 979,
@@ -267,16 +267,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 32956
+        "glideStartMs": 32908
       },
       "id": 11,
-      "durationMs": 576
+      "durationMs": 570
     },
     {
       "kind": "click",
       "label": "Console",
-      "startMs": 35292,
-      "endMs": 35729,
+      "startMs": 35252,
+      "endMs": 35687,
       "point": {
         "x": 1216.5,
         "y": 62,
@@ -300,16 +300,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 34595
+        "glideStartMs": 34535
       },
       "id": 12,
-      "durationMs": 437
+      "durationMs": 435
     },
     {
       "kind": "click",
       "label": "Plan",
-      "startMs": 36694,
-      "endMs": 37112,
+      "startMs": 36651,
+      "endMs": 37080,
       "point": {
         "x": 1353.2,
         "y": 62,
@@ -333,16 +333,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 36043
+        "glideStartMs": 35998
       },
       "id": 13,
-      "durationMs": 418
+      "durationMs": 429
     },
     {
       "kind": "screenshot",
       "label": "workspace-output-tabs",
-      "startMs": 43748,
-      "endMs": 43860,
+      "startMs": 43699,
+      "endMs": 43819,
       "data": {
         "slug": "workspace-output-tabs",
         "narrative": "Returned to Monaco editor with output deck tabs ready for webR execution.",
@@ -350,13 +350,13 @@
         "index": 4
       },
       "id": 14,
-      "durationMs": 112
+      "durationMs": 120
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 43860,
-      "endMs": 50260,
+      "startMs": 43819,
+      "endMs": 50219,
       "durationMs": 6400,
       "data": {
         "cueIndex": 5,
@@ -369,17 +369,17 @@
     {
       "kind": "splash_outro",
       "label": "Explore Observatory · Statistical Runtime",
-      "startMs": 50734,
-      "endMs": 54636,
+      "startMs": 50696,
+      "endMs": 54585,
       "box": {
-        "x": 166.1,
-        "y": 239.9,
-        "width": 1107.7,
-        "height": 546.4,
-        "normX": 0.1154,
-        "normY": 0.2399,
-        "normWidth": 0.7693,
-        "normHeight": 0.5464
+        "x": 168.4,
+        "y": 245.9,
+        "width": 1103.2,
+        "height": 544.2,
+        "normX": 0.1169,
+        "normY": 0.2459,
+        "normWidth": 0.7661,
+        "normHeight": 0.5442
       },
       "data": {
         "heading": "Explore Observatory · Statistical Runtime",
@@ -398,7 +398,7 @@
         }
       },
       "id": 16,
-      "durationMs": 3902
+      "durationMs": 3889
     }
   ]
 }

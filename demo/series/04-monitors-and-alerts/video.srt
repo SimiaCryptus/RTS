@@ -1,24 +1,24 @@
 1
-00:00:03,772 --> 00:00:14,412
+00:00:03,916 --> 00:00:14,556
 Observatory Monitors separate statistical detection from alert notification, tracking precision, activation rate, and evaluation latency in a local self-register.
 
 2
-00:00:14,963 --> 00:00:23,683
+00:00:15,110 --> 00:00:23,830
 Click Run Now to evaluate the selected monitor on demand against live or cached telemetry, updating its baseline chart and detection events.
 
 3
-00:00:24,241 --> 00:00:31,521
+00:00:24,385 --> 00:00:31,665
 Label individual detections as True Positive or False Positive right in the table to calibrate precision over time.
 
 4
-00:00:32,077 --> 00:00:40,077
+00:00:32,218 --> 00:00:40,218
 Click New Monitor to define a new statistical detector with custom sigma or quantile thresholds and automatic R code generation.
 
 5
-00:00:40,630 --> 00:00:47,990
+00:00:40,769 --> 00:00:48,129
 Finally, open the Local Alert Inbox to review notifications emitted when severity and debounce policies are satisfied.
 
 6
-00:00:48,518 --> 00:00:53,958
+00:00:48,656 --> 00:00:54,096
 Calibrated monitors keep alert fatigue low while preserving full statistical provenance.
 

@@ -3,7 +3,7 @@
   "slug": "01-explore-timeseries",
   "title": "Episode 1 — Explore & Statistical Overlays",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T12:03:32.714Z",
+  "generatedAt": "2026-12-10T14:40:43.727Z",
   "stats": {
     "sectionsTotal": 1,
     "sectionsPassed": 1,
@@ -17,7 +17,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 62.28,
+    "durationSec": 62.24,
     "cueCount": 6
   },
   "timelineRelPath": "timeline.json",
@@ -57,7 +57,7 @@
           "alt": "Compiled pushdown Query Plan & Provenance inspector."
         }
       ],
-      "durationMs": 61920
+      "durationMs": 61934
     }
   ]
 }

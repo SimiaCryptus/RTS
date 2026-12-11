@@ -3,7 +3,7 @@
   "slug": "03-interactive-dashboards",
   "title": "Episode 3 — Interactive Dashboards",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T12:05:26.335Z",
+  "generatedAt": "2026-12-10T14:42:37.505Z",
   "stats": {
     "sectionsTotal": 1,
     "sectionsPassed": 1,
@@ -51,7 +51,7 @@
           "alt": "Opened the dashboard panel's backing R script directly in Workspace."
         }
       ],
-      "durationMs": 49033
+      "durationMs": 48989
     }
   ]
 }

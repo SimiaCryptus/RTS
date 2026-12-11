@@ -1,22 +1,22 @@
 WEBVTT
 
 1
-00:00:04.089 --> 00:00:13.049
+00:00:04.085 --> 00:00:13.045
 Observatory Dashboards render multi-panel statistical views directly from versioned workspace expressions, with baselines and anomaly markers built in.
 
 2
-00:00:13.626 --> 00:00:21.146
+00:00:13.602 --> 00:00:21.122
 Use the dashboard selector to switch across curated domains. Each panel loads progressively with its compiled query expression.
 
 3
-00:00:21.704 --> 00:00:29.864
+00:00:21.680 --> 00:00:29.840
 Moving across any chart synchronizes the crosshair cursor across every sibling panel, making cross-metric correlation easy to spot.
 
 4
-00:00:30.423 --> 00:00:38.823
+00:00:30.395 --> 00:00:38.795
 Every dashboard panel links back to its authoritative R script. Click the source file button on a panel to jump straight into the Workspace editor.
 
 5
-00:00:39.405 --> 00:00:44.605
+00:00:39.359 --> 00:00:44.559
 Dashboards stay thin, transparent, and directly tied to reproducible R code.
 

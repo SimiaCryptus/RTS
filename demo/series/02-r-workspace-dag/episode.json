@@ -3,7 +3,7 @@
   "slug": "02-r-workspace-dag",
   "title": "Episode 2 — R Workspace & Dependency DAG",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T12:04:32.534Z",
+  "generatedAt": "2026-12-10T14:41:43.628Z",
   "stats": {
     "sectionsTotal": 1,
     "sectionsPassed": 1,
@@ -17,7 +17,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 55.12,
+    "durationSec": 55,
     "cueCount": 5
   },
   "timelineRelPath": "timeline.json",
@@ -51,7 +51,7 @@
           "alt": "Returned to Monaco editor with output deck tabs ready for webR execution."
         }
       ],
-      "durationMs": 54712
+      "durationMs": 54662
     }
   ]
 }

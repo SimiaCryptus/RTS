@@ -3,8 +3,8 @@
   "slug": "03-interactive-dashboards",
   "title": "Episode 3 — Interactive Dashboards",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T12:05:26.333Z",
-  "clockOriginEpochMs": 1796904272650,
+  "generatedAt": "2026-12-10T14:42:37.504Z",
+  "clockOriginEpochMs": 1796913703747,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -18,21 +18,21 @@
   },
   "segments": {
     "introSplash": {
-      "startMs": 2,
-      "endMs": 2494,
-      "durationMs": 2492,
+      "startMs": 3,
+      "endMs": 2492,
+      "durationMs": 2489,
       "label": "Interactive Dashboards"
     },
     "gameplay": {
-      "startMs": 2494,
-      "endMs": 45076,
-      "durationMs": 42582,
+      "startMs": 2492,
+      "endMs": 45031,
+      "durationMs": 42539,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 45076,
-      "endMs": 48962,
-      "durationMs": 3886,
+      "startMs": 45031,
+      "endMs": 48915,
+      "durationMs": 3884,
       "label": "Explore Observatory · Statistical Runtime"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 3: Multi-panel dashboards, synchronized hover, and source jump",
         "status": "passed",
         "startMs": 0,
-        "endMs": 48964,
-        "durationMs": 49033
+        "endMs": 48917,
+        "durationMs": 48989
       }
     ]
   },
@@ -49,12 +49,12 @@
     {
       "kind": "splash_intro",
       "label": "Interactive Dashboards",
-      "startMs": 2,
-      "endMs": 2494,
+      "startMs": 3,
+      "endMs": 2492,
       "box": {
         "x": 166.1,
         "y": 311,
-        "width": 1107.8,
+        "width": 1107.7,
         "height": 404.3,
         "normX": 0.1154,
         "normY": 0.311,
@@ -73,13 +73,13 @@
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2492
+      "durationMs": 2489
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 4089,
-      "endMs": 13049,
+      "startMs": 4085,
+      "endMs": 13045,
       "durationMs": 8960,
       "data": {
         "cueIndex": 1,
@@ -93,7 +93,7 @@
       "kind": "screenshot",
       "label": "dashboards-overview",
       "startMs": 13518,
-      "endMs": 13626,
+      "endMs": 13602,
       "data": {
         "slug": "dashboards-overview",
         "narrative": "Initial Observatory dashboard displaying multi-panel time series cards.",
@@ -101,13 +101,13 @@
         "index": 1
       },
       "id": 3,
-      "durationMs": 108
+      "durationMs": 84
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 13626,
-      "endMs": 21146,
+      "startMs": 13602,
+      "endMs": 21122,
       "durationMs": 7520,
       "data": {
         "cueIndex": 2,
@@ -120,8 +120,8 @@
     {
       "kind": "select",
       "label": "select",
-      "startMs": 13638,
-      "endMs": 14805,
+      "startMs": 13617,
+      "endMs": 14790,
       "point": {
         "x": 360.5,
         "y": 70.5,
@@ -146,13 +146,13 @@
         "value": "global-signals"
       },
       "id": 5,
-      "durationMs": 1167
+      "durationMs": 1173
     },
     {
       "kind": "screenshot",
       "label": "dashboards-switched",
-      "startMs": 21615,
-      "endMs": 21704,
+      "startMs": 21591,
+      "endMs": 21680,
       "data": {
         "slug": "dashboards-switched",
         "narrative": "Switched to a second curated dashboard with progressive panel rendering.",
@@ -165,8 +165,8 @@
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 21704,
-      "endMs": 29864,
+      "startMs": 21680,
+      "endMs": 29840,
       "durationMs": 8160,
       "data": {
         "cueIndex": 3,
@@ -179,8 +179,8 @@
     {
       "kind": "screenshot",
       "label": "dashboards-sync-hover",
-      "startMs": 30329,
-      "endMs": 30423,
+      "startMs": 30301,
+      "endMs": 30395,
       "data": {
         "slug": "dashboards-sync-hover",
         "narrative": "Synchronized cross-chart hover inspecting aligned timestamps across panels.",
@@ -193,8 +193,8 @@
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 30423,
-      "endMs": 38823,
+      "startMs": 30395,
+      "endMs": 38795,
       "durationMs": 8400,
       "data": {
         "cueIndex": 4,
@@ -208,7 +208,7 @@
       "kind": "click",
       "label": "global-observatory.R",
       "startMs": 31059,
-      "endMs": 31703,
+      "endMs": 31712,
       "point": {
         "x": 1337.5,
         "y": 170.7,
@@ -232,16 +232,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 30433
+        "glideStartMs": 30403
       },
       "id": 10,
-      "durationMs": 644
+      "durationMs": 653
     },
     {
       "kind": "screenshot",
       "label": "dashboards-to-workspace",
-      "startMs": 39298,
-      "endMs": 39405,
+      "startMs": 39264,
+      "endMs": 39359,
       "data": {
         "slug": "dashboards-to-workspace",
         "narrative": "Opened the dashboard panel's backing R script directly in Workspace.",
@@ -249,13 +249,13 @@
         "index": 4
       },
       "id": 11,
-      "durationMs": 107
+      "durationMs": 95
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 39405,
-      "endMs": 44605,
+      "startMs": 39359,
+      "endMs": 44559,
       "durationMs": 5200,
       "data": {
         "cueIndex": 5,
@@ -268,8 +268,8 @@
     {
       "kind": "splash_outro",
       "label": "Explore Observatory · Statistical Runtime",
-      "startMs": 45076,
-      "endMs": 48962,
+      "startMs": 45031,
+      "endMs": 48915,
       "box": {
         "x": 168.4,
         "y": 245.9,
@@ -297,7 +297,7 @@
         }
       },
       "id": 13,
-      "durationMs": 3886
+      "durationMs": 3884
     }
   ]
 }

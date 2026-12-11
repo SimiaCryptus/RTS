@@ -3,8 +3,8 @@
   "slug": "04-monitors-and-alerts",
   "title": "Episode 4 — Monitors, Calibration & Alert Inbox",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T12:06:30.245Z",
-  "clockOriginEpochMs": 1796904326445,
+  "generatedAt": "2026-12-10T14:43:41.573Z",
+  "clockOriginEpochMs": 1796913757611,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,26 +13,26 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 58800,
-    "rawVideoDurationMs": 58280
+    "durationMs": 58920,
+    "rawVideoDurationMs": 58400
   },
   "segments": {
     "introSplash": {
-      "startMs": 2,
-      "endMs": 2493,
-      "durationMs": 2491,
+      "startMs": 4,
+      "endMs": 2494,
+      "durationMs": 2490,
       "label": "Monitors & Alert Calibration"
     },
     "gameplay": {
-      "startMs": 2493,
-      "endMs": 54421,
-      "durationMs": 51928,
+      "startMs": 2494,
+      "endMs": 54557,
+      "durationMs": 52063,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 54421,
-      "endMs": 58307,
-      "durationMs": 3886,
+      "startMs": 54557,
+      "endMs": 58445,
+      "durationMs": 3888,
       "label": "Explore Observatory · Statistical Runtime"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 4: Run monitors, annotate detections, create a monitor, and inspect inbox",
         "status": "passed",
         "startMs": 0,
-        "endMs": 58309,
-        "durationMs": 58377
+        "endMs": 58446,
+        "durationMs": 58509
       }
     ]
   },
@@ -49,12 +49,12 @@
     {
       "kind": "splash_intro",
       "label": "Monitors & Alert Calibration",
-      "startMs": 2,
-      "endMs": 2493,
+      "startMs": 4,
+      "endMs": 2494,
       "box": {
         "x": 166.1,
         "y": 311,
-        "width": 1107.8,
+        "width": 1107.7,
         "height": 404.3,
         "normX": 0.1154,
         "normY": 0.311,
@@ -73,13 +73,13 @@
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2491
+      "durationMs": 2490
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 3772,
-      "endMs": 14412,
+      "startMs": 3916,
+      "endMs": 14556,
       "durationMs": 10640,
       "data": {
         "cueIndex": 1,
@@ -92,8 +92,8 @@
     {
       "kind": "screenshot",
       "label": "monitors-overview",
-      "startMs": 14881,
-      "endMs": 14963,
+      "startMs": 15027,
+      "endMs": 15110,
       "data": {
         "slug": "monitors-overview",
         "narrative": "Monitors workbench showing calibration summary, live chart, and detection table.",
@@ -101,13 +101,13 @@
         "index": 1
       },
       "id": 3,
-      "durationMs": 82
+      "durationMs": 83
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 14963,
-      "endMs": 23683,
+      "startMs": 15110,
+      "endMs": 23830,
       "durationMs": 8720,
       "data": {
         "cueIndex": 2,
@@ -120,8 +120,8 @@
     {
       "kind": "click",
       "label": "Run Now",
-      "startMs": 15628,
-      "endMs": 16148,
+      "startMs": 15749,
+      "endMs": 16266,
       "point": {
         "x": 1334.4,
         "y": 144.9,
@@ -145,16 +145,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 14969
+        "glideStartMs": 15118
       },
       "id": 5,
-      "durationMs": 520
+      "durationMs": 517
     },
     {
       "kind": "screenshot",
       "label": "monitors-after-run",
-      "startMs": 24147,
-      "endMs": 24241,
+      "startMs": 24294,
+      "endMs": 24385,
       "data": {
         "slug": "monitors-after-run",
         "narrative": "Monitor evaluated on demand with updated run statistics.",
@@ -162,13 +162,13 @@
         "index": 2
       },
       "id": 6,
-      "durationMs": 94
+      "durationMs": 91
     },
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 24241,
-      "endMs": 31521,
+      "startMs": 24385,
+      "endMs": 31665,
       "durationMs": 7280,
       "data": {
         "cueIndex": 3,
@@ -181,8 +181,8 @@
     {
       "kind": "screenshot",
       "label": "monitors-calibrated",
-      "startMs": 31983,
-      "endMs": 32077,
+      "startMs": 32131,
+      "endMs": 32218,
       "data": {
         "slug": "monitors-calibrated",
         "narrative": "Detection annotated as True Positive to update monitor precision.",
@@ -190,13 +190,13 @@
         "index": 3
       },
       "id": 8,
-      "durationMs": 94
+      "durationMs": 87
     },
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 32077,
-      "endMs": 40077,
+      "startMs": 32218,
+      "endMs": 40218,
       "durationMs": 8000,
       "data": {
         "cueIndex": 4,
@@ -209,8 +209,8 @@
     {
       "kind": "click",
       "label": "New Monitor",
-      "startMs": 32733,
-      "endMs": 33244,
+      "startMs": 32837,
+      "endMs": 33352,
       "point": {
         "x": 1376.4,
         "y": 90.9,
@@ -234,16 +234,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 32077
+        "glideStartMs": 32218
       },
       "id": 10,
-      "durationMs": 511
+      "durationMs": 515
     },
     {
       "kind": "click",
       "label": "click",
-      "startMs": 34246,
-      "endMs": 34431,
+      "startMs": 34370,
+      "endMs": 34550,
       "point": {
         "x": 720,
         "y": 449.7,
@@ -265,16 +265,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 33619
+        "glideStartMs": 33731
       },
       "id": 11,
-      "durationMs": 185
+      "durationMs": 180
     },
     {
       "kind": "type",
       "label": "type",
-      "startMs": 34431,
-      "endMs": 35693,
+      "startMs": 34550,
+      "endMs": 35805,
       "point": {
         "x": 720,
         "y": 449.7,
@@ -298,13 +298,13 @@
         "text": "CPI Baseline Drift Watch"
       },
       "id": 12,
-      "durationMs": 1262
+      "durationMs": 1255
     },
     {
       "kind": "click",
       "label": "Create & Run Monitor",
-      "startMs": 36338,
-      "endMs": 36853,
+      "startMs": 36483,
+      "endMs": 36998,
       "point": {
         "x": 893.9,
         "y": 612.6,
@@ -328,7 +328,7 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 35693
+        "glideStartMs": 35805
       },
       "id": 13,
       "durationMs": 515
@@ -336,8 +336,8 @@
     {
       "kind": "screenshot",
       "label": "monitors-created",
-      "startMs": 40543,
-      "endMs": 40630,
+      "startMs": 40683,
+      "endMs": 40769,
       "data": {
         "slug": "monitors-created",
         "narrative": "Newly created statistical monitor added to the workspace list.",
@@ -345,13 +345,13 @@
         "index": 4
       },
       "id": 14,
-      "durationMs": 87
+      "durationMs": 86
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 40630,
-      "endMs": 47990,
+      "startMs": 40769,
+      "endMs": 48129,
       "durationMs": 7360,
       "data": {
         "cueIndex": 5,
@@ -364,8 +364,8 @@
     {
       "kind": "click",
       "label": "Local Alert Inbox",
-      "startMs": 41239,
-      "endMs": 41744,
+      "startMs": 41380,
+      "endMs": 41889,
       "point": {
         "x": 422.9,
         "y": 90.9,
@@ -389,16 +389,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 40630
+        "glideStartMs": 40770
       },
       "id": 16,
-      "durationMs": 505
+      "durationMs": 509
     },
     {
       "kind": "screenshot",
       "label": "monitors-alert-inbox",
-      "startMs": 48450,
-      "endMs": 48517,
+      "startMs": 48591,
+      "endMs": 48656,
       "data": {
         "slug": "monitors-alert-inbox",
         "narrative": "Local Alert Inbox showing notifications gated by severity and debounce policy.",
@@ -406,13 +406,13 @@
         "index": 5
       },
       "id": 17,
-      "durationMs": 67
+      "durationMs": 65
     },
     {
       "kind": "narration",
       "label": "cue-6",
-      "startMs": 48518,
-      "endMs": 53958,
+      "startMs": 48656,
+      "endMs": 54096,
       "durationMs": 5440,
       "data": {
         "cueIndex": 6,
@@ -425,8 +425,8 @@
     {
       "kind": "splash_outro",
       "label": "Explore Observatory · Statistical Runtime",
-      "startMs": 54421,
-      "endMs": 58307,
+      "startMs": 54557,
+      "endMs": 58445,
       "box": {
         "x": 168.4,
         "y": 245.9,
@@ -443,18 +443,18 @@
         "installCmd": "npm install && npm run dev",
         "theme": "dark",
         "qrBox": {
-          "x": 948.5,
-          "y": 378.6,
-          "width": 252.2,
-          "height": 278.8,
-          "normX": 0.6587,
-          "normY": 0.3786,
-          "normWidth": 0.1751,
-          "normHeight": 0.2788
+          "x": 949.5,
+          "y": 373.2,
+          "width": 253.2,
+          "height": 279.9,
+          "normX": 0.6593,
+          "normY": 0.3732,
+          "normWidth": 0.1758,
+          "normHeight": 0.2799
         }
       },
       "id": 19,
-      "durationMs": 3886
+      "durationMs": 3888
     }
   ]
 }
