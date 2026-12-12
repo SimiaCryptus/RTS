@@ -27,35 +27,78 @@ function run(cmd, args, opts = {}) {
   });
 }
 
+function readTerraformOutputs() {
+  const raw = execFileSync('terraform', ['output', '-json'], {
+    cwd: tfDir,
+    stdio: ['ignore', 'pipe', 'ignore'],
+    encoding: 'utf8',
+  });
+  const parsed = JSON.parse(raw);
+  return {
+    bucket: parsed?.s3_bucket_name?.value || '',
+    distId: parsed?.cloudfront_distribution_id?.value || '',
+  };
+}
+
 function resolveTerraformOutputs() {
   let bucket = process.env.S3_BUCKET || '';
   let distId = process.env.CLOUDFRONT_DISTRIBUTION_ID || '';
 
   if ((!bucket || !distId) && fs.existsSync(tfDir)) {
     try {
-      const raw = execFileSync('terraform', ['output', '-json'], {
-        cwd: tfDir,
-        stdio: ['ignore', 'pipe', 'ignore'],
-        encoding: 'utf8',
-      });
-      const parsed = JSON.parse(raw);
-      bucket = bucket || parsed?.s3_bucket_name?.value || '';
-      distId = distId || parsed?.cloudfront_distribution_id?.value || '';
+      const out = readTerraformOutputs();
+      bucket = bucket || out.bucket;
+      distId = distId || out.distId;
     } catch {
-      // Terraform state may not be initialized locally
+      // Remote S3 backend may not be initialized locally yet — initialize once and retry
+      if (!dryRun) {
+        try {
+          console.log('> terraform init -input=false (in terraform/)');
+          execFileSync('terraform', ['init', '-input=false'], {
+            cwd: tfDir,
+            stdio: 'inherit',
+            encoding: 'utf8',
+          });
+          const out = readTerraformOutputs();
+          bucket = bucket || out.bucket;
+          distId = distId || out.distId;
+        } catch {
+          // Fall through to CloudFront alias discovery
+        }
+      }
     }
   }
 
   if (!bucket) {
+    bucket = 'rts.cognotik.com';
+  }
+
+  if (!distId) {
     if (dryRun) {
-      bucket = 'rts.cognotik.com';
-      distId = distId || 'DRY_RUN_DISTRIBUTION_ID';
+      distId = 'DRY_RUN_DISTRIBUTION_ID';
     } else {
-      throw new Error(
-        'Missing S3 bucket name. Run `terraform apply` in terraform/ or set S3_BUCKET and CLOUDFRONT_DISTRIBUTION_ID.',
-      );
+      try {
+        const cfId = execFileSync(
+          'aws',
+          [
+            'cloudfront',
+            'list-distributions',
+            '--query',
+            `DistributionList.Items[?Aliases.Items && contains(Aliases.Items, '${bucket}')].Id | [0]`,
+            '--output',
+            'text',
+          ],
+          { cwd: repoRoot, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' },
+        ).trim();
+        if (cfId && cfId !== 'None' && cfId !== 'null') {
+          distId = cfId;
+        }
+      } catch {
+        // Leave distId empty if lookup fails
+      }
     }
   }
+
   return { bucket, distId };
 }
 
@@ -104,6 +147,7 @@ function main() {
   // 3. Root shell files (index.html, sw.js, manifest.webmanifest, favicons) — no-cache
   const rootFiles = [
     { name: 'index.html', contentType: 'text/html; charset=utf-8' },
+    { name: 'embed.html', contentType: 'text/html; charset=utf-8' },
     { name: 'sw.js', contentType: 'application/javascript; charset=utf-8' },
     { name: 'manifest.webmanifest', contentType: 'application/manifest+json; charset=utf-8' },
     { name: 'favicon.svg', contentType: 'image/svg+xml' },
@@ -139,6 +183,7 @@ function main() {
       distId,
       '--paths',
       '/index.html',
+      '/embed.html',
       '/sw.js',
       '/manifest.webmanifest',
       '/catalog/*',
