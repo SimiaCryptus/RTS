@@ -3,9 +3,11 @@ import ReactDOM from 'react-dom/client';
 import './tokens.css';
 import './styles.css';
 import { initTheme } from './lib/theme';
+import { installGlobalErrorHandlers } from './logger';
 import { App } from './App';
 
 initTheme();
+installGlobalErrorHandlers();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

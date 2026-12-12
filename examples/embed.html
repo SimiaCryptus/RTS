@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Observatory (RTS) — Standalone Embedding Demo</title>
+    <style>
+      :root {
+        --host-bg: #0b0f17;
+        --host-surface: #131926;
+        --host-border: #263147;
+        --host-text: #e6edf7;
+        --host-muted: #93a4be;
+        --host-accent: #38bdf8;
+      }
+      html[data-theme='light'] {
+        --host-bg: #f5f7fb;
+        --host-surface: #ffffff;
+        --host-border: #d7dfec;
+        --host-text: #141c2b;
+        --host-muted: #52627a;
+        --host-accent: #0f6b5f;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--host-bg);
+        color: var(--host-text);
+        line-height: 1.5;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 20px;
+        background: var(--host-surface);
+        border-bottom: 1px solid var(--host-border);
+      }
+      header h1 {
+        margin: 0;
+        font-size: 16px;
+      }
+      header p {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--host-muted);
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      button,
+      input {
+        background: var(--host-bg);
+        color: var(--host-text);
+        border: 1px solid var(--host-border);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 500;
+      }
+      button:hover {
+        border-color: var(--host-accent);
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 20px;
+        display: grid;
+        gap: 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--host-surface);
+        border: 1px solid var(--host-border);
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .card iframe {
+        width: 100%;
+        min-height: 220px;
+        border: 1px solid var(--host-border);
+        border-radius: 8px;
+        background: transparent;
+      }
+      pre.event-log {
+        margin: 0;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--host-bg);
+        border: 1px solid var(--host-border);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: var(--host-muted);
+        max-height: 160px;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Observatory (RTS) — Host Embedding Demo</h1>
+        <p>
+          Two independent sandboxed <code>/embed.html</code> instances synchronized with host theme and
+          <code>postMessage</code> events.
+        </p>
+      </div>
+      <div class="controls">
+        <label style="font-size: 12px; color: var(--host-muted)">
+          Embed URL:
+          <input id="embed-url" type="text" value="https://rts.cognotik.com/embed.html" style="width: 240px" />
+        </label>
+        <button id="toggle-theme" type="button">Switch to Light Theme</button>
+        <button id="reload-frames" type="button">Re-render Both</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid">
+        <section class="card">
+          <h2>Instance A — Sampled Distribution (auto mode)</h2>
+          <iframe id="frame-a" title="Observatory Embed A" sandbox="allow-scripts"></iframe>
+        </section>
+
+        <section class="card">
+          <h2>Instance B — Offline Telemetry Summary (manual mode)</h2>
+          <iframe id="frame-b" title="Observatory Embed B" sandbox="allow-scripts"></iframe>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Host Event Log (<code>rts-ready</code> / <code>rts-size</code> / <code>rts-result</code>)</h2>
+        <pre id="event-log" class="event-log">Waiting for embedded frames…</pre>
+      </section>
+    </main>
+
+    <script>
+      const instances = [
+        {
+          id: 'frame-a',
+          title: 'Normal Distribution',
+          mode: 'auto',
+          showCode: true,
+          code: [
+            'set.seed(42)',
+            'x <- rnorm(300, mean = 10, sd = 2)',
+            'hist(x, col = "#0f6b5f", border = "white", main = "Sampled Normal")',
+            'summary(x)',
+          ].join('\n'),
+        },
+        {
+          id: 'frame-b',
+          title: 'Quantiles & Spread',
+          mode: 'manual',
+          showCode: true,
+          code: [
+            'set.seed(7)',
+            'latency_ms <- rlnorm(250, meanlog = 4.2, sdlog = 0.45)',
+            'quantile(latency_ms, probs = c(0.5, 0.9, 0.95, 0.99))',
+          ].join('\n'),
+        },
+      ];
+
+      let currentTheme = 'dark';
+      const readyFrames = new Set();
+      const logEl = document.getElementById('event-log');
+      const urlInput = document.getElementById('embed-url');
+      const themeBtn = document.getElementById('toggle-theme');
+
+      function appendLog(line) {
+        const ts = new Date().toISOString().slice(11, 23);
+        const prefix = logEl.textContent === 'Waiting for embedded frames…' ? '' : logEl.textContent + '\n';
+        logEl.textContent = prefix + `[${ts}] ${line}`;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function sendRender(inst) {
+        const frame = document.getElementById(inst.id);
+        if (!frame || !frame.contentWindow) return;
+        frame.contentWindow.postMessage(
+          {
+            type: 'rts-render',
+            title: inst.title,
+            code: inst.code,
+            mode: inst.mode,
+            theme: currentTheme,
+            showCode: inst.showCode,
+            editable: true,
+            allowNetwork: false,
+          },
+          '*',
+        );
+      }
+
+      function loadFrames() {
+        const baseUrl = urlInput.value.trim() || 'https://rts.cognotik.com/embed.html';
+        readyFrames.clear();
+        for (const inst of instances) {
+          const frame = document.getElementById(inst.id);
+          if (frame) frame.src = baseUrl;
+        }
+        appendLog(`Loaded both iframes from ${baseUrl}`);
+      }
+
+      window.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+        const inst = instances.find((item) => {
+          const el = document.getElementById(item.id);
+          return el && el.contentWindow === event.source;
+        });
+        if (!inst) return;
+
+        if (msg.type === 'rts-ready') {
+          readyFrames.add(inst.id);
+          appendLog(`${inst.id}: rts-ready -> sending rts-render (theme=${currentTheme})`);
+          sendRender(inst);
+        } else if (msg.type === 'rts-size' && typeof msg.height === 'number') {
+          const el = document.getElementById(inst.id);
+          if (el) el.style.height = `${Math.max(180, msg.height + 16)}px`;
+        } else if (msg.type === 'rts-result') {
+          appendLog(
+            `${inst.id}: rts-result duration=${msg.durationMs}ms plots=${msg.plotCount} error=${msg.hasError ? msg.error : 'none'}`,
+          );
+        }
+      });
+
+      themeBtn.addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = currentTheme;
+        themeBtn.textContent = currentTheme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+        for (const inst of instances) {
+          if (readyFrames.has(inst.id)) sendRender(inst);
+        }
+        appendLog(`Switched host & embedded theme to "${currentTheme}"`);
+      });
+
+      document.getElementById('reload-frames').addEventListener('click', loadFrames);
+      loadFrames();
+    </script>
+  </body>
+</html>

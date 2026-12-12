@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  ArrowUpRight,
   Bell,
   CalendarClock,
   Code2,
   Compass,
+  HelpCircle,
   LayoutDashboard,
   Palette,
   RefreshCw,
@@ -18,6 +20,8 @@ import { api } from './lib/api';
 import { duckdbBridge, type DuckDBStatus } from './lib/duckdb-bridge';
 import { webrBridge, type WebRChannelMode, type WebRStatus } from './lib/webr-bridge';
 import { useTheme } from './lib/theme';
+import { createLogger, formatError } from './logger';
+import { AboutModal } from './components/AboutModal';
 import {
   DEFAULT_TIME_RANGE,
   getNavTabFromUrl,
@@ -34,6 +38,8 @@ import { DashboardsView } from './views/DashboardsView';
 import { MonitorsView } from './views/MonitorsView';
 import { EventsView } from './views/EventsView';
 import { SettingsView } from './views/SettingsView';
+
+const log = createLogger('app');
 
 export const App: React.FC = () => {
   // Subscribe to URL search param changes (including browser Back/Forward)
@@ -56,6 +62,8 @@ export const App: React.FC = () => {
   const [unackedAlerts, setUnackedAlerts] = useState<number>(0);
 
   const [workspaceDraft, setWorkspaceDraft] = useState<InjectedWorkspaceDraft | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [monitorPreset, setMonitorPreset] = useState<{
     name: string;
     selector: string;
@@ -96,14 +104,14 @@ export const App: React.FC = () => {
       setTags(tagsRes.tags);
       setUnackedAlerts(inboxRes.alerts.filter((a) => !a.acknowledged).length);
     } catch (err) {
-      console.error('Failed to refresh Observatory runtime:', err);
+      log.error('Failed to refresh Observatory runtime', formatError(err));
     }
     // Events may hit external news/API endpoints (e.g. GDELT); load independently so local UI is instant.
     void api
       .listEvents('*', 'now-6h', 'now')
       .then((eventsRes) => setEvents(eventsRes.events))
       .catch((err) => {
-        console.warn('Failed to refresh Observatory events:', err);
+        log.warn('Failed to refresh Observatory events', formatError(err));
       });
   }, []);
 
@@ -157,6 +165,11 @@ export const App: React.FC = () => {
     navigateToView('workspace', { file: path }, { push: true });
   }, []);
 
+  const handleCloseAbout = useCallback(() => {
+    setAboutOpen(false);
+    aboutTriggerRef.current?.focus();
+  }, []);
+
   return (
     <div className="app-shell">
       {/* Top Bar */}
@@ -166,6 +179,16 @@ export const App: React.FC = () => {
             <div className="brand-mark">Ω</div>
             <span>Observatory</span>
           </div>
+          <a
+            href="https://tools.cognotik.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="portal-link"
+            aria-label="All Cognotik Tools"
+            title="Browse all Cognotik Tools"
+          >
+            Cognotik Tools <ArrowUpRight size={11} />
+          </a>
           <span className={`pill ${mode === 'gcx' ? 'ok' : 'cyan'}`}>
             <Activity size={11} />
             {runtimeMode === 'browser'
@@ -246,6 +269,16 @@ export const App: React.FC = () => {
           <button className="btn sm" onClick={() => void refreshGlobal()}>
             <RefreshCw size={12} /> Sync
           </button>
+          <button
+            ref={aboutTriggerRef}
+            type="button"
+            className="btn sm"
+            onClick={() => setAboutOpen(true)}
+            aria-label="About Observatory"
+            title="About Observatory & Diagnostics"
+          >
+            <HelpCircle size={13} /> About
+          </button>
         </div>
       </header>
 
@@ -322,6 +355,22 @@ export const App: React.FC = () => {
           {nav === 'settings' && <SettingsView onConfigUpdated={() => void refreshGlobal()} />}
         </main>
       </div>
+
+      <AboutModal
+        open={aboutOpen}
+        onClose={handleCloseAbout}
+        context={{
+          view: nav,
+          timeRange,
+          runtimeMode,
+          mode,
+          webrStatus,
+          webrChannel,
+          duckdbStatus,
+          theme: themePreference,
+          online,
+        }}
+      />
     </div>
   );
 };

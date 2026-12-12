@@ -1,14 +1,24 @@
 {
     "id": "observatory",
     "title": "Observatory",
-    "pitch": "WebR-based data monitoring",
-    "tags": [],
+    "description": "A local-first statistical workbench in your browser powered by WebR for exploring time series, testing claims against public data and telemetry, and running calibrated monitors.",
+    "tags": [
+        "r",
+        "webr",
+        "statistics",
+        "monitoring",
+        "dashboard",
+        "wasm",
+        "pwa"
+    ],
     "category": "tool",
     "href": "https://rts.cognotik.com/",
-    "readme": "TOOL_README.md",
+    "readme": "COGNOTIK.md",
     "demo": "demo/series/index.html",
     "video": "demo/demo.mp4",
     "thumbnail": "logo.svg",
+    "author": "SimiaCryptus",
+    "license": "Apache-2.0",
     "section": "tools",
     "icon": "RTS",
     "launchLabel": "Open Observatory"
