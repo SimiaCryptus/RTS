@@ -1,0 +1,25 @@
+{
+  "tool": "rts",
+  "timestamp": "2026-12-18T16:33:21.382Z",
+  "ok": true,
+  "steps": [
+    {
+      "name": "typecheck",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 301
+    },
+    {
+      "name": "test",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 21615
+    },
+    {
+      "name": "build",
+      "ok": true,
+      "exitCode": 0,
+      "durationMs": 19764
+    }
+  ]
+}
