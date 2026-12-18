@@ -1,26 +1,26 @@
 WEBVTT
 
 1
-00:00:03.995 --> 00:00:12.475
+00:00:03.976 --> 00:00:12.456
 Welcome to Observatory, a local-first statistical observability runtime powered by webR, Monaco, and a pushdown query planner.
 
 2
-00:00:13.082 --> 00:00:24.282
+00:00:13.095 --> 00:00:24.295
 In the Explore view, every metric renders with automatic baseline bands and anomaly markers. Toggle the Events overlay to align observations with discrete system or macro events.
 
 3
-00:00:24.884 --> 00:00:32.484
+00:00:24.913 --> 00:00:32.513
 Select another series from the catalog or filter by semantic ontology tags to inspect multi-series telemetry immediately.
 
 4
-00:00:33.100 --> 00:00:39.980
+00:00:33.147 --> 00:00:40.027
 Changing the global time window updates both the live chart and the R time_window variable automatically.
 
 5
-00:00:40.441 --> 00:00:49.241
+00:00:40.492 --> 00:00:49.292
 Switch to the WorldFrame tab to inspect the materialized dataframe with preserved semantic tags, then view the compiled Query Plan and Provenance.
 
 6
-00:00:49.834 --> 00:00:57.434
+00:00:49.897 --> 00:00:57.497
 Every interactive exploration can be opened directly in the R Workspace or promoted to a calibrated Monitor in one click.
 

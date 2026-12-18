@@ -179,6 +179,7 @@ function main() {
     run('aws', [
       'cloudfront',
       'create-invalidation',
+      '--no-cli-pager',
       '--distribution-id',
       distId,
       '--paths',

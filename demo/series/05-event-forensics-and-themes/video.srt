@@ -1,20 +1,20 @@
 1
-00:00:11,792 --> 00:00:20,192
+00:00:11,890 --> 00:00:20,290
 In the Events view, Observatory performs Event-Relative Statistical Forensics, aligning metric trajectories around tagged anchor events.
 
 2
-00:00:20,746 --> 00:00:28,666
+00:00:20,863 --> 00:00:28,783
 Switch the event anchor tag and click Recompute to align before-and-after trajectories and inspect the normalized event stream below.
 
 3
-00:00:31,524 --> 00:00:39,844
+00:00:31,720 --> 00:00:40,040
 Open Settings to configure expandable Metric Sets, inspect Provenance and Audit trails, or export portable workspace snapshots.
 
 4
-00:00:40,301 --> 00:00:50,701
+00:00:40,497 --> 00:00:50,897
 Observatory ships with thirteen ThemeCAD OKLCH color themes. Switch live between Synthwave, Nordic, Light, and Dark palettes at any time.
 
 5
-00:00:51,241 --> 00:00:59,161
+00:00:51,463 --> 00:00:59,383
 That completes our tour of Observatory. Launch locally with npm run dev or explore the static browser runtime directly.
 

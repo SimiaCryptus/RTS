@@ -8,8 +8,8 @@
     }
     .fx-ring {
       position: absolute;
-      left: 960px;
-      top: 486px;
+      left: 1669px;
+      top: 98px;
       width: 64px;
       height: 64px;
       margin-left: -32px;
@@ -21,9 +21,9 @@
     }
     .fx-label {
       position: absolute;
-      left: 988px;
-      top: 514px;
-      display: none;
+      left: 1429px;
+      top: 126px;
+      display: block;
       padding: 8px 16px;
       border-radius: 10px;
       font-family: "JetBrains Mono", monospace;
@@ -38,12 +38,12 @@
   </style>
   <div id="root" data-composition-id="fx-4-1" data-width="1920" data-height="1080">
     <div id="fx-4-1-ring" class="fx-ring" data-layout-ignore></div>
-    <div id="fx-4-1-label" class="fx-label" data-layout-ignore></div>
+    <div id="fx-4-1-label" class="fx-label" data-layout-ignore>New Monitor</div>
   </div>
   <script>
     const ring = document.getElementById("fx-4-1-ring");
     const labelEl = document.getElementById("fx-4-1-label");
-    const hasLabel = false;
+    const hasLabel = true;
     const tl = gsap.timeline({ paused: true });
     if (ring) {
       tl.fromTo(ring, { opacity: 0.95, scale: 0.45 }, { opacity: 0, scale: 2.1, duration: 0.72, ease: "power2.out" }, 0.02);

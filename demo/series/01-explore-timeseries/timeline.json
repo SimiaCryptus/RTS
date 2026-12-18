@@ -3,8 +3,8 @@
   "slug": "01-explore-timeseries",
   "title": "Episode 1 — Explore & Statistical Overlays",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-10T14:40:43.725Z",
-  "clockOriginEpochMs": 1796913576084,
+  "generatedAt": "2026-12-18T18:02:33.860Z",
+  "clockOriginEpochMs": 1797616886572,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,26 +13,26 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 62240,
-    "rawVideoDurationMs": 61720
+    "durationMs": 62360,
+    "rawVideoDurationMs": 61840
   },
   "segments": {
     "introSplash": {
       "startMs": 9,
-      "endMs": 2532,
-      "durationMs": 2523,
+      "endMs": 2548,
+      "durationMs": 2539,
       "label": "Explore & Statistical Overlays"
     },
     "gameplay": {
-      "startMs": 2532,
-      "endMs": 57916,
-      "durationMs": 55384,
+      "startMs": 2548,
+      "endMs": 57985,
+      "durationMs": 55437,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 57916,
-      "endMs": 61821,
-      "durationMs": 3905,
+      "startMs": 57985,
+      "endMs": 61891,
+      "durationMs": 3906,
       "label": "Explore Observatory · Statistical Runtime"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 1: Explore metrics, overlays, WorldFrame, and Query Plan",
         "status": "passed",
         "startMs": 0,
-        "endMs": 61822,
-        "durationMs": 61934
+        "endMs": 61892,
+        "durationMs": 62003
       }
     ]
   },
@@ -50,7 +50,7 @@
       "kind": "splash_intro",
       "label": "Explore & Statistical Overlays",
       "startMs": 9,
-      "endMs": 2532,
+      "endMs": 2548,
       "box": {
         "x": 165.1,
         "y": 308.5,
@@ -73,13 +73,13 @@
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2523
+      "durationMs": 2539
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 3995,
-      "endMs": 12475,
+      "startMs": 3976,
+      "endMs": 12456,
       "durationMs": 8480,
       "data": {
         "cueIndex": 1,
@@ -92,8 +92,8 @@
     {
       "kind": "screenshot",
       "label": "explore-overview",
-      "startMs": 12954,
-      "endMs": 13082,
+      "startMs": 12948,
+      "endMs": 13095,
       "data": {
         "slug": "explore-overview",
         "narrative": "Explore view loaded with US CPI time series, baseline band, and R Expression Console.",
@@ -101,13 +101,13 @@
         "index": 1
       },
       "id": 3,
-      "durationMs": 128
+      "durationMs": 147
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 13082,
-      "endMs": 24282,
+      "startMs": 13095,
+      "endMs": 24295,
       "durationMs": 11200,
       "data": {
         "cueIndex": 2,
@@ -120,8 +120,8 @@
     {
       "kind": "click",
       "label": "click",
-      "startMs": 13770,
-      "endMs": 14313,
+      "startMs": 13790,
+      "endMs": 14318,
       "point": {
         "x": 965,
         "y": 63.5,
@@ -143,16 +143,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 13082
+        "glideStartMs": 13096
       },
       "id": 5,
-      "durationMs": 543
+      "durationMs": 528
     },
     {
       "kind": "screenshot",
       "label": "explore-overlays",
-      "startMs": 24758,
-      "endMs": 24884,
+      "startMs": 24777,
+      "endMs": 24913,
       "data": {
         "slug": "explore-overlays",
         "narrative": "Events overlay enabled alongside baseline and anomaly markers.",
@@ -160,13 +160,13 @@
         "index": 2
       },
       "id": 6,
-      "durationMs": 126
+      "durationMs": 136
     },
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 24884,
-      "endMs": 32484,
+      "startMs": 24913,
+      "endMs": 32513,
       "durationMs": 7600,
       "data": {
         "cueIndex": 3,
@@ -179,8 +179,8 @@
     {
       "kind": "click",
       "label": "US Unemployment Rate (U-3) BLS · monthly · percent",
-      "startMs": 25579,
-      "endMs": 26121,
+      "startMs": 25620,
+      "endMs": 26169,
       "point": {
         "x": 298,
         "y": 309.5,
@@ -204,16 +204,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 24897
+        "glideStartMs": 24934
       },
       "id": 8,
-      "durationMs": 542
+      "durationMs": 549
     },
     {
       "kind": "screenshot",
       "label": "explore-switched-metric",
-      "startMs": 32969,
-      "endMs": 33100,
+      "startMs": 32995,
+      "endMs": 33147,
       "data": {
         "slug": "explore-switched-metric",
         "narrative": "Switched metric selection updating the chart and generated R snippet.",
@@ -221,13 +221,13 @@
         "index": 3
       },
       "id": 9,
-      "durationMs": 131
+      "durationMs": 152
     },
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 33100,
-      "endMs": 39980,
+      "startMs": 33147,
+      "endMs": 40027,
       "durationMs": 6880,
       "data": {
         "cueIndex": 4,
@@ -240,20 +240,20 @@
     {
       "kind": "select",
       "label": "select",
-      "startMs": 33100,
-      "endMs": 34271,
+      "startMs": 33147,
+      "endMs": 34319,
       "point": {
-        "x": 1116.1,
+        "x": 1037.5,
         "y": 22.5,
-        "normX": 0.7751,
+        "normX": 0.7205,
         "normY": 0.0225
       },
       "box": {
-        "x": 1067.6,
+        "x": 989,
         "y": 8,
         "width": 97,
         "height": 29,
-        "normX": 0.7414,
+        "normX": 0.6868,
         "normY": 0.008,
         "normWidth": 0.0674,
         "normHeight": 0.029
@@ -266,13 +266,13 @@
         "value": "now-1y"
       },
       "id": 11,
-      "durationMs": 1171
+      "durationMs": 1172
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 40441,
-      "endMs": 49241,
+      "startMs": 40492,
+      "endMs": 49292,
       "durationMs": 8800,
       "data": {
         "cueIndex": 5,
@@ -285,8 +285,8 @@
     {
       "kind": "click",
       "label": "WorldFrame (0)",
-      "startMs": 41121,
-      "endMs": 41655,
+      "startMs": 41178,
+      "endMs": 41728,
       "point": {
         "x": 629.6,
         "y": 398.9,
@@ -310,16 +310,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 40441
+        "glideStartMs": 40493
       },
       "id": 13,
-      "durationMs": 534
+      "durationMs": 550
     },
     {
       "kind": "screenshot",
       "label": "explore-worldframe",
-      "startMs": 42375,
-      "endMs": 42479,
+      "startMs": 42452,
+      "endMs": 42570,
       "data": {
         "slug": "explore-worldframe",
         "narrative": "Materialized WorldFrame dataframe grid with preserved semantic tags.",
@@ -327,13 +327,13 @@
         "index": 4
       },
       "id": 14,
-      "durationMs": 104
+      "durationMs": 118
     },
     {
       "kind": "click",
       "label": "Query Plan & Provenance",
-      "startMs": 43162,
-      "endMs": 43694,
+      "startMs": 43258,
+      "endMs": 43799,
       "point": {
         "x": 766.9,
         "y": 398.9,
@@ -357,16 +357,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 42479
+        "glideStartMs": 42570
       },
       "id": 15,
-      "durationMs": 532
+      "durationMs": 541
     },
     {
       "kind": "screenshot",
       "label": "explore-query-plan",
-      "startMs": 49713,
-      "endMs": 49834,
+      "startMs": 49764,
+      "endMs": 49897,
       "data": {
         "slug": "explore-query-plan",
         "narrative": "Compiled pushdown Query Plan & Provenance inspector.",
@@ -374,13 +374,13 @@
         "index": 5
       },
       "id": 16,
-      "durationMs": 121
+      "durationMs": 133
     },
     {
       "kind": "narration",
       "label": "cue-6",
-      "startMs": 49834,
-      "endMs": 57434,
+      "startMs": 49897,
+      "endMs": 57497,
       "durationMs": 7600,
       "data": {
         "cueIndex": 6,
@@ -393,17 +393,17 @@
     {
       "kind": "splash_outro",
       "label": "Explore Observatory · Statistical Runtime",
-      "startMs": 57916,
-      "endMs": 61821,
+      "startMs": 57985,
+      "endMs": 61891,
       "box": {
-        "x": 166.1,
-        "y": 239.9,
-        "width": 1107.7,
-        "height": 546.4,
-        "normX": 0.1154,
-        "normY": 0.2399,
-        "normWidth": 0.7693,
-        "normHeight": 0.5464
+        "x": 168.4,
+        "y": 245.9,
+        "width": 1103.2,
+        "height": 544.2,
+        "normX": 0.1169,
+        "normY": 0.2459,
+        "normWidth": 0.7661,
+        "normHeight": 0.5442
       },
       "data": {
         "heading": "Explore Observatory · Statistical Runtime",
@@ -422,7 +422,7 @@
         }
       },
       "id": 18,
-      "durationMs": 3905
+      "durationMs": 3906
     }
   ]
 }
