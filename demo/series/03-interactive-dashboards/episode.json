@@ -29,25 +29,25 @@
         {
           "kind": "screenshot",
           "text": "Initial Observatory dashboard displaying multi-panel time series cards.",
-          "imageRelPath": "screenshots/01-dashboards-overview.png",
+          "imageRelPath": "screenshots/01-dashboards-overview.webp",
           "alt": "Initial Observatory dashboard displaying multi-panel time series cards."
         },
         {
           "kind": "screenshot",
           "text": "Switched to a second curated dashboard with progressive panel rendering.",
-          "imageRelPath": "screenshots/02-dashboards-switched.png",
+          "imageRelPath": "screenshots/02-dashboards-switched.webp",
           "alt": "Switched to a second curated dashboard with progressive panel rendering."
         },
         {
           "kind": "screenshot",
           "text": "Synchronized cross-chart hover inspecting aligned timestamps across panels.",
-          "imageRelPath": "screenshots/03-dashboards-sync-hover.png",
+          "imageRelPath": "screenshots/03-dashboards-sync-hover.webp",
           "alt": "Synchronized cross-chart hover inspecting aligned timestamps across panels."
         },
         {
           "kind": "screenshot",
           "text": "Opened the dashboard panel's backing R script directly in Workspace.",
-          "imageRelPath": "screenshots/04-dashboards-to-workspace.png",
+          "imageRelPath": "screenshots/04-dashboards-to-workspace.webp",
           "alt": "Opened the dashboard panel's backing R script directly in Workspace."
         }
       ],

@@ -97,7 +97,7 @@
       "data": {
         "slug": "events-forensics",
         "narrative": "Event-Relative Statistical Forensics workbench and normalized event stream.",
-        "imageRelPath": "screenshots/01-events-forensics.png",
+        "imageRelPath": "screenshots/01-events-forensics.webp",
         "index": 1
       },
       "id": 3,
@@ -189,7 +189,7 @@
       "data": {
         "slug": "events-recomputed",
         "narrative": "Recomputed event-relative alignment anchored on #inflation.",
-        "imageRelPath": "screenshots/02-events-recomputed.png",
+        "imageRelPath": "screenshots/02-events-recomputed.webp",
         "index": 2
       },
       "id": 7,
@@ -250,7 +250,7 @@
       "data": {
         "slug": "settings-catalog",
         "narrative": "Settings Catalog & Metric Sets configuration panel.",
-        "imageRelPath": "screenshots/03-settings-catalog.png",
+        "imageRelPath": "screenshots/03-settings-catalog.webp",
         "index": 3
       },
       "id": 10,
@@ -376,7 +376,7 @@
       "data": {
         "slug": "theme-synthwave",
         "narrative": "Observatory Appearance panel rendered in the Synthwave ThemeCAD palette.",
-        "imageRelPath": "screenshots/04-theme-synthwave.png",
+        "imageRelPath": "screenshots/04-theme-synthwave.webp",
         "index": 4
       },
       "id": 15,
@@ -454,7 +454,7 @@
       "data": {
         "slug": "theme-dark-restored",
         "narrative": "Restored default Dark ThemeCAD palette.",
-        "imageRelPath": "screenshots/05-theme-dark-restored.png",
+        "imageRelPath": "screenshots/05-theme-dark-restored.webp",
         "index": 5
       },
       "id": 18,

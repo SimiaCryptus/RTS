@@ -97,7 +97,7 @@
       "data": {
         "slug": "explore-overview",
         "narrative": "Explore view loaded with US CPI time series, baseline band, and R Expression Console.",
-        "imageRelPath": "screenshots/01-explore-overview.png",
+        "imageRelPath": "screenshots/01-explore-overview.webp",
         "index": 1
       },
       "id": 3,
@@ -156,7 +156,7 @@
       "data": {
         "slug": "explore-overlays",
         "narrative": "Events overlay enabled alongside baseline and anomaly markers.",
-        "imageRelPath": "screenshots/02-explore-overlays.png",
+        "imageRelPath": "screenshots/02-explore-overlays.webp",
         "index": 2
       },
       "id": 6,
@@ -217,7 +217,7 @@
       "data": {
         "slug": "explore-switched-metric",
         "narrative": "Switched metric selection updating the chart and generated R snippet.",
-        "imageRelPath": "screenshots/03-explore-switched-metric.png",
+        "imageRelPath": "screenshots/03-explore-switched-metric.webp",
         "index": 3
       },
       "id": 9,
@@ -323,7 +323,7 @@
       "data": {
         "slug": "explore-worldframe",
         "narrative": "Materialized WorldFrame dataframe grid with preserved semantic tags.",
-        "imageRelPath": "screenshots/04-explore-worldframe.png",
+        "imageRelPath": "screenshots/04-explore-worldframe.webp",
         "index": 4
       },
       "id": 14,
@@ -370,7 +370,7 @@
       "data": {
         "slug": "explore-query-plan",
         "narrative": "Compiled pushdown Query Plan & Provenance inspector.",
-        "imageRelPath": "screenshots/05-explore-query-plan.png",
+        "imageRelPath": "screenshots/05-explore-query-plan.webp",
         "index": 5
       },
       "id": 16,

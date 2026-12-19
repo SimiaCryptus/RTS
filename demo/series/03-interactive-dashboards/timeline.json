@@ -97,7 +97,7 @@
       "data": {
         "slug": "dashboards-overview",
         "narrative": "Initial Observatory dashboard displaying multi-panel time series cards.",
-        "imageRelPath": "screenshots/01-dashboards-overview.png",
+        "imageRelPath": "screenshots/01-dashboards-overview.webp",
         "index": 1
       },
       "id": 3,
@@ -156,7 +156,7 @@
       "data": {
         "slug": "dashboards-switched",
         "narrative": "Switched to a second curated dashboard with progressive panel rendering.",
-        "imageRelPath": "screenshots/02-dashboards-switched.png",
+        "imageRelPath": "screenshots/02-dashboards-switched.webp",
         "index": 2
       },
       "id": 6,
@@ -184,7 +184,7 @@
       "data": {
         "slug": "dashboards-sync-hover",
         "narrative": "Synchronized cross-chart hover inspecting aligned timestamps across panels.",
-        "imageRelPath": "screenshots/03-dashboards-sync-hover.png",
+        "imageRelPath": "screenshots/03-dashboards-sync-hover.webp",
         "index": 3
       },
       "id": 8,
@@ -245,7 +245,7 @@
       "data": {
         "slug": "dashboards-to-workspace",
         "narrative": "Opened the dashboard panel's backing R script directly in Workspace.",
-        "imageRelPath": "screenshots/04-dashboards-to-workspace.png",
+        "imageRelPath": "screenshots/04-dashboards-to-workspace.webp",
         "index": 4
       },
       "id": 11,

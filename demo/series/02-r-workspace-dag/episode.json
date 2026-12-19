@@ -29,25 +29,25 @@
         {
           "kind": "screenshot",
           "text": "Workspace view with Monaco R editor, file tree, and output deck.",
-          "imageRelPath": "screenshots/01-workspace-editor.png",
+          "imageRelPath": "screenshots/01-workspace-editor.webp",
           "alt": "Workspace view with Monaco R editor, file tree, and output deck."
         },
         {
           "kind": "screenshot",
           "text": "Switched active workspace script in the Monaco editor.",
-          "imageRelPath": "screenshots/02-workspace-file-switched.png",
+          "imageRelPath": "screenshots/02-workspace-file-switched.webp",
           "alt": "Switched active workspace script in the Monaco editor."
         },
         {
           "kind": "screenshot",
           "text": "Interactive Expression Dependency DAG showing metric and analysis lineage.",
-          "imageRelPath": "screenshots/03-workspace-dag.png",
+          "imageRelPath": "screenshots/03-workspace-dag.webp",
           "alt": "Interactive Expression Dependency DAG showing metric and analysis lineage."
         },
         {
           "kind": "screenshot",
           "text": "Returned to Monaco editor with output deck tabs ready for webR execution.",
-          "imageRelPath": "screenshots/04-workspace-output-tabs.png",
+          "imageRelPath": "screenshots/04-workspace-output-tabs.webp",
           "alt": "Returned to Monaco editor with output deck tabs ready for webR execution."
         }
       ],

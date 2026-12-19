@@ -29,31 +29,31 @@
         {
           "kind": "screenshot",
           "text": "Event-Relative Statistical Forensics workbench and normalized event stream.",
-          "imageRelPath": "screenshots/01-events-forensics.png",
+          "imageRelPath": "screenshots/01-events-forensics.webp",
           "alt": "Event-Relative Statistical Forensics workbench and normalized event stream."
         },
         {
           "kind": "screenshot",
           "text": "Recomputed event-relative alignment anchored on #inflation.",
-          "imageRelPath": "screenshots/02-events-recomputed.png",
+          "imageRelPath": "screenshots/02-events-recomputed.webp",
           "alt": "Recomputed event-relative alignment anchored on #inflation."
         },
         {
           "kind": "screenshot",
           "text": "Settings Catalog & Metric Sets configuration panel.",
-          "imageRelPath": "screenshots/03-settings-catalog.png",
+          "imageRelPath": "screenshots/03-settings-catalog.webp",
           "alt": "Settings Catalog & Metric Sets configuration panel."
         },
         {
           "kind": "screenshot",
           "text": "Observatory Appearance panel rendered in the Synthwave ThemeCAD palette.",
-          "imageRelPath": "screenshots/04-theme-synthwave.png",
+          "imageRelPath": "screenshots/04-theme-synthwave.webp",
           "alt": "Observatory Appearance panel rendered in the Synthwave ThemeCAD palette."
         },
         {
           "kind": "screenshot",
           "text": "Restored default Dark ThemeCAD palette.",
-          "imageRelPath": "screenshots/05-theme-dark-restored.png",
+          "imageRelPath": "screenshots/05-theme-dark-restored.webp",
           "alt": "Restored default Dark ThemeCAD palette."
         }
       ],
