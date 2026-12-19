@@ -1139,7 +1139,7 @@ export const CustomSeriesPanel: React.FC<CustomSeriesPanelProps> = ({ onAddEntry
               </label>
               <input
                 type="text"
-                placeholder="e.g. H15.RIFLGFCY10_N.M"
+                placeholder="e.g. RIFLGFCY10_N.M"
                 value={series}
                 onChange={(e) => setSeries(e.target.value)}
                 style={{ width: '100%' }}

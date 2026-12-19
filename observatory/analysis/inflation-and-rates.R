@@ -6,8 +6,8 @@
 # Register metrics by URL (no-op if already registered identically; errors on conflict)
 register_metric("us_cpi_all_items", "https://api.db.nomics.world/v22/series/BLS/cu/CUSR0000SA0?observations=1&format=json")
 register_metric("us_cpi_core", "https://api.db.nomics.world/v22/series/BLS/cu/CUSR0000SA0L1E?observations=1&format=json")
-register_metric("us_fed_funds_rate", "https://api.db.nomics.world/v22/series/FED/H15/H15.RIFSPFF_N.M?observations=1&format=json")
-register_metric("us_treasury_yield_curve", "https://api.db.nomics.world/v22/series/FED/H15/H15.RIFLGFCY10_N.M?observations=1&format=json")
+register_metric("us_fed_funds_rate", "https://api.db.nomics.world/v22/series/FED/H15/RIFSPFF_N.M?observations=1&format=json")
+register_metric("us_treasury_yield_curve", "https://api.db.nomics.world/v22/series/FED/H15/RIFLGFCY10_N.M?observations=1&format=json")
 register_metric("polymarket_fed_rate_cut", "https://gamma-api.polymarket.com/markets?limit=25&active=true")
 register_metric("kalshi_cpi_above_3", "https://api.elections.kalshi.com/trade-api/v2/markets?limit=20&status=open")
 
