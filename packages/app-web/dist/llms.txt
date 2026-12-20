@@ -1,0 +1,8 @@
+# Observatory — Public Statistical Runtime
+
+> A browser-based public statistical runtime for exploring, analyzing, and visualizing datasets with reproducible notebooks and embedded interactive widgets.
+
+## Main Pages
+
+- [Observatory App](https://rts.cognotik.com/): Interactive statistical runtime and dataset explorer.
+- [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.
