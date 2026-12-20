@@ -65,11 +65,7 @@
         "badge": "Episode 2",
         "title": "R Workspace & Dependency DAG",
         "subtitle": "Author statistical R pipelines in Monaco and trace lineage through the Expression Dependency DAG.",
-        "commands": [
-          "Monaco R",
-          "Dependency DAG",
-          "Promote Monitor"
-        ],
+        "commands": ["Monaco R", "Dependency DAG", "Promote Monitor"],
         "theme": "system"
       },
       "id": 1,

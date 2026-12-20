@@ -65,11 +65,7 @@
         "badge": "Episode 5",
         "title": "Event Forensics & Settings",
         "subtitle": "Align metrics around anchor events, manage metric sets, and switch ThemeCAD OKLCH themes live.",
-        "commands": [
-          "Event Forensics",
-          "Metric Catalog",
-          "ThemeCAD"
-        ],
+        "commands": ["Event Forensics", "Metric Catalog", "ThemeCAD"],
         "theme": "system"
       },
       "id": 1,

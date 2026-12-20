@@ -65,11 +65,7 @@
         "badge": "Episode 3",
         "title": "Interactive Dashboards",
         "subtitle": "Multi-panel statistical dashboards with synchronized hover, interval brushing, and source R linkage.",
-        "commands": [
-          "Dashboards",
-          "Sync Hover",
-          "Source R"
-        ],
+        "commands": ["Dashboards", "Sync Hover", "Source R"],
         "theme": "system"
       },
       "id": 1,

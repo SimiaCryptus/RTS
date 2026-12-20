@@ -26,7 +26,7 @@
       display: block;
       padding: 8px 16px;
       border-radius: 10px;
-      font-family: "JetBrains Mono", monospace;
+      font-family: 'JetBrains Mono', monospace;
       font-size: 18px;
       font-weight: 700;
       white-space: nowrap;
@@ -41,17 +41,26 @@
     <div id="fx-2-1-label" class="fx-label" data-layout-ignore>Inspect Expression DAG</div>
   </div>
   <script>
-    const ring = document.getElementById("fx-2-1-ring");
-    const labelEl = document.getElementById("fx-2-1-label");
+    const ring = document.getElementById('fx-2-1-ring');
+    const labelEl = document.getElementById('fx-2-1-label');
     const hasLabel = true;
     const tl = gsap.timeline({ paused: true });
     if (ring) {
-      tl.fromTo(ring, { opacity: 0.95, scale: 0.45 }, { opacity: 0, scale: 2.1, duration: 0.72, ease: "power2.out" }, 0.02);
+      tl.fromTo(
+        ring,
+        { opacity: 0.95, scale: 0.45 },
+        { opacity: 0, scale: 2.1, duration: 0.72, ease: 'power2.out' },
+        0.02
+      );
     }
     if (hasLabel && labelEl) {
-      tl.fromTo(labelEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }, 0.05)
-        .to(labelEl, { opacity: 0, y: -6, duration: 0.22, ease: "power2.in" }, 0.8);
+      tl.fromTo(
+        labelEl,
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' },
+        0.05
+      ).to(labelEl, { opacity: 0, y: -6, duration: 0.22, ease: 'power2.in' }, 0.8);
     }
-    window.__timelines["fx-2-1"] = tl;
+    window.__timelines['fx-2-1'] = tl;
   </script>
 </template>

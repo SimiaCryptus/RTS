@@ -26,7 +26,12 @@
       }
       body {
         margin: 0;
-        font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
         background: var(--host-bg);
         color: var(--host-text);
         line-height: 1.5;
@@ -121,14 +126,19 @@
       <div>
         <h1>Observatory (RTS) — Host Embedding Demo</h1>
         <p>
-          Two independent sandboxed <code>/embed.html</code> instances synchronized with host theme and
-          <code>postMessage</code> events.
+          Two independent sandboxed <code>/embed.html</code> instances synchronized with host theme
+          and <code>postMessage</code> events.
         </p>
       </div>
       <div class="controls">
         <label style="font-size: 12px; color: var(--host-muted)">
           Embed URL:
-          <input id="embed-url" type="text" value="https://rts.cognotik.com/embed.html" style="width: 240px" />
+          <input
+            id="embed-url"
+            type="text"
+            value="https://rts.cognotik.com/embed.html"
+            style="width: 240px"
+          />
         </label>
         <button id="toggle-theme" type="button">Switch to Light Theme</button>
         <button id="reload-frames" type="button">Re-render Both</button>
@@ -149,7 +159,9 @@
       </div>
 
       <section class="card">
-        <h2>Host Event Log (<code>rts-ready</code> / <code>rts-size</code> / <code>rts-result</code>)</h2>
+        <h2>
+          Host Event Log (<code>rts-ready</code> / <code>rts-size</code> / <code>rts-result</code>)
+        </h2>
         <pre id="event-log" class="event-log">Waiting for embedded frames…</pre>
       </section>
     </main>
@@ -189,7 +201,8 @@
 
       function appendLog(line) {
         const ts = new Date().toISOString().slice(11, 23);
-        const prefix = logEl.textContent === 'Waiting for embedded frames…' ? '' : logEl.textContent + '\n';
+        const prefix =
+          logEl.textContent === 'Waiting for embedded frames…' ? '' : logEl.textContent + '\n';
         logEl.textContent = prefix + `[${ts}] ${line}`;
         logEl.scrollTop = logEl.scrollHeight;
       }
@@ -208,7 +221,7 @@
             editable: true,
             allowNetwork: false,
           },
-          '*',
+          '*'
         );
       }
 
@@ -240,7 +253,7 @@
           if (el) el.style.height = `${Math.max(180, msg.height + 16)}px`;
         } else if (msg.type === 'rts-result') {
           appendLog(
-            `${inst.id}: rts-result duration=${msg.durationMs}ms plots=${msg.plotCount} error=${msg.hasError ? msg.error : 'none'}`,
+            `${inst.id}: rts-result duration=${msg.durationMs}ms plots=${msg.plotCount} error=${msg.hasError ? msg.error : 'none'}`
           );
         }
       });
@@ -248,7 +261,8 @@
       themeBtn.addEventListener('click', () => {
         currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = currentTheme;
-        themeBtn.textContent = currentTheme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+        themeBtn.textContent =
+          currentTheme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme';
         for (const inst of instances) {
           if (readyFrames.has(inst.id)) sendRender(inst);
         }

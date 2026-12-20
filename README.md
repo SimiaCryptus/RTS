@@ -18,20 +18,20 @@ A local-first statistical observability runtime powered by R (`webR`), DuckDB-WA
 
 ## Architecture Overview
 
-| Package | Responsibility |
-| :--- | :--- |
-| `@observatory/shared` | Shared domain types (`WorldFrame`, `Expr` AST, `QueryPlan`, `StatisticalRegister`, `MonitorDefinition`, `Provenance`) and isomorphic crypto |
-| `@observatory/sources` | Public data adapters (DBnomics, OWID Parquet, GDELT, Polymarket, Kalshi, Manifold, Yahoo Finance), synthetic Incident Lab worlds, and CSV/JSON uploads |
-| `@observatory/gcx-adapter` | Whitelisted `gcx` subprocess adapter (`child_process.spawn` argument arrays only) and offline Demo Mode telemetry generator |
-| `@observatory/query-planner` | Capability-driven lazy AST compiler (PromQL/TraceQL pushdown vs. local execution), `#tag` ontology resolution, and semantic diagnostics |
+| Package                         | Responsibility                                                                                                                                         |
+| :------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@observatory/shared`           | Shared domain types (`WorldFrame`, `Expr` AST, `QueryPlan`, `StatisticalRegister`, `MonitorDefinition`, `Provenance`) and isomorphic crypto            |
+| `@observatory/sources`          | Public data adapters (DBnomics, OWID Parquet, GDELT, Polymarket, Kalshi, Manifold, Yahoo Finance), synthetic Incident Lab worlds, and CSV/JSON uploads |
+| `@observatory/gcx-adapter`      | Whitelisted `gcx` subprocess adapter (`child_process.spawn` argument arrays only) and offline Demo Mode telemetry generator                            |
+| `@observatory/query-planner`    | Capability-driven lazy AST compiler (PromQL/TraceQL pushdown vs. local execution), `#tag` ontology resolution, and semantic diagnostics                |
 | `@observatory/register-runtime` | Statistical registers (moments, quantiles, OLS slope/acceleration, ACF), seasonal baselines, detectors, lag correlations, and event-relative alignment |
-| `@observatory/monitor-runtime` | Scheduled monitor evaluation engine separating detection from alert policy routing, with True/False Positive precision tracking |
-| `@observatory/workspace` | Durable `observatory/` workspace loader, R expression dependency DAG builder, TagGraph index, and SQLite/browser store interfaces |
-| `@observatory/embed` | Zero-framework `<observatory-r>` custom element, `mountREmbed()` API, and `/embed.html` iframe `postMessage` bridge |
-| `@observatory/app-web` | Browser-first React + Monaco + WebR + DuckDB-WASM PWA (`https://rts.cognotik.com/`) |
-| `@observatory/app-node` | Optional local Node 22 runtime bridge with `node:sqlite` persistence and `gcx` integration |
-| `@observatory/cli` | Single-file CLI bundle for headless R execution, offline catalog search, and dashboard report rendering |
-| `r/` | Bundled `observatory` R package (`world_frame` / `tagged_statistic` S3 classes and pipeable analysis API) |
+| `@observatory/monitor-runtime`  | Scheduled monitor evaluation engine separating detection from alert policy routing, with True/False Positive precision tracking                        |
+| `@observatory/workspace`        | Durable `observatory/` workspace loader, R expression dependency DAG builder, TagGraph index, and SQLite/browser store interfaces                      |
+| `@observatory/embed`            | Zero-framework `<observatory-r>` custom element, `mountREmbed()` API, and `/embed.html` iframe `postMessage` bridge                                    |
+| `@observatory/app-web`          | Browser-first React + Monaco + WebR + DuckDB-WASM PWA (`https://rts.cognotik.com/`)                                                                    |
+| `@observatory/app-node`         | Optional local Node 22 runtime bridge with `node:sqlite` persistence and `gcx` integration                                                             |
+| `@observatory/cli`              | Single-file CLI bundle for headless R execution, offline catalog search, and dashboard report rendering                                                |
+| `r/`                            | Bundled `observatory` R package (`world_frame` / `tagged_statistic` S3 classes and pipeable analysis API)                                              |
 
 ## Quick Start
 
@@ -70,10 +70,8 @@ defineObservatoryRElement();
 
 ```html
 <observatory-r title="Normal Distribution" theme="dark" mode="auto">
-  set.seed(42)
-  x <- rnorm(400, mean = 10, sd = 2)
-  hist(x, col = "#0f6b5f", border = "white", main = "Sampled Normal")
-  summary(x)
+  set.seed(42) x <- rnorm(400, mean = 10, sd = 2) hist(x, col = "#0f6b5f", border = "white", main =
+  "Sampled Normal") summary(x)
 </observatory-r>
 ```
 

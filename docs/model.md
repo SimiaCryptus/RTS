@@ -93,17 +93,17 @@ Baselines estimate an expected trajectory $\hat{y}_i$ and prediction bands (90%,
 
 Detectors evaluate a series and emit `DetectionEvent` records with `severity ∈ [0, 1]`, `score`, and structured `EvidenceRef[]`:
 
-| Detector Kind | Criterion |
-| :--- | :--- |
-| `threshold` | Compares $y_i$ against a static bound (`>`, `>=`, `<`, `<=`) with optional `persistenceMinutes`. |
-| `baseline_deviation` | Flags points where $\|z_i\| > \sigma_{\text{thresh}}$ relative to the seasonal baseline. |
-| `robust_zscore` | Uses median and Median Absolute Deviation (MAD): $z_i^{\text{rob}} = 0.6745 \cdot (y_i - \tilde{y}) / \text{MAD}$. |
-| `quantile_exceedance` | Flags values exceeding the empirical $q$-th quantile of the series. |
-| `trend` | Triggers when rolling OLS slope exceeds `minSlope` over `windowPoints`. |
-| `change_point` | Detects mean/level shifts exceeding `sensitivity` between adjacent windows. |
-| `variance_shift` | Triggers when the ratio of trailing-to-baseline variance exceeds `ratioThreshold`. |
-| `missing_telemetry` | Triggers when consecutive timestamp gaps exceed `maxGapSeconds`. |
-| `and` / `or` | Boolean composition over child `DetectorSpec[]` preserving combined evidence. |
+| Detector Kind         | Criterion                                                                                                          |
+| :-------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| `threshold`           | Compares $y_i$ against a static bound (`>`, `>=`, `<`, `<=`) with optional `persistenceMinutes`.                   |
+| `baseline_deviation`  | Flags points where $\|z_i\| > \sigma_{\text{thresh}}$ relative to the seasonal baseline.                           |
+| `robust_zscore`       | Uses median and Median Absolute Deviation (MAD): $z_i^{\text{rob}} = 0.6745 \cdot (y_i - \tilde{y}) / \text{MAD}$. |
+| `quantile_exceedance` | Flags values exceeding the empirical $q$-th quantile of the series.                                                |
+| `trend`               | Triggers when rolling OLS slope exceeds `minSlope` over `windowPoints`.                                            |
+| `change_point`        | Detects mean/level shifts exceeding `sensitivity` between adjacent windows.                                        |
+| `variance_shift`      | Triggers when the ratio of trailing-to-baseline variance exceeds `ratioThreshold`.                                 |
+| `missing_telemetry`   | Triggers when consecutive timestamp gaps exceed `maxGapSeconds`.                                                   |
+| `and` / `or`          | Boolean composition over child `DetectorSpec[]` preserving combined evidence.                                      |
 
 ### 3.4 Lag Correlation & Event-Relative Forensics
 

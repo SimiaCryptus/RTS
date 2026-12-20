@@ -65,11 +65,7 @@
         "badge": "Episode 4",
         "title": "Monitors & Alert Calibration",
         "subtitle": "Evaluate statistical monitors, label True/False Positives, and manage the Local Alert Inbox.",
-        "commands": [
-          "Run Now",
-          "TP / FP Calibration",
-          "Alert Inbox"
-        ],
+        "commands": ["Run Now", "TP / FP Calibration", "Alert Inbox"],
         "theme": "system"
       },
       "id": 1,

@@ -20,25 +20,23 @@ Then author live R blocks directly in HTML:
 
 ```html
 <observatory-r title="Normal Distribution" theme="light" mode="auto">
-  set.seed(42)
-  x <- rnorm(400, mean = 10, sd = 2)
-  hist(x, col = "#0f6b5f", border = "white", main = "Sampled Normal")
-  summary(x)
+  set.seed(42) x <- rnorm(400, mean = 10, sd = 2) hist(x, col = "#0f6b5f", border = "white", main =
+  "Sampled Normal") summary(x)
 </observatory-r>
 ```
 
 ### Attributes & Options
 
-| Attribute (`<observatory-r>`) | JS Option (`mountREmbed`) | Type | Default | Effect |
-| :--- | :--- | :--- | :--- | :--- |
-| `title` | `title` | `string` | `undefined` | Header label rendered above the widget |
-| `mode` | `mode` | `'auto' \| 'manual'` | `'auto'` | `'auto'` runs on mount; `'manual'` waits for the reader to press **Run** |
-| `theme` | `theme` | `'light' \| 'dark'` | `prefers-color-scheme` | Controls widget color scheme and R plot canvas colors; dynamic updates supported |
-| `show-code` | `showCode` | `boolean` | `false` (`auto`), `true` (`manual`) | Whether the R source editor/viewer is expanded initially |
-| `editable` | `editable` | `boolean` | `true` | Allows readers to edit and re-run the R snippet in place |
-| `window` | `start` | `string` | `'now-6h'` | Default Observatory `time_window` (e.g. `now-5y`, `now-6h`) |
-| `allow-network` | `allowNetwork` | `boolean` | `true` (element) / `false` (iframe default) | Enables public data adapters; set `false` for strict offline synthetic/demo worlds only |
-| `webr-base-url` | `webrBaseUrl` | `string` | WebR CDN | Custom base URL for self-hosted WebR WASM/worker assets |
+| Attribute (`<observatory-r>`) | JS Option (`mountREmbed`) | Type                 | Default                                     | Effect                                                                                  |
+| :---------------------------- | :------------------------ | :------------------- | :------------------------------------------ | :-------------------------------------------------------------------------------------- |
+| `title`                       | `title`                   | `string`             | `undefined`                                 | Header label rendered above the widget                                                  |
+| `mode`                        | `mode`                    | `'auto' \| 'manual'` | `'auto'`                                    | `'auto'` runs on mount; `'manual'` waits for the reader to press **Run**                |
+| `theme`                       | `theme`                   | `'light' \| 'dark'`  | `prefers-color-scheme`                      | Controls widget color scheme and R plot canvas colors; dynamic updates supported        |
+| `show-code`                   | `showCode`                | `boolean`            | `false` (`auto`), `true` (`manual`)         | Whether the R source editor/viewer is expanded initially                                |
+| `editable`                    | `editable`                | `boolean`            | `true`                                      | Allows readers to edit and re-run the R snippet in place                                |
+| `window`                      | `start`                   | `string`             | `'now-6h'`                                  | Default Observatory `time_window` (e.g. `now-5y`, `now-6h`)                             |
+| `allow-network`               | `allowNetwork`            | `boolean`            | `true` (element) / `false` (iframe default) | Enables public data adapters; set `false` for strict offline synthetic/demo worlds only |
+| `webr-base-url`               | `webrBaseUrl`             | `string`             | WebR CDN                                    | Custom base URL for self-hosted WebR WASM/worker assets                                 |
 
 ### Custom Events & Lifecycle
 
@@ -95,12 +93,12 @@ Supported query parameters: `code`, `title`, `mode` (`auto | manual`), `theme` (
 
 ### `postMessage` Protocol
 
-| Direction | Message Shape | Description |
-| :--- | :--- | :--- |
-| Frame → Parent | `{ type: 'rts-ready' }` | Sent once `/embed.html` is listening for render commands |
-| Parent → Frame | `{ type: 'rts-render', code, title?, mode?, theme?, showCode?, editable?, start?, end?, allowNetwork?, webrBaseUrl? }` | Mounts or re-renders the embedded R widget |
-| Frame → Parent | `{ type: 'rts-size', height }` | Emitted via `ResizeObserver` so the host can auto-size the iframe |
-| Frame → Parent | `{ type: 'rts-result', durationMs, plotCount, hasError, error? }` | Emitted after each R evaluation completes |
+| Direction      | Message Shape                                                                                                          | Description                                                       |
+| :------------- | :--------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+| Frame → Parent | `{ type: 'rts-ready' }`                                                                                                | Sent once `/embed.html` is listening for render commands          |
+| Parent → Frame | `{ type: 'rts-render', code, title?, mode?, theme?, showCode?, editable?, start?, end?, allowNetwork?, webrBaseUrl? }` | Mounts or re-renders the embedded R widget                        |
+| Frame → Parent | `{ type: 'rts-size', height }`                                                                                         | Emitted via `ResizeObserver` so the host can auto-size the iframe |
+| Frame → Parent | `{ type: 'rts-result', durationMs, plotCount, hasError, error? }`                                                      | Emitted after each R evaluation completes                         |
 
 ---
 
