@@ -203,6 +203,7 @@ export interface ObservationQuery {
   step?: string;
   promql?: string;
   datasource?: string;
+  preferSnapshot?: boolean;
 }
 
 export interface EventQuery {

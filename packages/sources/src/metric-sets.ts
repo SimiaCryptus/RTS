@@ -215,6 +215,7 @@ function buildUsMacroDatasets(cfg: MetricSetConfigValues): CatalogDataset[] {
       geography: 'USA',
       timeSemantics: 'observation-period',
       sourceUrl: 'https://api.db.nomics.world/v22/series/FED/H15/RIFLGFCY10_N.M?observations=1&format=json',
+      snapshotUrl: '/snapshots/us_treasury_yield_curve.json',
       updatedAt: UPDATED_AT,
       worldIds: ['us-economic-pulse'],
     },

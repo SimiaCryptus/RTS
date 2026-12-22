@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T18:03:57.059Z",
+  "generatedAt": "2026-12-22T20:50:12.824Z",
   "worlds": [
     {
       "id": "us-economic-pulse",
@@ -241,6 +241,7 @@
       "geography": "USA",
       "timeSemantics": "observation-period",
       "sourceUrl": "https://api.db.nomics.world/v22/series/FED/H15/RIFLGFCY10_N.M?observations=1&format=json",
+      "snapshotUrl": "/snapshots/us_treasury_yield_curve.json",
       "updatedAt": "2026-11-29T00:00:00Z",
       "worldIds": [
         "us-economic-pulse"

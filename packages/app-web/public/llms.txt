@@ -1,8 +1,10 @@
 # Observatory — Public Statistical Runtime
 
-> A browser-based public statistical runtime for exploring, analyzing, and visualizing datasets with reproducible notebooks and embedded interactive widgets.
+> A browser-based public statistical runtime powered by WebR and DuckDB-WASM for exploring time series, testing claims against public economic and geopolitical datasets, and running reproducible notebooks.
 
 ## Main Pages
 
 - [Observatory App](https://rts.cognotik.com/): Interactive statistical runtime and dataset explorer.
+- [Observatory Overview](https://tools.cognotik.com/companion/observatory/): Standalone documentation, architecture notes, and demo video.
+- [Observatory Demo Series](https://tools.cognotik.com/tools/RTS/demo/series/): Narrated Playwright walkthrough episodes.
 - [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.

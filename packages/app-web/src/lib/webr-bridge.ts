@@ -1,4 +1,4 @@
-import { ChannelType, WebR } from 'webr';
+import type { WebR } from 'webr';
 import type {
   BaselineResult,
   DataLoadLogEntry,
@@ -148,7 +148,8 @@ class ObservatoryWebRBridge {
         this.setStatus('loading');
         const isolated = typeof globalThis.crossOriginIsolated === 'boolean' && globalThis.crossOriginIsolated;
         this.channelMode = isolated ? 'sab' : 'postmessage';
-        const webR = new WebR({
+        const { ChannelType, WebR: WebRCtor } = await import('webr');
+        const webR = new WebRCtor({
           channelType: isolated ? ChannelType.SharedArrayBuffer : ChannelType.PostMessage,
         });
         await webR.init();

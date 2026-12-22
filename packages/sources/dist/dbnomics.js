@@ -1,4 +1,4 @@
-import { buildProvenance, buildSeriesFrame, fetchSnapshotFallback, generateDeterministicFallbackSeries, parseIsoOrPeriodTimestamp, } from './helpers.js';
+import { buildProvenance, buildSeriesFrame, fetchMultiSeriesSnapshot, fetchSnapshotFallback, generateDeterministicFallbackSeries, parseIsoOrPeriodTimestamp, } from './helpers.js';
 export class DbnomicsSource {
     id = 'dbnomics';
     kind = 'dbnomics';
@@ -91,7 +91,23 @@ export class DbnomicsSource {
                     geography: ds.geography,
                 },
             ];
-        const results = await Promise.all(members.map((m) => this.fetchSingleSeries(ds, m, signal)));
+        let results;
+        if (request.preferSnapshot && ds.snapshotUrl) {
+            const multiSnap = await fetchMultiSeriesSnapshot(ds, this.fetchImpl, this.snapshotBaseUrl, signal);
+            if (multiSnap && members.every((m) => (multiSnap[m.code]?.length ?? 0) > 0)) {
+                results = members.map((m) => ({
+                    samples: multiSnap[m.code],
+                    usedFallback: true,
+                    url: ds.snapshotUrl,
+                }));
+            }
+            else {
+                results = await Promise.all(members.map((m) => this.fetchSingleSeries(ds, m, signal)));
+            }
+        }
+        else {
+            results = await Promise.all(members.map((m) => this.fetchSingleSeries(ds, m, signal)));
+        }
         const anyFallback = results.some((r) => r.usedFallback);
         const provenance = buildProvenance(results.map((r, i) => ({
             kind: r.usedFallback ? 'snapshot' : 'dbnomics',

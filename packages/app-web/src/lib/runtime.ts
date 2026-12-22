@@ -138,6 +138,7 @@ export interface ObservatoryRuntime {
     includeBaseline?: boolean;
     includeDetections?: boolean;
     detector?: DetectorSpec;
+    preferSnapshot?: boolean;
   }): Promise<PlannerExecuteResponse>;
   listTags(): Promise<{ tags: Tag[] }>;
   inspectTag(id: string): Promise<TagInspection>;
@@ -364,6 +365,10 @@ export class BrowserRuntime implements ObservatoryRuntime {
   private readonly monitorEngine: MonitorEngine;
   private config: AppConfig;
   private initPromise: Promise<void> | null = null;
+  private readonly inFlightDatasets = new Map<
+    string,
+    Promise<Awaited<ReturnType<SourceRegistry['queryDataset']>>>
+  >();
 
   constructor() {
     this.config = {
@@ -397,9 +402,6 @@ export class BrowserRuntime implements ObservatoryRuntime {
         this.sourceRegistry.updateCatalogConfig(savedCatalogCfg);
       }
       seedDefaultMonitors(this.store);
-      // Warm any never-run monitors in the background so slow/unreachable external APIs
-      // never block workspace scripts, catalog browsing, or chart rendering on startup.
-      void this.warmInitialMonitors();
     })();
     return this.initPromise;
   }
@@ -507,6 +509,7 @@ export class BrowserRuntime implements ObservatoryRuntime {
     includeBaseline?: boolean;
     includeDetections?: boolean;
     detector?: DetectorSpec;
+    preferSnapshot?: boolean;
   }): Promise<PlannerExecuteResponse> {
     await this.ensureReady();
     const [catalog, datasets] = await Promise.all([
@@ -589,13 +592,23 @@ export class BrowserRuntime implements ObservatoryRuntime {
             });
             return cached;
           }
-          const dsFrame = await this.sourceRegistry.queryDataset({
-            selector: q.metricName,
-            datasetId: q.datasetId,
-            start: q.start,
-            end: q.end,
-            step: q.step,
-          });
+          let pending = this.inFlightDatasets.get(cacheKey);
+          if (!pending) {
+            pending = this.sourceRegistry
+              .queryDataset({
+                selector: q.metricName,
+                datasetId: q.datasetId,
+                start: q.start,
+                end: q.end,
+                step: q.step,
+                preferSnapshot: body.preferSnapshot,
+              })
+              .finally(() => {
+                this.inFlightDatasets.delete(cacheKey);
+              });
+            this.inFlightDatasets.set(cacheKey, pending);
+          }
+          const dsFrame = await pending;
           if (dsFrame) {
             this.store.setCached(cacheKey, dsFrame, cacheTtlSeconds);
             const sampleCount = dsFrame.series.reduce((acc, s) => acc + s.samples.length, 0);
@@ -806,6 +819,7 @@ export class BrowserRuntime implements ObservatoryRuntime {
 
   async listMonitors(): Promise<{ monitors: MonitorWithSummary[] }> {
     await this.ensureReady();
+    void this.warmInitialMonitors();
     const monitors = this.store.listMonitors().map((m) => ({
       ...m,
       summary: this.monitorEngine.summarizeMonitor(m.id),

@@ -10,5 +10,6 @@ export declare function resolveSourceTimeBound(input: string | undefined, defaul
 export declare function filterSeriesFrameByTimeRange(frame: SeriesFrame, start?: string, end?: string, nowMs?: number): SeriesFrame;
 export declare function parseIsoOrPeriodTimestamp(raw: string): number | null;
 export declare function fetchSnapshotFallback(dataset: CatalogDataset, fetchImpl: FetchLike, snapshotBaseUrl?: string, signal?: AbortSignal): Promise<TimePoint[] | null>;
+export declare function fetchMultiSeriesSnapshot(dataset: CatalogDataset, fetchImpl: FetchLike, snapshotBaseUrl?: string, signal?: AbortSignal): Promise<Record<string, TimePoint[]> | null>;
 export declare function generateDeterministicFallbackSeries(dataset: CatalogDataset, points?: number, variantKey?: string): TimePoint[];
 //# sourceMappingURL=helpers.d.ts.map

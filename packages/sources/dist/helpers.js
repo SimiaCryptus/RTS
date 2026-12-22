@@ -102,6 +102,19 @@ export function parseIsoOrPeriodTimestamp(raw) {
     const parsed = Date.parse(s);
     return Number.isNaN(parsed) ? null : parsed;
 }
+function parseSnapshotPointList(rawPoints) {
+    const out = [];
+    for (const p of rawPoints) {
+        const rawT = p.timestamp ?? p.t;
+        const rawV = p.value ?? p.v;
+        if (rawT === undefined || rawV === undefined || !Number.isFinite(Number(rawV)))
+            continue;
+        const ts = typeof rawT === 'number' ? rawT : parseIsoOrPeriodTimestamp(String(rawT));
+        if (ts !== null)
+            out.push({ timestamp: ts, value: Number(rawV) });
+    }
+    return out.sort((a, b) => a.timestamp - b.timestamp);
+}
 export async function fetchSnapshotFallback(dataset, fetchImpl, snapshotBaseUrl = '', signal) {
     if (!dataset.snapshotUrl)
         return null;
@@ -115,17 +128,35 @@ export async function fetchSnapshotFallback(dataset, fetchImpl, snapshotBaseUrl 
         const json = (await res.json());
         if (!Array.isArray(json.points))
             return null;
-        const out = [];
-        for (const p of json.points) {
-            const rawT = p.timestamp ?? p.t;
-            const rawV = p.value ?? p.v;
-            if (rawT === undefined || rawV === undefined || !Number.isFinite(Number(rawV)))
-                continue;
-            const ts = typeof rawT === 'number' ? rawT : parseIsoOrPeriodTimestamp(String(rawT));
-            if (ts !== null)
-                out.push({ timestamp: ts, value: Number(rawV) });
+        return parseSnapshotPointList(json.points);
+    }
+    catch {
+        return null;
+    }
+}
+export async function fetchMultiSeriesSnapshot(dataset, fetchImpl, snapshotBaseUrl = '', signal) {
+    if (!dataset.snapshotUrl)
+        return null;
+    const url = dataset.snapshotUrl.startsWith('http')
+        ? dataset.snapshotUrl
+        : `${snapshotBaseUrl.replace(/\/+$/, '')}${dataset.snapshotUrl}`;
+    try {
+        const res = await fetchImpl(url, { signal });
+        if (!res.ok)
+            return null;
+        const json = (await res.json());
+        if (json.series && typeof json.series === 'object') {
+            const out = {};
+            for (const [code, pts] of Object.entries(json.series)) {
+                if (Array.isArray(pts))
+                    out[code] = parseSnapshotPointList(pts);
+            }
+            return out;
         }
-        return out.sort((a, b) => a.timestamp - b.timestamp);
+        if (Array.isArray(json.points)) {
+            return { [dataset.series ?? dataset.id]: parseSnapshotPointList(json.points) };
+        }
+        return null;
     }
     catch {
         return null;

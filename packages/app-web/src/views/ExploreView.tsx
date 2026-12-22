@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -153,9 +153,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     setRSnippet(`${piped}\n\nsummary(x)\nplot(baseline(x))`);
   }, [selectedSelector, applyRate, activeMetricObj?.metricType]);
 
-  // Auto-run query on selection/range change
+  const isInitialBootQueryRef = useRef(!getUrlParam('metric'));
+
+  // Auto-run query on selection/range change (wait for catalog hydration to avoid duplicate boot queries)
   useEffect(() => {
     if (!selectedSelector) return;
+    if (metrics.length === 0 && !getUrlParam('metric')) return;
+    const preferSnapshot = isInitialBootQueryRef.current;
+    isInitialBootQueryRef.current = false;
     let cancelled = false;
     const run = async () => {
       setLoading(true);
@@ -178,6 +183,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           end,
           includeBaseline: true,
           includeDetections: true,
+          preferSnapshot,
         });
         if (!cancelled) {
           setPlan(res.plan);
@@ -192,11 +198,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         if (!cancelled) setLoading(false);
       }
     };
-    void run();
+    const timer = window.setTimeout(() => {
+      if (!cancelled) void run();
+    }, 0);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [selectedSelector, applyRate, timeRange, customRange, activeMetricObj?.metricType]);
+  }, [selectedSelector, applyRate, timeRange, customRange, metrics.length, activeMetricObj?.metricType]);
 
   const handleFindCorrelated = async (interval?: BrushSelection) => {
     const targetMetric = activeMetricObj?.name || worldFrame?.series?.[0]?.name || metrics[0]?.name || '';

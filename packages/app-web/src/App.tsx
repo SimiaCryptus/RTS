@@ -125,8 +125,7 @@ export const App: React.FC = () => {
       setWebrError(err);
       if (channel) setWebrChannel(channel);
     });
-    // Warm up webR in background so first R execution is instant
-    void webrBridge.init().catch(() => {});
+    // Defer webR WASM initialization until first R evaluation or Workspace interaction
     const unsubDuck = duckdbBridge.subscribe((s) => setDuckdbStatus(s));
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
