@@ -5,6 +5,6 @@
 ## Main Pages
 
 - [Observatory App](https://rts.cognotik.com/): Interactive statistical runtime and dataset explorer.
-- [Observatory Overview](https://tools.cognotik.com/companion/observatory/): Standalone documentation, architecture notes, and demo video.
-- [Observatory Demo Series](https://tools.cognotik.com/tools/RTS/demo/series/): Narrated Playwright walkthrough episodes.
+- [Observatory Overview](https://tools.cognotik.com/observatory/): Standalone documentation, architecture notes, and demo video.
+- [Observatory Demo Series](https://tools.cognotik.com/observatory/demos/): Narrated Playwright walkthrough episodes.
 - [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.
