@@ -29,6 +29,7 @@ import type {
 } from '@observatory/shared';
 import { api, setBridgeUrl } from '../lib/api';
 import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
+import { TabList } from '../components/TabList';
 import { useTheme } from '../lib/theme';
 import type { SerializedOdpkg } from '../lib/browser-workspace';
 import { CustomSeriesPanel } from '../components/CustomSeriesPanel';
@@ -256,23 +257,55 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
       {/* Settings Tab Bar */}
       <div className="tabs" style={{ justifyContent: 'space-between', alignItems: 'center', paddingRight: 16 }}>
-        <div style={{ display: 'flex', gap: 4 }}>
-          <button className={`tab ${activeTab === 'catalog' ? 'active' : ''}`} onClick={() => setActiveTab('catalog')}>
-            <SlidersHorizontal size={13} /> Catalog &amp; Metric Sets ({totalEnabledDatasets})
-          </button>
-          <button className={`tab ${activeTab === 'appearance' ? 'active' : ''}`} onClick={() => setActiveTab('appearance')}>
-            <Palette size={13} /> Appearance ({themes.length})
-          </button>
-          <button className={`tab ${activeTab === 'storage' ? 'active' : ''}`} onClick={() => setActiveTab('storage')}>
-            <Database size={13} /> Storage &amp; Portability
-          </button>
-          <button className={`tab ${activeTab === 'connections' ? 'active' : ''}`} onClick={() => setActiveTab('connections')}>
-            <Link2 size={13} /> Connections &amp; Bridge
-          </button>
-          <button className={`tab ${activeTab === 'provenance' ? 'active' : ''}`} onClick={() => setActiveTab('provenance')}>
-            <ShieldCheck size={13} /> Provenance &amp; Audit ({provenance.length})
-          </button>
-        </div>
+        <TabList<SettingsTabId>
+          ariaLabel="Settings sections"
+          idPrefix="settings-sub"
+          className="tabs-inline"
+          activeId={activeTab}
+          onSelect={setActiveTab}
+          items={[
+            {
+              id: 'catalog',
+              label: (
+                <>
+                  <SlidersHorizontal size={13} /> Catalog &amp; Metric Sets ({totalEnabledDatasets})
+                </>
+              ),
+            },
+            {
+              id: 'appearance',
+              label: (
+                <>
+                  <Palette size={13} /> Appearance ({themes.length})
+                </>
+              ),
+            },
+            {
+              id: 'storage',
+              label: (
+                <>
+                  <Database size={13} /> Storage &amp; Portability
+                </>
+              ),
+            },
+            {
+              id: 'connections',
+              label: (
+                <>
+                  <Link2 size={13} /> Connections &amp; Bridge
+                </>
+              ),
+            },
+            {
+              id: 'provenance',
+              label: (
+                <>
+                  <ShieldCheck size={13} /> Provenance &amp; Audit ({provenance.length})
+                </>
+              ),
+            },
+          ]}
+        />
         {message && (
           <span className="pill ok" style={{ maxWidth: 420, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {message}
@@ -281,7 +314,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab = 'catalo
       </div>
 
       {/* Single Full-Height Scrollable Tab Body (no nested cramped card scrollbars) */}
-      <div style={{ flex: 1, overflow: 'auto', padding: 20 }}>
+      <div
+        id={`settings-sub-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`settings-sub-tab-${activeTab}`}
+        className="pane-scroll"
+        style={{ flex: 1, overflow: 'auto', padding: 20 }}
+      >
         <div style={{ maxWidth: 1080, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* TAB 1: CATALOG & METRIC SETS */}
           {activeTab === 'catalog' && (

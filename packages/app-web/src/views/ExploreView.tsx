@@ -6,6 +6,12 @@ import {
   ChevronRight,
   GitBranch,
   Layers,
+  Maximize2,
+  Minimize2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   Search,
   SlidersHorizontal,
@@ -31,6 +37,10 @@ import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
 import { TimeSeriesChart, type BrushSelection } from '../components/TimeSeriesChart';
 import { DataframeGrid } from '../components/DataframeGrid';
 import { MonacoREditor } from '../components/MonacoREditor';
+import { Splitter } from '../components/Splitter';
+import { TabList } from '../components/TabList';
+import { useElementWidth, useLayout } from '../components/LayoutContext';
+import { clampThreeColumnSizes, EXPLORE_BOUNDS, SPLITTER_SIZE, type PaneId } from '../lib/layout';
 
 type ExploreBottomTab = 'r-console' | 'dataframe' | 'plan' | 'webr-plot';
 const VALID_BOTTOM_TABS: readonly ExploreBottomTab[] = ['r-console', 'dataframe', 'plan', 'webr-plot'];
@@ -103,6 +113,42 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [rSnippet, setRSnippet] = useState('');
   const [rRunning, setRRunning] = useState(false);
   const [rResult, setRResult] = useState<REvalResult | null>(null);
+
+  const {
+    layout,
+    isCompact,
+    isMobile,
+    updateSplitView,
+    togglePaneCollapsed,
+    togglePaneMaximized,
+    commitLayout,
+  } = useLayout();
+  const exploreLayout = layout.explore;
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const gridWidth = useElementWidth(gridRef);
+  const leftDragStartRef = useRef<number>(exploreLayout.leftWidth);
+  const rightDragStartRef = useRef<number>(exploreLayout.rightWidth);
+  const [mobilePane, setMobilePane] = useState<PaneId>('center');
+
+  const showLeft = !isCompact && !exploreLayout.leftCollapsed;
+  const showRight = !isCompact && !exploreLayout.rightCollapsed;
+  const clamped = clampThreeColumnSizes(
+    gridWidth,
+    exploreLayout.leftWidth,
+    exploreLayout.rightWidth,
+    showLeft,
+    showRight,
+    EXPLORE_BOUNDS,
+  );
+  const gridStyle: React.CSSProperties | undefined = !isCompact
+    ? {
+        gridTemplateColumns: [
+          ...(showLeft ? [`${clamped.left}px`, `${SPLITTER_SIZE}px`] : []),
+          'minmax(0, 1fr)',
+          ...(showRight ? [`${SPLITTER_SIZE}px`, `${clamped.right}px`] : []),
+        ].join(' '),
+      }
+    : undefined;
 
   // Keep selectedSelector valid when metrics catalog loads or changes
   useEffect(() => {
@@ -314,24 +360,75 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const totalSeriesCount = metrics.reduce((acc, m) => acc + (m.seriesCount ?? 1), 0);
 
   return (
-    <div className="explore-grid">
+    <div className="view-shell">
+      {isMobile && (
+        <TabList<PaneId>
+          ariaLabel="Explore panes"
+          idPrefix="explore-mobile-pane"
+          className="tabs mobile-pane-tabs"
+          activeId={mobilePane}
+          onSelect={setMobilePane}
+          items={[
+            { id: 'left', label: 'Catalog', controls: 'explore-pane-left' },
+            { id: 'center', label: 'Chart & R', controls: 'explore-pane-center' },
+            { id: 'right', label: 'Inspector', controls: 'explore-pane-right' },
+          ]}
+        />
+      )}
+      <div
+        ref={gridRef}
+        className={`explore-grid ${exploreLayout.maximized ? 'has-maximized' : ''}`.trim()}
+        style={gridStyle}
+      >
       {/* Left: Expandable Metric Set & Semantic Tag Browser */}
-      <div className="pane">
+      <section
+        id="explore-pane-left"
+        role={isMobile ? 'tabpanel' : 'region'}
+        aria-labelledby={isMobile ? 'explore-mobile-pane-tab-left' : 'explore-pane-left-title'}
+        className={`pane ${!isCompact && exploreLayout.leftCollapsed ? 'is-collapsed' : ''} ${!isCompact && exploreLayout.maximized === 'left' ? 'is-maximized' : ''} ${isMobile && mobilePane !== 'left' ? 'is-mobile-hidden' : ''}`.trim()}
+      >
         <div className="pane-header">
-          <span>Catalog Browser</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span id="explore-pane-left-title" className="pane-title-text">Catalog Browser</span>
+          <div className="pane-tools">
             <span className="mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>
               {metrics.length} · {totalSeriesCount}s
             </span>
             {onOpenCatalogConfig && (
               <button
+                type="button"
                 className="btn sm"
                 style={{ padding: '2px 6px' }}
                 onClick={onOpenCatalogConfig}
+                aria-label="Configure metric sets"
                 title="Configure metric sets & add custom series"
               >
                 <SlidersHorizontal size={11} />
               </button>
+            )}
+            {!isCompact && (
+              <>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-pressed={exploreLayout.maximized === 'left'}
+                  aria-label={exploreLayout.maximized === 'left' ? 'Restore Catalog Browser' : 'Maximize Catalog Browser'}
+                  title={exploreLayout.maximized === 'left' ? 'Restore pane (Esc)' : 'Maximize pane'}
+                  onClick={() => togglePaneMaximized('explore', 'left')}
+                >
+                  {exploreLayout.maximized === 'left' ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+                </button>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-expanded={!exploreLayout.leftCollapsed}
+                  aria-controls="explore-pane-left"
+                  aria-label="Collapse Catalog Browser"
+                  title="Collapse Catalog Browser"
+                  onClick={() => togglePaneCollapsed('explore', 'left')}
+                >
+                  <PanelLeftClose size={13} />
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -351,7 +448,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           </div>
         </div>
 
-        <div style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="pane-scroll" style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* Expandable Metric Set Groups */}
           {groupedSets.map((group) => {
             const isOpen = q ? true : expandedSets[group.setId] !== false;
@@ -486,26 +583,71 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           )}
         </div>
-      </div>
+      </section>
+
+      <Splitter
+        orientation="vertical"
+        label="Resize Catalog Browser"
+        valueNow={clamped.left}
+        valueMin={EXPLORE_BOUNDS.minLeft}
+        valueMax={EXPLORE_BOUNDS.maxLeft}
+        direction={1}
+        hidden={!showLeft}
+        onDragStart={() => {
+          leftDragStartRef.current = clamped.left;
+        }}
+        onDelta={(delta, mode) => {
+          updateSplitView(
+            'explore',
+            (prev) => ({
+              ...prev,
+              leftWidth: mode === 'absolute-from-start' ? leftDragStartRef.current + delta : prev.leftWidth + delta,
+            }),
+            false,
+          );
+        }}
+        onCommit={commitLayout}
+        onReset={() =>
+          updateSplitView('explore', (prev) => ({ ...prev, leftWidth: EXPLORE_BOUNDS.defaultLeft }), true)
+        }
+      />
 
       {/* Center: Interactive Chart + Bottom R Workbench */}
-      <div className="pane" style={{ background: 'var(--bg-root)' }}>
+      <section
+        id="explore-pane-center"
+        role={isMobile ? 'tabpanel' : 'region'}
+        aria-labelledby={isMobile ? 'explore-mobile-pane-tab-center' : 'explore-pane-center-title'}
+        className={`pane ${!isCompact && exploreLayout.maximized === 'center' ? 'is-maximized' : ''} ${isMobile && mobilePane !== 'center' ? 'is-mobile-hidden' : ''}`.trim()}
+        style={{ background: 'var(--bg-root)' }}
+      >
         <div className="pane-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            {!isCompact && exploreLayout.leftCollapsed && (
+              <button
+                type="button"
+                className="btn sm"
+                aria-expanded={false}
+                aria-controls="explore-pane-left"
+                title="Show Catalog Browser"
+                onClick={() => togglePaneCollapsed('explore', 'left')}
+              >
+                <PanelLeftOpen size={12} /> Catalog
+              </button>
+            )}
             <Activity size={14} color="var(--accent-cyan)" style={{ flexShrink: 0 }} />
-            <span style={{ color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span id="explore-pane-center-title" style={{ color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {activeMetricObj?.title || selectedSelector}
             </span>
             {(worldFrame?.series?.length ?? 0) > 1 && (
               <span className="pill cyan">{worldFrame?.series?.length} series</span>
             )}
             {customRange && (
-              <button className="btn sm" onClick={() => setCustomRange(null)}>
+              <button type="button" className="btn sm" onClick={() => setCustomRange(null)}>
                 Reset Zoom
               </button>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          <div className="pane-tools">
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--text-secondary)', cursor: 'pointer' }}>
               <input type="checkbox" checked={showBaseline} onChange={(e) => setShowBaseline(e.target.checked)} />
               Baseline
@@ -519,6 +661,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               Events
             </label>
             <button
+              type="button"
               className="btn sm emerald"
               onClick={() =>
                 onPromoteMonitor({
@@ -530,6 +673,32 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             >
               Create Monitor
             </button>
+            {!isCompact && (
+              <>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-pressed={exploreLayout.maximized === 'center'}
+                  aria-label={exploreLayout.maximized === 'center' ? 'Restore Chart & R Workbench' : 'Maximize Chart & R Workbench'}
+                  title={exploreLayout.maximized === 'center' ? 'Restore pane (Esc)' : 'Maximize pane'}
+                  onClick={() => togglePaneMaximized('explore', 'center')}
+                >
+                  {exploreLayout.maximized === 'center' ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+                </button>
+                {exploreLayout.rightCollapsed && (
+                  <button
+                    type="button"
+                    className="btn sm"
+                    aria-expanded={false}
+                    aria-controls="explore-pane-right"
+                    title="Show Statistical Inspector"
+                    onClick={() => togglePaneCollapsed('explore', 'right')}
+                  >
+                    <PanelRightOpen size={12} /> Inspector
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </div>
 
@@ -560,24 +729,28 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
 
         {/* Bottom Tabs */}
-        <div className="tabs">
-          <button className={`tab ${bottomTab === 'r-console' ? 'active' : ''}`} onClick={() => setBottomTab('r-console')}>
-            R Expression Console
-          </button>
-          <button className={`tab ${bottomTab === 'dataframe' ? 'active' : ''}`} onClick={() => setBottomTab('dataframe')}>
-            WorldFrame ({worldFrame?.rows.length ?? 0})
-          </button>
-          <button className={`tab ${bottomTab === 'plan' ? 'active' : ''}`} onClick={() => setBottomTab('plan')}>
-            Query Plan &amp; Provenance
-          </button>
-          <button className={`tab ${bottomTab === 'webr-plot' ? 'active' : ''}`} onClick={() => setBottomTab('webr-plot')}>
-            webR Plot {rResult?.plots.length ? `(${rResult.plots.length})` : ''}
-          </button>
-        </div>
+        <TabList<ExploreBottomTab>
+          ariaLabel="Explore workbench panels"
+          idPrefix="explore-bottom"
+          className="tabs"
+          activeId={bottomTab}
+          onSelect={setBottomTab}
+          items={[
+            { id: 'r-console', label: 'R Expression Console' },
+            { id: 'dataframe', label: `WorldFrame (${worldFrame?.rows.length ?? 0})` },
+            { id: 'plan', label: 'Query Plan & Provenance' },
+            { id: 'webr-plot', label: `webR Plot${rResult?.plots.length ? ` (${rResult.plots.length})` : ''}` },
+          ]}
+        />
 
-        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 12 }}>
-          {bottomTab === 'r-console' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, height: '100%' }}>
+        <div className="pane-scroll" style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 12 }}>
+          <div
+            id="explore-bottom-panel-r-console"
+            role="tabpanel"
+            aria-labelledby="explore-bottom-tab-r-console"
+            hidden={bottomTab !== 'r-console'}
+            style={{ display: bottomTab === 'r-console' ? 'flex' : 'none', flexDirection: 'column', gap: 10, height: '100%' }}
+          >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
                   Author R with <code className="mono">observatory</code> (Ctrl+Enter runs selection or block in webR)
@@ -638,20 +811,21 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   {rResult.stdout && <pre className="code-block">{rResult.stdout}</pre>}
                 </div>
               )}
+          </div>
+
+          {bottomTab === 'dataframe' && (
+            <div id="explore-bottom-panel-dataframe" role="tabpanel" aria-labelledby="explore-bottom-tab-dataframe">
+              <DataframeGrid
+                columns={worldFrame?.schema.map((s) => s.name) ?? []}
+                rows={worldFrame?.rows ?? []}
+                tags={worldFrame?.tags}
+                semanticType={worldFrame?.semanticType}
+              />
             </div>
           )}
 
-          {bottomTab === 'dataframe' && (
-            <DataframeGrid
-              columns={worldFrame?.schema.map((s) => s.name) ?? []}
-              rows={worldFrame?.rows ?? []}
-              tags={worldFrame?.tags}
-              semanticType={worldFrame?.semanticType}
-            />
-          )}
-
           {bottomTab === 'plan' && plan && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div id="explore-bottom-panel-plan" role="tabpanel" aria-labelledby="explore-bottom-tab-plan" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
                 <div className="stat-label" style={{ marginBottom: 4 }}>
                   Observation Queries ({plan.mode.toUpperCase()})
@@ -689,7 +863,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           )}
 
           {bottomTab === 'webr-plot' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div id="explore-bottom-panel-webr-plot" role="tabpanel" aria-labelledby="explore-bottom-tab-webr-plot" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {rResult?.plots.length ? (
                 rResult.plots.map((src, i) => (
                   <img
@@ -707,15 +881,75 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           )}
         </div>
-      </div>
+      </section>
+
+      <Splitter
+        orientation="vertical"
+        label="Resize Statistical Inspector"
+        valueNow={clamped.right}
+        valueMin={EXPLORE_BOUNDS.minRight}
+        valueMax={EXPLORE_BOUNDS.maxRight}
+        direction={-1}
+        hidden={!showRight}
+        onDragStart={() => {
+          rightDragStartRef.current = clamped.right;
+        }}
+        onDelta={(delta, mode) => {
+          updateSplitView(
+            'explore',
+            (prev) => ({
+              ...prev,
+              rightWidth: mode === 'absolute-from-start' ? rightDragStartRef.current + delta : prev.rightWidth + delta,
+            }),
+            false,
+          );
+        }}
+        onCommit={commitLayout}
+        onReset={() =>
+          updateSplitView('explore', (prev) => ({ ...prev, rightWidth: EXPLORE_BOUNDS.defaultRight }), true)
+        }
+      />
 
       {/* Right: Statistical Register, Semantic Diagnostics, Correlations & Detections */}
-      <div className="pane" style={{ background: 'var(--bg-surface)' }}>
+      <section
+        id="explore-pane-right"
+        role={isMobile ? 'tabpanel' : 'region'}
+        aria-labelledby={isMobile ? 'explore-mobile-pane-tab-right' : 'explore-pane-right-title'}
+        className={`pane ${!isCompact && exploreLayout.rightCollapsed ? 'is-collapsed' : ''} ${!isCompact && exploreLayout.maximized === 'right' ? 'is-maximized' : ''} ${isMobile && mobilePane !== 'right' ? 'is-mobile-hidden' : ''}`.trim()}
+        style={{ background: 'var(--bg-surface)' }}
+      >
         <div className="pane-header">
-          <span>Statistical Inspector</span>
-          {primaryReg && <span className="pill ok">n={primaryReg.support}</span>}
+          <span id="explore-pane-right-title" className="pane-title-text">Statistical Inspector</span>
+          <div className="pane-tools">
+            {primaryReg && <span className="pill ok">n={primaryReg.support}</span>}
+            {!isCompact && (
+              <>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-pressed={exploreLayout.maximized === 'right'}
+                  aria-label={exploreLayout.maximized === 'right' ? 'Restore Statistical Inspector' : 'Maximize Statistical Inspector'}
+                  title={exploreLayout.maximized === 'right' ? 'Restore pane (Esc)' : 'Maximize pane'}
+                  onClick={() => togglePaneMaximized('explore', 'right')}
+                >
+                  {exploreLayout.maximized === 'right' ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+                </button>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-expanded={!exploreLayout.rightCollapsed}
+                  aria-controls="explore-pane-right"
+                  aria-label="Collapse Statistical Inspector"
+                  title="Collapse Statistical Inspector"
+                  onClick={() => togglePaneCollapsed('explore', 'right')}
+                >
+                  <PanelRightClose size={13} />
+                </button>
+              </>
+            )}
+          </div>
         </div>
-        <div style={{ flex: 1, overflow: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="pane-scroll" style={{ flex: 1, overflow: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 14 }}>
           {/* Semantic Diagnostics */}
           {plan && plan.diagnostics.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -905,6 +1139,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             )}
           </div>
         </div>
+      </section>
       </div>
     </div>
   );

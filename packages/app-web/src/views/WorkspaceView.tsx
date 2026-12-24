@@ -1,5 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileCode2, FolderTree, GitFork, Play, Plus, Save, X } from 'lucide-react';
+import {
+  FileCode2,
+  FolderTree,
+  GitFork,
+  Maximize2,
+  Minimize2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  Play,
+  Plus,
+  Save,
+  X,
+} from 'lucide-react';
 import type { DependencyGraph, Event, ExpressionNodeMeta, MetricCatalogEntry, Tag, WorkspaceFile } from '@observatory/shared';
 import { api } from '../lib/api';
 import { webrBridge, type REvalResult } from '../lib/webr-bridge';
@@ -8,6 +22,10 @@ import { MonacoREditor } from '../components/MonacoREditor';
 import { TimeSeriesChart } from '../components/TimeSeriesChart';
 import { DataframeGrid } from '../components/DataframeGrid';
 import { DagView } from '../components/DagView';
+import { Splitter } from '../components/Splitter';
+import { TabList } from '../components/TabList';
+import { useElementWidth, useLayout } from '../components/LayoutContext';
+import { clampThreeColumnSizes, SPLITTER_SIZE, WORKSPACE_BOUNDS, type PaneId } from '../lib/layout';
 
 export interface InjectedWorkspaceDraft {
   id: number;
@@ -87,6 +105,42 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const [saveAsModal, setSaveAsModal] = useState(false);
   const [saveAsName, setSaveAsName] = useState('analysis/untitled-analysis.R');
   const [saveAsError, setSaveAsError] = useState<string | null>(null);
+
+  const {
+    layout,
+    isCompact,
+    isMobile,
+    updateSplitView,
+    togglePaneCollapsed,
+    togglePaneMaximized,
+    commitLayout,
+  } = useLayout();
+  const wsLayout = layout.workspace;
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const gridWidth = useElementWidth(gridRef);
+  const leftDragStartRef = useRef<number>(wsLayout.leftWidth);
+  const rightDragStartRef = useRef<number>(wsLayout.rightWidth);
+  const [mobilePane, setMobilePane] = useState<PaneId>('center');
+
+  const showLeft = !isCompact && !wsLayout.leftCollapsed;
+  const showRight = !isCompact && !wsLayout.rightCollapsed;
+  const clamped = clampThreeColumnSizes(
+    gridWidth,
+    wsLayout.leftWidth,
+    wsLayout.rightWidth,
+    showLeft,
+    showRight,
+    WORKSPACE_BOUNDS,
+  );
+  const gridStyle: React.CSSProperties | undefined = !isCompact
+    ? {
+        gridTemplateColumns: [
+          ...(showLeft ? [`${clamped.left}px`, `${SPLITTER_SIZE}px`] : []),
+          'minmax(0, 1fr)',
+          ...(showRight ? [`${SPLITTER_SIZE}px`, `${clamped.right}px`] : []),
+        ].join(' '),
+      }
+    : undefined;
 
   // Consume initial injectedDraft on mount
   useEffect(() => {
@@ -281,19 +335,70 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   const runButtonLabel = isViewingUntitled ? 'untitled.R' : activePath.split('/').pop() || 'script.R';
 
   return (
-    <div className="workspace-grid">
+    <div className="view-shell">
+      {isMobile && (
+        <TabList<PaneId>
+          ariaLabel="Workspace panes"
+          idPrefix="workspace-mobile-pane"
+          className="tabs mobile-pane-tabs"
+          activeId={mobilePane}
+          onSelect={setMobilePane}
+          items={[
+            { id: 'left', label: 'Files', controls: 'workspace-pane-left' },
+            { id: 'center', label: centerMode === 'dag' ? 'DAG' : 'Editor', controls: 'workspace-pane-center' },
+            { id: 'right', label: 'Output', controls: 'workspace-pane-right' },
+          ]}
+        />
+      )}
+      <div
+        ref={gridRef}
+        className={`workspace-grid ${wsLayout.maximized ? 'has-maximized' : ''}`.trim()}
+        style={gridStyle}
+      >
       {/* Left: Git-Friendly Workspace File Tree */}
-      <div className="pane">
+      <section
+        id="workspace-pane-left"
+        role={isMobile ? 'tabpanel' : 'region'}
+        aria-labelledby={isMobile ? 'workspace-mobile-pane-tab-left' : 'workspace-pane-left-title'}
+        className={`pane ${!isCompact && wsLayout.leftCollapsed ? 'is-collapsed' : ''} ${!isCompact && wsLayout.maximized === 'left' ? 'is-maximized' : ''} ${isMobile && mobilePane !== 'left' ? 'is-mobile-hidden' : ''}`.trim()}
+      >
         <div className="pane-header">
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          <span id="workspace-pane-left-title" className="pane-title-text" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <FolderTree size={13} /> observatory/
           </span>
-          <button className="btn sm" onClick={() => setNewFileModal(true)} title="New R analysis file">
-            <Plus size={12} /> New
-          </button>
+          <div className="pane-tools">
+            <button type="button" className="btn sm" onClick={() => setNewFileModal(true)} title="New R analysis file">
+              <Plus size={12} /> New
+            </button>
+            {!isCompact && (
+              <>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-pressed={wsLayout.maximized === 'left'}
+                  aria-label={wsLayout.maximized === 'left' ? 'Restore Workspace File Tree' : 'Maximize Workspace File Tree'}
+                  title={wsLayout.maximized === 'left' ? 'Restore pane (Esc)' : 'Maximize pane'}
+                  onClick={() => togglePaneMaximized('workspace', 'left')}
+                >
+                  {wsLayout.maximized === 'left' ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+                </button>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-expanded={!wsLayout.leftCollapsed}
+                  aria-controls="workspace-pane-left"
+                  aria-label="Collapse Workspace File Tree"
+                  title="Collapse Workspace File Tree"
+                  onClick={() => togglePaneCollapsed('workspace', 'left')}
+                >
+                  <PanelLeftClose size={13} />
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
-        <div style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="pane-scroll" style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* Unsaved untitled draft section */}
           {untitledDraft && (
             <div>
@@ -382,13 +487,58 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <GitFork size={12} /> {centerMode === 'dag' ? 'Back to Monaco Editor' : 'Inspect Expression DAG'}
           </button>
         </div>
-      </div>
+      </section>
+
+      <Splitter
+        orientation="vertical"
+        label="Resize Workspace File Tree"
+        valueNow={clamped.left}
+        valueMin={WORKSPACE_BOUNDS.minLeft}
+        valueMax={WORKSPACE_BOUNDS.maxLeft}
+        direction={1}
+        hidden={!showLeft}
+        onDragStart={() => {
+          leftDragStartRef.current = clamped.left;
+        }}
+        onDelta={(delta, mode) => {
+          updateSplitView(
+            'workspace',
+            (prev) => ({
+              ...prev,
+              leftWidth: mode === 'absolute-from-start' ? leftDragStartRef.current + delta : prev.leftWidth + delta,
+            }),
+            false,
+          );
+        }}
+        onCommit={commitLayout}
+        onReset={() =>
+          updateSplitView('workspace', (prev) => ({ ...prev, leftWidth: WORKSPACE_BOUNDS.defaultLeft }), true)
+        }
+      />
 
       {/* Center: Monaco Editor or Expression DAG */}
-      <div className="pane">
+      <section
+        id="workspace-pane-center"
+        role={isMobile ? 'tabpanel' : 'region'}
+        aria-labelledby={isMobile ? 'workspace-mobile-pane-tab-center' : 'workspace-pane-center-title'}
+        className={`pane ${!isCompact && wsLayout.maximized === 'center' ? 'is-maximized' : ''} ${isMobile && mobilePane !== 'center' ? 'is-mobile-hidden' : ''}`.trim()}
+      >
         <div className="pane-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            {!isCompact && wsLayout.leftCollapsed && (
+              <button
+                type="button"
+                className="btn sm"
+                aria-expanded={false}
+                aria-controls="workspace-pane-left"
+                title="Show Workspace File Tree"
+                onClick={() => togglePaneCollapsed('workspace', 'left')}
+              >
+                <PanelLeftOpen size={12} /> Files
+              </button>
+            )}
             <span
+              id="workspace-pane-center-title"
               className="mono"
               style={{
                 fontSize: 11.5,
@@ -396,6 +546,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 fontStyle: isViewingUntitled ? 'italic' : 'normal',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
               {displayLabel}
@@ -406,8 +557,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               dirty && <span className="pill warn">unsaved</span>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="pane-tools">
             <button
+              type="button"
               className={`btn sm ${isViewingUntitled ? 'primary' : ''}`}
               onClick={() => void handleSave()}
               disabled={!isViewingUntitled && !dirty}
@@ -417,6 +569,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             {lang === 'r' && (
               <>
                 <button
+                  type="button"
                   className="btn sm primary"
                   onClick={() => void handleRunCode(editorContent)}
                   disabled={running}
@@ -424,6 +577,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                   <Play size={12} /> {running ? 'Evaluating...' : 'Run File'}
                 </button>
                 <button
+                  type="button"
                   className="btn sm emerald"
                   onClick={() =>
                     onPromoteMonitor({
@@ -439,10 +593,36 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
                 </button>
               </>
             )}
+            {!isCompact && (
+              <>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-pressed={wsLayout.maximized === 'center'}
+                  aria-label={wsLayout.maximized === 'center' ? 'Restore Editor' : 'Maximize Editor'}
+                  title={wsLayout.maximized === 'center' ? 'Restore pane (Esc)' : 'Maximize pane'}
+                  onClick={() => togglePaneMaximized('workspace', 'center')}
+                >
+                  {wsLayout.maximized === 'center' ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+                </button>
+                {wsLayout.rightCollapsed && (
+                  <button
+                    type="button"
+                    className="btn sm"
+                    aria-expanded={false}
+                    aria-controls="workspace-pane-right"
+                    title="Show Output Deck"
+                    onClick={() => togglePaneCollapsed('workspace', 'right')}
+                  >
+                    <PanelRightOpen size={12} /> Output
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+        <div className="workspace-editor-host" style={{ flex: 1, minHeight: 0, position: 'relative' }}>
           {centerMode === 'dag' ? (
             <DagView dag={dag} onSelectNode={handleJumpDagNode} />
           ) : (
@@ -487,32 +667,96 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           </span>
           {result && <span className="mono">Last run: {result.durationMs}ms</span>}
         </div>
-      </div>
+      </section>
+
+      <Splitter
+        orientation="vertical"
+        label="Resize Output Deck"
+        valueNow={clamped.right}
+        valueMin={WORKSPACE_BOUNDS.minRight}
+        valueMax={WORKSPACE_BOUNDS.maxRight}
+        direction={-1}
+        hidden={!showRight}
+        onDragStart={() => {
+          rightDragStartRef.current = clamped.right;
+        }}
+        onDelta={(delta, mode) => {
+          updateSplitView(
+            'workspace',
+            (prev) => ({
+              ...prev,
+              rightWidth: mode === 'absolute-from-start' ? rightDragStartRef.current + delta : prev.rightWidth + delta,
+            }),
+            false,
+          );
+        }}
+        onCommit={commitLayout}
+        onReset={() =>
+          updateSplitView('workspace', (prev) => ({ ...prev, rightWidth: WORKSPACE_BOUNDS.defaultRight }), true)
+        }
+      />
 
       {/* Right: Output Deck */}
-      <div className="pane" style={{ background: 'var(--bg-surface)' }}>
-        <div className="tabs">
-          <button className={`tab ${resultTab === 'chart' ? 'active' : ''}`} onClick={() => setResultTab('chart')}>
-            Chart
-          </button>
-          <button className={`tab ${resultTab === 'plot' ? 'active' : ''}`} onClick={() => setResultTab('plot')}>
-            webR Plot {result?.plots.length ? `(${result.plots.length})` : ''}
-          </button>
-          <button className={`tab ${resultTab === 'dataframe' ? 'active' : ''}`} onClick={() => setResultTab('dataframe')}>
-            Dataframe
-          </button>
-          <button className={`tab ${resultTab === 'console' ? 'active' : ''}`} onClick={() => setResultTab('console')}>
-            Console
-          </button>
-          <button className={`tab ${resultTab === 'registers' ? 'active' : ''}`} onClick={() => setResultTab('registers')}>
-            Registers
-          </button>
-          <button className={`tab ${resultTab === 'provenance' ? 'active' : ''}`} onClick={() => setResultTab('provenance')}>
-            Plan
-          </button>
+      <section
+        id="workspace-pane-right"
+        role={isMobile ? 'tabpanel' : 'region'}
+        aria-labelledby={isMobile ? 'workspace-mobile-pane-tab-right' : 'workspace-pane-right-title'}
+        className={`pane ${!isCompact && wsLayout.rightCollapsed ? 'is-collapsed' : ''} ${!isCompact && wsLayout.maximized === 'right' ? 'is-maximized' : ''} ${isMobile && mobilePane !== 'right' ? 'is-mobile-hidden' : ''}`.trim()}
+        style={{ background: 'var(--bg-surface)' }}
+      >
+        <div className="pane-header">
+          <span id="workspace-pane-right-title" className="pane-title-text">Output Deck</span>
+          <div className="pane-tools">
+            {!isCompact && (
+              <>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-pressed={wsLayout.maximized === 'right'}
+                  aria-label={wsLayout.maximized === 'right' ? 'Restore Output Deck' : 'Maximize Output Deck'}
+                  title={wsLayout.maximized === 'right' ? 'Restore pane (Esc)' : 'Maximize pane'}
+                  onClick={() => togglePaneMaximized('workspace', 'right')}
+                >
+                  {wsLayout.maximized === 'right' ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+                </button>
+                <button
+                  type="button"
+                  className="pane-icon-btn"
+                  aria-expanded={!wsLayout.rightCollapsed}
+                  aria-controls="workspace-pane-right"
+                  aria-label="Collapse Output Deck"
+                  title="Collapse Output Deck"
+                  onClick={() => togglePaneCollapsed('workspace', 'right')}
+                >
+                  <PanelRightClose size={13} />
+                </button>
+              </>
+            )}
+          </div>
         </div>
+        <TabList<ResultTab>
+          ariaLabel="Output deck views"
+          idPrefix="workspace-output"
+          className="tabs"
+          activeId={resultTab}
+          onSelect={setResultTab}
+          items={[
+            { id: 'chart', label: 'Chart' },
+            { id: 'plot', label: `webR Plot${result?.plots.length ? ` (${result.plots.length})` : ''}` },
+            { id: 'dataframe', label: 'Dataframe' },
+            { id: 'console', label: 'Console' },
+            { id: 'registers', label: 'Registers' },
+            { id: 'provenance', label: 'Plan' },
+          ]}
+        />
 
-        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 12 }}>
+        <div
+          id={`workspace-output-panel-${resultTab}`}
+          role="tabpanel"
+          aria-labelledby={`workspace-output-tab-${resultTab}`}
+          className="pane-scroll"
+          style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 12 }}
+        >
           {!result ? (
             <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>
               <p style={{ marginBottom: 12 }}>
@@ -652,7 +896,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             </>
           )}
         </div>
-      </div>
+      </section>
 
       {/* Save Untitled Script As Modal */}
       {saveAsModal && (
@@ -719,6 +963,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

@@ -8,12 +8,16 @@ import {
   Compass,
   HelpCircle,
   LayoutDashboard,
+  Menu,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   RefreshCw,
   Settings,
   ShieldAlert,
   Wifi,
   WifiOff,
+  X,
 } from 'lucide-react';
 import type { Event, MetricCatalogEntry, Tag } from '@observatory/shared';
 import { api } from './lib/api';
@@ -22,6 +26,10 @@ import { webrBridge, type WebRChannelMode, type WebRStatus } from './lib/webr-br
 import { useTheme } from './lib/theme';
 import { createLogger, formatError } from './logger';
 import { AboutModal } from './components/AboutModal';
+import { LayoutProvider, useLayout } from './components/LayoutContext';
+import { LayoutMenu } from './components/LayoutMenu';
+import { Splitter } from './components/Splitter';
+import { SIDEBAR_BOUNDS } from './lib/layout';
 import {
   DEFAULT_TIME_RANGE,
   getNavTabFromUrl,
@@ -41,12 +49,26 @@ import { SettingsView } from './views/SettingsView';
 
 const log = createLogger('app');
 
-export const App: React.FC = () => {
+const AppShell: React.FC = () => {
   // Subscribe to URL search param changes (including browser Back/Forward)
   useUrlSearch();
   const nav: NavTab = getNavTabFromUrl();
   const timeRange: string = getTimeRangeFromUrl();
   const { preference: themePreference, themes, setTheme } = useTheme();
+  const {
+    layout,
+    isCompact,
+    setSidebarWidth,
+    toggleSidebarCollapsed,
+    resetSidebarWidth,
+    clearMaximized,
+    commitLayout,
+  } = useLayout();
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const sidebarToggleRef = useRef<HTMLButtonElement | null>(null);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const sidebarDragStartRef = useRef<number>(layout.sidebar.width);
 
   const [mode, setMode] = useState<'demo' | 'gcx'>('demo');
   const [runtimeMode, setRuntimeMode] = useState<'browser' | 'bridge'>('browser');
@@ -79,9 +101,54 @@ export const App: React.FC = () => {
     }
   }, [nav]);
 
-  const setNav = useCallback((nextNav: NavTab) => {
-    navigateToView(nextNav, {}, { push: true });
+  const closeDrawer = useCallback((restoreFocus = false) => {
+    setDrawerOpen(false);
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => sidebarToggleRef.current?.focus());
+    }
   }, []);
+
+  useEffect(() => {
+    if (!isCompact && drawerOpen) {
+      setDrawerOpen(false);
+    }
+  }, [isCompact, drawerOpen]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const firstNav = sidebarRef.current?.querySelector<HTMLButtonElement>('button');
+    firstNav?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDrawer(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen, closeDrawer]);
+
+  // Escape restores a maximized pane when no dialog/drawer/menu is open
+  useEffect(() => {
+    const hasMax = Boolean(layout.explore.maximized || layout.workspace.maximized);
+    if (!hasMax || aboutOpen || drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.closest('[role="menu"], dialog[open], .modal-box')) return;
+      clearMaximized();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [layout.explore.maximized, layout.workspace.maximized, aboutOpen, drawerOpen, clearMaximized]);
+
+  const setNav = useCallback(
+    (nextNav: NavTab) => {
+      navigateToView(nextNav, {}, { push: true });
+      if (isCompact) setDrawerOpen(false);
+    },
+    [isCompact],
+  );
 
   const setTimeRange = useCallback((nextRange: string) => {
     updateUrlParams(
@@ -174,6 +241,44 @@ export const App: React.FC = () => {
       {/* Top Bar */}
       <header className="topbar">
         <div className="topbar-left">
+          <button
+            ref={sidebarToggleRef}
+            type="button"
+            className="btn sm sidebar-toggle-btn"
+            aria-expanded={isCompact ? drawerOpen : !layout.sidebar.collapsed}
+            aria-controls="app-sidebar"
+            aria-label={
+              isCompact
+                ? drawerOpen
+                  ? 'Close navigation menu'
+                  : 'Open navigation menu'
+                : layout.sidebar.collapsed
+                  ? 'Expand navigation sidebar'
+                  : 'Collapse navigation sidebar'
+            }
+            title={
+              isCompact
+                ? 'Toggle navigation menu'
+                : layout.sidebar.collapsed
+                  ? 'Expand sidebar'
+                  : 'Collapse sidebar'
+            }
+            onClick={() => {
+              if (isCompact) {
+                setDrawerOpen((prev) => !prev);
+              } else {
+                toggleSidebarCollapsed();
+              }
+            }}
+          >
+            {isCompact ? (
+              drawerOpen ? <X size={14} /> : <Menu size={14} />
+            ) : layout.sidebar.collapsed ? (
+              <PanelLeftOpen size={14} />
+            ) : (
+              <PanelLeftClose size={14} />
+            )}
+          </button>
           <div className="brand">
             <div className="brand-mark">Ω</div>
             <span>Observatory</span>
@@ -182,13 +287,13 @@ export const App: React.FC = () => {
             href="https://tools.cognotik.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="portal-link"
+            className="portal-link topbar-secondary"
             aria-label="All Cognotik Tools"
             title="Browse all Cognotik Tools"
           >
             Cognotik Tools <ArrowUpRight size={11} />
           </a>
-          <span className={`pill ${mode === 'gcx' ? 'ok' : 'cyan'}`}>
+          <span className={`pill topbar-secondary ${mode === 'gcx' ? 'ok' : 'cyan'}`}>
             <Activity size={11} />
             {runtimeMode === 'browser'
               ? 'Browser Runtime'
@@ -197,7 +302,7 @@ export const App: React.FC = () => {
                 : 'Bridge (demo)'}
           </span>
           <span
-            className={`pill ${webrStatus === 'ready' ? 'ok' : webrStatus === 'loading' ? 'warn' : webrStatus === 'error' ? 'alert' : ''}`}
+            className={`pill topbar-secondary ${webrStatus === 'ready' ? 'ok' : webrStatus === 'loading' ? 'warn' : webrStatus === 'error' ? 'alert' : ''}`}
             title={
               webrError ||
               `Browser-side R statistical runtime via webR WASM (${webrChannel === 'sab' ? 'SharedArrayBuffer' : 'PostMessage'})`
@@ -207,11 +312,11 @@ export const App: React.FC = () => {
             {webrStatus === 'ready' ? ` (${webrChannel === 'sab' ? 'SAB' : 'PM'})` : ''}
           </span>
           {duckdbStatus !== 'idle' && (
-            <span className={`pill ${duckdbStatus === 'ready' ? 'ok' : duckdbStatus === 'loading' ? 'warn' : 'alert'}`}>
+            <span className={`pill topbar-secondary ${duckdbStatus === 'ready' ? 'ok' : duckdbStatus === 'loading' ? 'warn' : 'alert'}`}>
               DuckDB: {duckdbStatus}
             </span>
           )}
-          <span className={`pill ${online ? 'ok' : 'warn'}`} title={online ? 'Connected to live public APIs' : 'Offline PWA mode (cached & synthetic datasets active)'}>
+          <span className={`pill topbar-secondary ${online ? 'ok' : 'warn'}`} title={online ? 'Connected to live public APIs' : 'Offline PWA mode (cached & synthetic datasets active)'}>
             {online ? <Wifi size={11} /> : <WifiOff size={11} />}
             {online ? 'Online' : 'Offline'}
           </span>
@@ -219,12 +324,14 @@ export const App: React.FC = () => {
 
         <div className="topbar-right">
           <span
+            className="topbar-window-label"
             style={{ fontSize: 11, color: 'var(--text-muted)' }}
             title="Defines the global R variable time_window (used by default in measurements(), metrics(), forecasts(), and events())"
           >
             Window (<code className="mono">time_window</code>):
           </span>
           <select
+            aria-label="Global time window"
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
             title="Global time window (sets R global variable time_window)"
@@ -257,16 +364,19 @@ export const App: React.FC = () => {
               ))}
             </select>
           </span>
+          <LayoutMenu activeNav={nav} />
           <button
+            type="button"
             className="btn sm"
             onClick={() => navigateToView('monitors', { sub: 'inbox' }, { push: true })}
+            aria-label={unackedAlerts > 0 ? `Alert Inbox (${unackedAlerts} unread)` : 'Alert Inbox'}
             title="Alert Inbox"
           >
             <Bell size={13} color={unackedAlerts > 0 ? 'var(--accent-rose)' : undefined} />
             {unackedAlerts > 0 && <span style={{ color: 'var(--accent-rose)', fontWeight: 600 }}>{unackedAlerts}</span>}
           </button>
-          <button className="btn sm" onClick={() => void refreshGlobal()}>
-            <RefreshCw size={12} /> Sync
+          <button type="button" className="btn sm" onClick={() => void refreshGlobal()} aria-label="Sync data" title="Sync data">
+            <RefreshCw size={12} /> <span className="topbar-btn-label">Sync</span>
           </button>
           <button
             ref={aboutTriggerRef}
@@ -276,40 +386,120 @@ export const App: React.FC = () => {
             aria-label="About Observatory"
             title="About Observatory & Diagnostics"
           >
-            <HelpCircle size={13} /> About
+            <HelpCircle size={13} /> <span className="topbar-btn-label">About</span>
           </button>
         </div>
       </header>
 
       <div className="app-body">
-        {/* Left Navigation Sidebar */}
-        <nav className="sidebar">
-          <button className={`nav-btn ${nav === 'explore' ? 'active' : ''}`} onClick={() => setNav('explore')}>
+        {isCompact && drawerOpen && (
+          <div
+            className="drawer-backdrop"
+            aria-hidden="true"
+            onClick={() => closeDrawer(true)}
+          />
+        )}
+
+        {/* Left Navigation Sidebar (desktop collapsible/resizable; mobile slide-over drawer) */}
+        <nav
+          ref={sidebarRef}
+          id="app-sidebar"
+          aria-label="Primary navigation"
+          aria-hidden={isCompact ? !drawerOpen : layout.sidebar.collapsed}
+          className={`sidebar ${!isCompact && layout.sidebar.collapsed ? 'is-collapsed' : ''} ${isCompact ? 'is-drawer' : ''} ${isCompact && drawerOpen ? 'is-open' : ''}`.trim()}
+          style={!isCompact ? { width: layout.sidebar.width } : undefined}
+        >
+          {isCompact && (
+            <div className="sidebar-drawer-head">
+              <span className="brand" style={{ fontSize: 13 }}>
+                <span className="brand-mark">Ω</span>
+                <span>Observatory</span>
+              </span>
+              <button
+                type="button"
+                className="btn sm"
+                aria-label="Close navigation menu"
+                onClick={() => closeDrawer(true)}
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            className={`nav-btn ${nav === 'explore' ? 'active' : ''}`}
+            aria-current={nav === 'explore' ? 'page' : undefined}
+            onClick={() => setNav('explore')}
+          >
             <Compass size={15} /> Explore
           </button>
-          <button className={`nav-btn ${nav === 'workspace' ? 'active' : ''}`} onClick={() => setNav('workspace')}>
+          <button
+            type="button"
+            className={`nav-btn ${nav === 'workspace' ? 'active' : ''}`}
+            aria-current={nav === 'workspace' ? 'page' : undefined}
+            onClick={() => setNav('workspace')}
+          >
             <Code2 size={15} /> Workspace
           </button>
-          <button className={`nav-btn ${nav === 'dashboards' ? 'active' : ''}`} onClick={() => setNav('dashboards')}>
+          <button
+            type="button"
+            className={`nav-btn ${nav === 'dashboards' ? 'active' : ''}`}
+            aria-current={nav === 'dashboards' ? 'page' : undefined}
+            onClick={() => setNav('dashboards')}
+          >
             <LayoutDashboard size={15} /> Dashboards
           </button>
-          <button className={`nav-btn ${nav === 'monitors' ? 'active' : ''}`} onClick={() => setNav('monitors')}>
+          <button
+            type="button"
+            className={`nav-btn ${nav === 'monitors' ? 'active' : ''}`}
+            aria-current={nav === 'monitors' ? 'page' : undefined}
+            onClick={() => setNav('monitors')}
+          >
             <ShieldAlert size={15} /> Monitors
             {unackedAlerts > 0 && <span className="nav-badge">{unackedAlerts}</span>}
           </button>
-          <button className={`nav-btn ${nav === 'events' ? 'active' : ''}`} onClick={() => setNav('events')}>
+          <button
+            type="button"
+            className={`nav-btn ${nav === 'events' ? 'active' : ''}`}
+            aria-current={nav === 'events' ? 'page' : undefined}
+            onClick={() => setNav('events')}
+          >
             <CalendarClock size={15} /> Events
           </button>
 
           <div style={{ flex: 1 }} />
 
-          <button className={`nav-btn ${nav === 'settings' ? 'active' : ''}`} onClick={() => setNav('settings')}>
+          <button
+            type="button"
+            className={`nav-btn ${nav === 'settings' ? 'active' : ''}`}
+            aria-current={nav === 'settings' ? 'page' : undefined}
+            onClick={() => setNav('settings')}
+          >
             <Settings size={15} /> Settings
           </button>
         </nav>
 
+        <Splitter
+          orientation="vertical"
+          label="Resize navigation sidebar"
+          valueNow={layout.sidebar.width}
+          valueMin={SIDEBAR_BOUNDS.min}
+          valueMax={SIDEBAR_BOUNDS.max}
+          direction={1}
+          hidden={isCompact || layout.sidebar.collapsed}
+          onDragStart={() => {
+            sidebarDragStartRef.current = layout.sidebar.width;
+          }}
+          onDelta={(delta, mode) => {
+            const target = mode === 'absolute-from-start' ? sidebarDragStartRef.current + delta : layout.sidebar.width + delta;
+            setSidebarWidth(target, false);
+          }}
+          onCommit={commitLayout}
+          onReset={resetSidebarWidth}
+        />
+
         {/* Active View */}
-        <main className="main-content">
+        <main className="main-content" aria-label="Workspace">
           {nav === 'explore' && (
             <ExploreView
               timeRange={timeRange}
@@ -373,3 +563,9 @@ export const App: React.FC = () => {
     </div>
   );
 };
+
+export const App: React.FC = () => (
+  <LayoutProvider>
+    <AppShell />
+  </LayoutProvider>
+);

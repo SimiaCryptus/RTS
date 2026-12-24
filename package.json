@@ -18,7 +18,7 @@
     "build:packages": "node scripts/sync-r-package.mjs && npm --workspace=@observatory/shared run build && npm --workspace=@observatory/sources run build && npm --workspace=@observatory/gcx-adapter run build && npm --workspace=@observatory/query-planner run build && npm --workspace=@observatory/register-runtime run build && npm --workspace=@observatory/workspace run build && npm --workspace=@observatory/monitor-runtime run build && npm --workspace=@observatory/embed run build && npm --workspace=@observatory/app-node run build",
     "sync:r": "node scripts/sync-r-package.mjs",
     "theme:solve": "node .themecad/themecad.mjs solve packages/app-web/theme.themecad.js --strict --json",
-    "test": "tsx --test packages/app-node/test/observatory.test.ts packages/embed/test/embed.test.ts packages/cli/test/cli.test.ts packages/app-web/test/logger.test.ts",
+    "test": "tsx --test packages/app-node/test/observatory.test.ts packages/embed/test/embed.test.ts packages/cli/test/cli.test.ts packages/app-web/test/logger.test.ts packages/app-web/test/layout.test.ts",
     "typecheck": "tsc -b packages/shared packages/sources packages/gcx-adapter packages/query-planner packages/register-runtime packages/workspace packages/monitor-runtime packages/embed packages/app-node packages/cli",
     "check": "node scripts/check.mjs"
   },

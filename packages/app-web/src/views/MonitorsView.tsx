@@ -3,6 +3,7 @@ import { Bell, CheckCircle2, Play, Plus, ShieldAlert, ThumbsDown, ThumbsUp, Tras
 import type { AlertInboxItem, DetectorSpec, Event, Expr, MetricCatalogEntry } from '@observatory/shared';
 import { api, type MonitorDetailResponse, type MonitorWithSummary } from '../lib/api';
 import { getUrlParam, updateUrlParams, useUrlSearch } from '../lib/url-state';
+import { TabList } from '../components/TabList';
 import { TimeSeriesChart } from '../components/TimeSeriesChart';
 
 interface MonitorsViewProps {
@@ -171,21 +172,43 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
         </div>
       )}
       <div className="tabs" style={{ justifyContent: 'space-between', alignItems: 'center', paddingRight: 12 }}>
-        <div style={{ display: 'flex', gap: 4 }}>
-          <button className={`tab ${subTab === 'monitors' ? 'active' : ''}`} onClick={() => setSubTab('monitors')}>
-            <ShieldAlert size={13} /> Scheduled Monitors ({monitors.length})
-          </button>
-          <button className={`tab ${subTab === 'inbox' ? 'active' : ''}`} onClick={() => setSubTab('inbox')}>
-            <Bell size={13} /> Local Alert Inbox {unackedCount > 0 ? `(${unackedCount} unread)` : ''}
-          </button>
-        </div>
-        <button className="btn sm primary" onClick={() => setShowCreate(true)}>
+        <TabList<'monitors' | 'inbox'>
+          ariaLabel="Monitors sections"
+          idPrefix="monitors-sub"
+          className="tabs-inline"
+          activeId={subTab}
+          onSelect={setSubTab}
+          items={[
+            {
+              id: 'monitors',
+              label: (
+                <>
+                  <ShieldAlert size={13} /> Scheduled Monitors ({monitors.length})
+                </>
+              ),
+            },
+            {
+              id: 'inbox',
+              label: (
+                <>
+                  <Bell size={13} /> Local Alert Inbox {unackedCount > 0 ? `(${unackedCount} unread)` : ''}
+                </>
+              ),
+            },
+          ]}
+        />
+        <button type="button" className="btn sm primary" onClick={() => setShowCreate(true)}>
           <Plus size={12} /> New Monitor
         </button>
       </div>
 
       {subTab === 'monitors' ? (
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '290px minmax(0, 1fr)', minHeight: 0, overflow: 'hidden' }}>
+        <div
+          id="monitors-sub-panel-monitors"
+          role="tabpanel"
+          aria-labelledby="monitors-sub-tab-monitors"
+          className="monitors-grid"
+        >
           {/* Monitor List */}
           <div className="pane" style={{ background: 'var(--bg-surface)', padding: 10, gap: 6, overflow: 'auto' }}>
             {monitors.map((m) => (
@@ -384,7 +407,13 @@ export const MonitorsView: React.FC<MonitorsViewProps> = ({
         </div>
       ) : (
         /* Local Alert Inbox (Section 20) */
-        <div style={{ flex: 1, overflow: 'auto', padding: 16 }}>
+        <div
+          id="monitors-sub-panel-inbox"
+          role="tabpanel"
+          aria-labelledby="monitors-sub-tab-inbox"
+          className="pane-scroll"
+          style={{ flex: 1, overflow: 'auto', padding: 16 }}
+        >
           <div className="card">
             <div className="card-header">
               <span className="card-title">Local Alert Inbox (detection ≠ notification)</span>
