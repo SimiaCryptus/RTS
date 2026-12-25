@@ -1,0 +1,18 @@
+# Observatory (RTS) — Agent Guide
+
+> A local-first public statistical workbench powered by WebR and DuckDB-WASM for exploring time series, testing claims against public economic and geopolitical datasets, running calibrated monitors, and authoring reproducible statistical notebooks.
+
+## Agent Onboarding
+
+- [Observatory Overview & Architecture](https://tools.cognotik.com/observatory/): Standalone documentation, statistical runtime overview, and showcase video on Cognotik Tools.
+- [Observatory Demo Series](https://tools.cognotik.com/observatory/demos/): Narrated Playwright walkthrough episodes demonstrating workflows and dataset exploration.
+
+## Agent Entry Points
+
+- [Observatory Web App](https://rts.cognotik.com/): Interactive statistical runtime, dataset catalog, and reproducible notebook workbench.
+
+## Related
+
+- [llms.txt](https://rts.cognotik.com/llms.txt): Site discovery index for LLMs.
+- [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.
+- [Source Repository](https://github.com/SimiaCryptus/RTS): Open-source repository for Observatory (RTS), including the `@observatory/cli` runner (`docs/cli.md`).
