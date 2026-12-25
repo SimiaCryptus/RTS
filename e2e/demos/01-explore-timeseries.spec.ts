@@ -123,7 +123,7 @@ test("Episode 1: Explore metrics, overlays, WorldFrame, and Query Plan", async (
   });
 
   await narrator.speakDuring(page, NARRATION.tabs, async () => {
-    const dfTab = page.getByRole("button", { name: /WorldFrame/i });
+    const dfTab = page.getByRole("tab", { name: /WorldFrame/i });
     await demoClick(page, dfTab, paced, 450);
     await page.waitForTimeout(paced ? 700 : 100);
     await demo.capture(
@@ -132,7 +132,7 @@ test("Episode 1: Explore metrics, overlays, WorldFrame, and Query Plan", async (
       "Materialized WorldFrame dataframe grid with preserved semantic tags.",
     );
 
-    const planTab = page.getByRole("button", { name: /Query Plan/i });
+    const planTab = page.getByRole("tab", { name: /Query Plan/i });
     await demoClick(page, planTab, paced, 450);
     await page.waitForTimeout(paced ? 500 : 100);
   });

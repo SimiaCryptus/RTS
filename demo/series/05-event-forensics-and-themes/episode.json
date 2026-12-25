@@ -3,7 +3,7 @@
   "slug": "05-event-forensics-and-themes",
   "title": "Episode 5 — Event Forensics, Settings & Themes",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-18T18:06:40.087Z",
+  "generatedAt": "2026-12-25T14:31:32.908Z",
   "stats": {
     "sectionsTotal": 1,
     "sectionsPassed": 1,
@@ -17,7 +17,7 @@
     "ttsProvider": "elevenlabs",
     "ttsVoice": "eVbXsk380msCd98VvvmQ",
     "ttsModel": "eleven_v4",
-    "durationSec": 64.2,
+    "durationSec": 65.36,
     "cueCount": 5
   },
   "timelineRelPath": "timeline.json",
@@ -57,7 +57,7 @@
           "alt": "Restored default Dark ThemeCAD palette."
         }
       ],
-      "durationMs": 63797
+      "durationMs": 64951
     }
   ]
 }

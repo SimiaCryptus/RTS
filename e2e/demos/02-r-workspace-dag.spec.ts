@@ -116,11 +116,11 @@ test("Episode 2: Monaco R workspace, file explorer, and Expression DAG", async (
     await demoClick(page, backBtn, paced, 450);
     await page.waitForTimeout(paced ? 400 : 100);
 
-    const consoleTab = page.getByRole("button", { name: /^Console$/i });
+    const consoleTab = page.getByRole("tab", { name: /^Console$/i });
     await demoClick(page, consoleTab, paced, 350);
     await page.waitForTimeout(paced ? 300 : 80);
 
-    const planTab = page.getByRole("button", { name: /^Plan$/i });
+    const planTab = page.getByRole("tab", { name: /^Plan$/i });
     await demoClick(page, planTab, paced, 350);
   });
   await demo.capture(

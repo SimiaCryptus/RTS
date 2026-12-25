@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "projectName": "Observatory",
-  "generatedAt": "2026-12-18T18:06:40.306Z",
+  "generatedAt": "2026-12-25T14:31:33.172Z",
   "episodes": [
     {
       "slug": "01-explore-timeseries",
       "title": "Episode 1 — Explore & Statistical Overlays",
-      "duration": "62.4s",
-      "durationSec": 62.36,
+      "duration": "63.9s",
+      "durationSec": 63.88,
       "provider": "elevenlabs",
       "cueCount": 6,
       "hasVideo": true,
@@ -20,8 +20,8 @@
     {
       "slug": "02-r-workspace-dag",
       "title": "Episode 2 — R Workspace & Dependency DAG",
-      "duration": "55.0s",
-      "durationSec": 55.04,
+      "duration": "56.4s",
+      "durationSec": 56.44,
       "provider": "elevenlabs",
       "cueCount": 5,
       "hasVideo": true,
@@ -34,8 +34,8 @@
     {
       "slug": "03-interactive-dashboards",
       "title": "Episode 3 — Interactive Dashboards",
-      "duration": "49.5s",
-      "durationSec": 49.48,
+      "duration": "51.0s",
+      "durationSec": 51,
       "provider": "elevenlabs",
       "cueCount": 5,
       "hasVideo": true,
@@ -48,8 +48,8 @@
     {
       "slug": "04-monitors-and-alerts",
       "title": "Episode 4 — Monitors, Calibration & Alert Inbox",
-      "duration": "59.0s",
-      "durationSec": 59,
+      "duration": "60.7s",
+      "durationSec": 60.68,
       "provider": "elevenlabs",
       "cueCount": 6,
       "hasVideo": true,
@@ -62,8 +62,8 @@
     {
       "slug": "05-event-forensics-and-themes",
       "title": "Episode 5 — Event Forensics, Settings & Themes",
-      "duration": "64.2s",
-      "durationSec": 64.2,
+      "duration": "65.4s",
+      "durationSec": 65.36,
       "provider": "elevenlabs",
       "cueCount": 5,
       "hasVideo": true,

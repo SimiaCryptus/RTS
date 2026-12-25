@@ -141,7 +141,7 @@ test("Episode 4: Run monitors, annotate detections, create a monitor, and inspec
   );
 
   await narrator.speakDuring(page, NARRATION.inbox, async () => {
-    const inboxTab = page.getByRole("button", { name: /Local Alert Inbox/i });
+    const inboxTab = page.getByRole("tab", { name: /Local Alert Inbox/i });
     await demoClick(page, inboxTab, paced, 450);
     await page.waitForTimeout(paced ? 500 : 120);
   });

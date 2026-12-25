@@ -3,8 +3,8 @@
   "slug": "05-event-forensics-and-themes",
   "title": "Episode 5 — Event Forensics, Settings & Themes",
   "projectName": "Observatory",
-  "generatedAt": "2026-12-18T18:06:40.086Z",
-  "clockOriginEpochMs": 1797617131074,
+  "generatedAt": "2026-12-25T14:31:32.906Z",
+  "clockOriginEpochMs": 1798209022236,
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -13,26 +13,26 @@
     "videoRelPath": "video.mp4",
     "srtRelPath": "video.srt",
     "vttRelPath": "video.vtt",
-    "durationMs": 64200,
-    "rawVideoDurationMs": 63680
+    "durationMs": 65360,
+    "rawVideoDurationMs": 64840
   },
   "segments": {
     "introSplash": {
       "startMs": 2,
-      "endMs": 2508,
-      "durationMs": 2506,
+      "endMs": 2464,
+      "durationMs": 2462,
       "label": "Event Forensics & Settings"
     },
     "gameplay": {
-      "startMs": 2508,
-      "endMs": 59853,
-      "durationMs": 57345,
+      "startMs": 2464,
+      "endMs": 61026,
+      "durationMs": 58562,
       "label": "gameplay"
     },
     "outroSplash": {
-      "startMs": 59853,
-      "endMs": 63730,
-      "durationMs": 3877,
+      "startMs": 61026,
+      "endMs": 64894,
+      "durationMs": 3868,
       "label": "Explore Observatory · Statistical Runtime"
     },
     "sections": [
@@ -40,8 +40,8 @@
         "title": "Episode 5: Event-relative forensics, Settings catalog, and ThemeCAD themes",
         "status": "passed",
         "startMs": 0,
-        "endMs": 63732,
-        "durationMs": 63797
+        "endMs": 64895,
+        "durationMs": 64951
       }
     ]
   },
@@ -50,32 +50,36 @@
       "kind": "splash_intro",
       "label": "Event Forensics & Settings",
       "startMs": 2,
-      "endMs": 2508,
+      "endMs": 2464,
       "box": {
-        "x": 166.1,
-        "y": 311,
-        "width": 1107.8,
-        "height": 404.3,
-        "normX": 0.1154,
-        "normY": 0.311,
-        "normWidth": 0.7693,
-        "normHeight": 0.4043
+        "x": 168.4,
+        "y": 316.7,
+        "width": 1103.2,
+        "height": 402.6,
+        "normX": 0.1169,
+        "normY": 0.3167,
+        "normWidth": 0.7661,
+        "normHeight": 0.4026
       },
       "data": {
         "badge": "Episode 5",
         "title": "Event Forensics & Settings",
         "subtitle": "Align metrics around anchor events, manage metric sets, and switch ThemeCAD OKLCH themes live.",
-        "commands": ["Event Forensics", "Metric Catalog", "ThemeCAD"],
+        "commands": [
+          "Event Forensics",
+          "Metric Catalog",
+          "ThemeCAD"
+        ],
         "theme": "system"
       },
       "id": 1,
-      "durationMs": 2506
+      "durationMs": 2462
     },
     {
       "kind": "narration",
       "label": "cue-1",
-      "startMs": 11890,
-      "endMs": 20290,
+      "startMs": 11908,
+      "endMs": 20308,
       "durationMs": 8400,
       "data": {
         "cueIndex": 1,
@@ -88,8 +92,8 @@
     {
       "kind": "screenshot",
       "label": "events-forensics",
-      "startMs": 20764,
-      "endMs": 20863,
+      "startMs": 20778,
+      "endMs": 21276,
       "data": {
         "slug": "events-forensics",
         "narrative": "Event-Relative Statistical Forensics workbench and normalized event stream.",
@@ -97,13 +101,13 @@
         "index": 1
       },
       "id": 3,
-      "durationMs": 99
+      "durationMs": 498
     },
     {
       "kind": "narration",
       "label": "cue-2",
-      "startMs": 20863,
-      "endMs": 28783,
+      "startMs": 21276,
+      "endMs": 29196,
       "durationMs": 7920,
       "data": {
         "cueIndex": 2,
@@ -116,20 +120,20 @@
     {
       "kind": "select",
       "label": "select",
-      "startMs": 20869,
-      "endMs": 22011,
+      "startMs": 21282,
+      "endMs": 22453,
       "point": {
-        "x": 868.5,
+        "x": 874.5,
         "y": 130.5,
-        "normX": 0.6031,
+        "normX": 0.6073,
         "normY": 0.1305
       },
       "box": {
-        "x": 776,
+        "x": 782,
         "y": 116,
         "width": 185,
         "height": 29,
-        "normX": 0.5389,
+        "normX": 0.5431,
         "normY": 0.116,
         "normWidth": 0.1285,
         "normHeight": 0.029
@@ -142,13 +146,13 @@
         "value": "#inflation"
       },
       "id": 5,
-      "durationMs": 1142
+      "durationMs": 1171
     },
     {
       "kind": "click",
       "label": "Recompute",
-      "startMs": 30502,
-      "endMs": 31016,
+      "startMs": 30893,
+      "endMs": 31399,
       "point": {
         "x": 1363.1,
         "y": 83,
@@ -172,16 +176,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 22011
+        "glideStartMs": 22453
       },
       "id": 6,
-      "durationMs": 514
+      "durationMs": 506
     },
     {
       "kind": "screenshot",
       "label": "events-recomputed",
-      "startMs": 31631,
-      "endMs": 31720,
+      "startMs": 32012,
+      "endMs": 32453,
       "data": {
         "slug": "events-recomputed",
         "narrative": "Recomputed event-relative alignment anchored on #inflation.",
@@ -189,13 +193,13 @@
         "index": 2
       },
       "id": 7,
-      "durationMs": 89
+      "durationMs": 441
     },
     {
       "kind": "narration",
       "label": "cue-3",
-      "startMs": 31720,
-      "endMs": 40040,
+      "startMs": 32453,
+      "endMs": 40773,
       "durationMs": 8320,
       "data": {
         "cueIndex": 3,
@@ -208,8 +212,8 @@
     {
       "kind": "click",
       "label": "Settings",
-      "startMs": 32352,
-      "endMs": 32923,
+      "startMs": 33096,
+      "endMs": 33675,
       "point": {
         "x": 87.5,
         "y": 974.5,
@@ -233,16 +237,16 @@
       },
       "data": {
         "button": "left",
-        "glideStartMs": 31720
+        "glideStartMs": 32454
       },
       "id": 9,
-      "durationMs": 571
+      "durationMs": 579
     },
     {
       "kind": "screenshot",
       "label": "settings-catalog",
-      "startMs": 33550,
-      "endMs": 33681,
+      "startMs": 34293,
+      "endMs": 34784,
       "data": {
         "slug": "settings-catalog",
         "narrative": "Settings Catalog & Metric Sets configuration panel.",
@@ -250,46 +254,13 @@
         "index": 3
       },
       "id": 10,
-      "durationMs": 131
-    },
-    {
-      "kind": "click",
-      "label": "Provenance & Audit (2)",
-      "startMs": 34362,
-      "endMs": 34851,
-      "point": {
-        "x": 912.8,
-        "y": 62,
-        "normX": 0.6339,
-        "normY": 0.062
-      },
-      "box": {
-        "x": 829.6,
-        "y": 46,
-        "width": 166.4,
-        "height": 32,
-        "normX": 0.5761,
-        "normY": 0.046,
-        "normWidth": 0.1156,
-        "normHeight": 0.032
-      },
-      "target": {
-        "tag": "button",
-        "className": "tab",
-        "text": "Provenance & Audit (2)"
-      },
-      "data": {
-        "button": "left",
-        "glideStartMs": 33695
-      },
-      "id": 11,
-      "durationMs": 489
+      "durationMs": 491
     },
     {
       "kind": "narration",
       "label": "cue-4",
-      "startMs": 40497,
-      "endMs": 50897,
+      "startMs": 41235,
+      "endMs": 51635,
       "durationMs": 10400,
       "data": {
         "cueIndex": 4,
@@ -297,58 +268,25 @@
         "mode": "speakDuring",
         "provider": "elevenlabs"
       },
-      "id": 12
-    },
-    {
-      "kind": "click",
-      "label": "Appearance (13)",
-      "startMs": 41116,
-      "endMs": 41577,
-      "point": {
-        "x": 439.9,
-        "y": 62,
-        "normX": 0.3055,
-        "normY": 0.062
-      },
-      "box": {
-        "x": 373.7,
-        "y": 46,
-        "width": 132.4,
-        "height": 32,
-        "normX": 0.2595,
-        "normY": 0.046,
-        "normWidth": 0.0919,
-        "normHeight": 0.032
-      },
-      "target": {
-        "tag": "button",
-        "className": "tab",
-        "text": "Appearance (13)"
-      },
-      "data": {
-        "button": "left",
-        "glideStartMs": 40503
-      },
-      "id": 13,
-      "durationMs": 461
+      "id": 11
     },
     {
       "kind": "select",
       "label": "Theme",
-      "startMs": 41986,
-      "endMs": 43027,
+      "startMs": 41248,
+      "endMs": 42370,
       "point": {
-        "x": 1174.5,
+        "x": 1100.1,
         "y": 22.5,
-        "normX": 0.8156,
+        "normX": 0.7639,
         "normY": 0.0225
       },
       "box": {
-        "x": 1115,
+        "x": 1040.6,
         "y": 8,
         "width": 119,
         "height": 29,
-        "normX": 0.7743,
+        "normX": 0.7226,
         "normY": 0.008,
         "normWidth": 0.0826,
         "normHeight": 0.029
@@ -361,40 +299,40 @@
       "data": {
         "value": "synthwave"
       },
-      "id": 14,
-      "durationMs": 1041
+      "id": 12,
+      "durationMs": 1122
     },
     {
       "kind": "screenshot",
       "label": "theme-synthwave",
-      "startMs": 43547,
-      "endMs": 43641,
+      "startMs": 42894,
+      "endMs": 43360,
       "data": {
         "slug": "theme-synthwave",
         "narrative": "Observatory Appearance panel rendered in the Synthwave ThemeCAD palette.",
         "imageRelPath": "screenshots/04-theme-synthwave.webp",
         "index": 4
       },
-      "id": 15,
-      "durationMs": 94
+      "id": 13,
+      "durationMs": 466
     },
     {
       "kind": "select",
       "label": "Theme",
-      "startMs": 43641,
-      "endMs": 44688,
+      "startMs": 43360,
+      "endMs": 44462,
       "point": {
-        "x": 1174.5,
+        "x": 1100.1,
         "y": 22.5,
-        "normX": 0.8156,
+        "normX": 0.7639,
         "normY": 0.0225
       },
       "box": {
-        "x": 1115,
+        "x": 1040.6,
         "y": 8,
         "width": 119,
         "height": 29,
-        "normX": 0.7743,
+        "normX": 0.7226,
         "normY": 0.008,
         "normWidth": 0.0826,
         "normHeight": 0.029
@@ -407,26 +345,26 @@
       "data": {
         "value": "nordic"
       },
-      "id": 16,
-      "durationMs": 1047
+      "id": 14,
+      "durationMs": 1102
     },
     {
       "kind": "select",
       "label": "Theme",
-      "startMs": 45145,
-      "endMs": 46201,
+      "startMs": 44920,
+      "endMs": 46006,
       "point": {
-        "x": 1174.5,
+        "x": 1100.1,
         "y": 22.5,
-        "normX": 0.8156,
+        "normX": 0.7639,
         "normY": 0.0225
       },
       "box": {
-        "x": 1115,
+        "x": 1040.6,
         "y": 8,
         "width": 119,
         "height": 29,
-        "normX": 0.7743,
+        "normX": 0.7226,
         "normY": 0.008,
         "normWidth": 0.0826,
         "normHeight": 0.029
@@ -439,28 +377,28 @@
       "data": {
         "value": "dark"
       },
-      "id": 17,
-      "durationMs": 1056
+      "id": 15,
+      "durationMs": 1086
     },
     {
       "kind": "screenshot",
       "label": "theme-dark-restored",
-      "startMs": 51371,
-      "endMs": 51462,
+      "startMs": 52112,
+      "endMs": 52633,
       "data": {
         "slug": "theme-dark-restored",
         "narrative": "Restored default Dark ThemeCAD palette.",
         "imageRelPath": "screenshots/05-theme-dark-restored.webp",
         "index": 5
       },
-      "id": 18,
-      "durationMs": 91
+      "id": 16,
+      "durationMs": 521
     },
     {
       "kind": "narration",
       "label": "cue-5",
-      "startMs": 51463,
-      "endMs": 59383,
+      "startMs": 52633,
+      "endMs": 60553,
       "durationMs": 7920,
       "data": {
         "cueIndex": 5,
@@ -468,13 +406,13 @@
         "mode": "say",
         "provider": "elevenlabs"
       },
-      "id": 19
+      "id": 17
     },
     {
       "kind": "splash_outro",
       "label": "Explore Observatory · Statistical Runtime",
-      "startMs": 59853,
-      "endMs": 63730,
+      "startMs": 61026,
+      "endMs": 64894,
       "box": {
         "x": 168.4,
         "y": 245.9,
@@ -501,8 +439,8 @@
           "normHeight": 0.2788
         }
       },
-      "id": 20,
-      "durationMs": 3877
+      "id": 18,
+      "durationMs": 3868
     }
   ]
 }
